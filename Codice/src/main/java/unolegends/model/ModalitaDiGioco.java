@@ -13,22 +13,32 @@ import java.util.Set;
  * questo non serve una gerarchia di classi, e la scelta delle regole per
  * modalità può stare in uno {@code switch} di {@link PartitaFactory}.</p>
  *
+ * <p>Il nome mostrato nel menu è un dato fisso della modalità, come il nome di un
+ * {@link Colore}.</p>
+ *
  * <p>Sostituisce l'enum {@code TipoMazzo}, che non era usato da nessuno.</p>
  */
 public enum ModalitaDiGioco {
-    NORMALE(StandardMazzoFactory.getInstance(), Set.of()),
+    NORMALE("Standard", StandardMazzoFactory.getInstance(), Set.of()),
     /**
      * No Mercy (Step 4): mazzo da 168 carte e regole proprie. Lo stacking è la sua
      * opzione obbligatoria (Step 5): è sempre attivo e il menu non lo chiede.
      */
-    NO_MERCY(NoMercyMazzoFactory.getInstance(), Set.of(OpzionePartita.STACKING));
+    NO_MERCY("No Mercy", NoMercyMazzoFactory.getInstance(), Set.of(OpzionePartita.STACKING));
 
+    private final String nome;
     private final MazzoFactory mazzoFactory;
     private final Set<OpzionePartita> opzioniObbligatorie;
 
-    ModalitaDiGioco(MazzoFactory mazzoFactory, Set<OpzionePartita> opzioniObbligatorie) {
+    ModalitaDiGioco(String nome, MazzoFactory mazzoFactory, Set<OpzionePartita> opzioniObbligatorie) {
+        this.nome = Objects.requireNonNull(nome);
         this.mazzoFactory = Objects.requireNonNull(mazzoFactory);
         this.opzioniObbligatorie = Set.copyOf(opzioniObbligatorie);
+    }
+
+    /** Nome mostrato nel menu; il menu lo usa anche per riconoscere la scelta. */
+    public String getNome() {
+        return nome;
     }
 
     public MazzoFactory getMazzoFactory() {

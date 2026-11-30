@@ -5,7 +5,7 @@ package unolegends.model;
  *
  * <p>Con 2 giocatori bastava sapere chi vinceva; con N giocatori, Endless ed
  * eliminazioni un giocatore può uscire di scena mentre gli altri continuano.
- * Lo scorrimento dei turni ({@code Partita.trovaProssimoIndiceInGioco}) e la
+ * Lo scorrimento dei turni ({@code OrdineDiGioco.trovaProssimoIndice}) e la
  * scelta dei bersagli considerano solo i giocatori {@link #IN_GIOCO}.</p>
  *
  * <p>Il valore si chiama {@code IN_GIOCO} e non {@code ATTIVO} perché nel

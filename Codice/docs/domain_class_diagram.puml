@@ -95,26 +95,24 @@ package "unolegends.model" {
     -mazzo : Mazzo
     -pilaDegliScarti : PilaDegliScarti
     -regole : RegoleDiGioco
-    -eventi : List<EventoPartita>
-    -indiceGiocatoreAttivo : int
+    -registro : RegistroEventi
+    -ordine : OrdineDiGioco
+    -classifica : Classifica
     -fase : FaseTurno
     -azioneInAttesa : AzioneInAttesa
     -cartaAppenaPescata : Carta
-    -terminati : List<Giocatore>
-    -eliminati : List<Giocatore>
-    -classifica : List<Giocatore>
     -giocoIniziato : boolean
-    -saltaProssimoTurno : boolean
-    -turniExtra : int
     -accumulo : Accumulo
     -coloreAttuale : Colore
-    -sensoOrario : boolean
     +Partita(giocatori : List<Giocatore>, mazzo : Mazzo, pilaDegliScarti : PilaDegliScarti, regole : RegoleDiGioco)
     +iniziaGioco() : void
+    ~getGiocatoreAttivo() : Giocatore
     +getNomeGiocatoreAttivo() : String
     +getManoGiocatoreAttivo() : List<Carta>
-    +getFase() : FaseTurno
+    +getIndiceGiocatoreAttivo() : int
+    +getNumeroCarteNelMazzo() : int
     +getAccumulo() : Accumulo
+    +getFase() : FaseTurno
     +getCartaAppenaPescata() : Carta
     +getRichiestaInputInAttesa() : RichiestaInput
     +getNomeVincitore() : String
@@ -125,51 +123,88 @@ package "unolegends.model" {
     +getGiocatoriTerminati() : List<Giocatore>
     +getClassifica() : List<Giocatore>
     +isSensoOrario() : boolean
-    +getIndiceGiocatoreAttivo() : int
     +getPilaDegliScarti() : PilaDegliScarti
+    +getColoreAttuale() : Colore
+    +getProssimoGiocatore() : Giocatore
+    ~getGiocatoriPartecipantiNelSensoDiGioco() : List<Giocatore>
+    +isCartaGiocabile(giocatore : Giocatore, carta : Carta) : boolean
+    +isDaEliminare(giocatore : Giocatore) : boolean
     +prelevaEventi() : List<EventoPartita>
     ~registraEvento(evento : EventoPartita) : void
     +giocaCarta(indiceCarta : int) : boolean
     +rispondiInput(risposta : String) : boolean
+    +pescaCarta() : boolean
+    +passaTurno() : boolean
     +completaDichiarazioneUno(unoDichiarato : boolean) : boolean
     +accettaPenalita() : boolean
     ~applicaPenalitaPesca(numeroCarte : int, origine : OriginePesca) : void
-    ~applicaColoreScelto(coloreScelto : Colore) : void
-    +getColoreAttuale() : Colore
-    ~segnalaSaltoTurno() : void
-    ~bloccaProssimo() : void
+    -isPenalitaAnnullata(bersaglio : Giocatore, numeroCarte : int, origine : OriginePesca) : boolean
     +isAbilitaUsabile() : boolean
     +usaAbilita() : boolean
     -completaAbilita(giocatore : Giocatore, abilita : AbilitaAttiva, risposta : String) : void
-    -isPenalitaAnnullata(bersaglio : Giocatore, numeroCarte : int, origine : OriginePesca) : boolean
-    +pescaCarta() : boolean
     -pescaConScelta(giocatore : Giocatore, numero : int) : void
-    ~rimettiInFondoAlMazzo(carta : Carta) : void
     +pescaSingola(giocatore : Giocatore) : Carta
     +applicaPescaForzata(bersaglio : Giocatore, numeroCarte : int, origine : OriginePesca) : List<Carta>
-    +passaTurno() : boolean
+    +applicaPescaFinoA(bersaglio : Giocatore, condizioneDiArresto : Predicate<Carta>, origine : OriginePesca) : List<Carta>
+    ~rimettiInFondoAlMazzo(carta : Carta) : void
+    ~applicaColoreScelto(coloreScelto : Colore) : void
+    ~segnalaSaltoTurno() : void
+    ~bloccaProssimo() : void
     +cambioGiro() : void
-    +getProssimoGiocatore() : Giocatore
-    ~eliminaGiocatore(giocatore : Giocatore) : void
-    ~getGiocatoreAttivo() : Giocatore
-    ~getGiocatoriPartecipantiNelSensoDiGioco() : List<Giocatore>
-    -getNumeroPartecipantiAiTurni() : int
     ~concediTurnoExtra() : void
     ~scartaSottoLaCima(carte : List<Carta>) : void
-    +isCartaGiocabile(giocatore : Giocatore, carta : Carta) : boolean
-    +isDaEliminare(giocatore : Giocatore) : boolean
-    +applicaPescaFinoA(bersaglio : Giocatore, condizioneDiArresto : Predicate<Carta>, origine : OriginePesca) : List<Carta>
     -mettiInAttesa(effetto : Ieffetto, completamento : Consumer<String>) : void
     -completaGiocata(carta : Carta, risposta : String) : void
+    -{static} deveDichiarareUno(giocatore : Giocatore, manoPrima : List<Carta>) : boolean
+    -verificaEliminazioni() : void
+    -eliminaGiocatore(giocatore : Giocatore) : void
     -registraTerminato(giocatore : Giocatore) : void
     -verificaFinePartita() : void
-    -concludiPartita() : void
     -chiudiTurno() : void
-    -aggiornaGiocatoreAttivo() : void
-    -avanzaGiocatore() : void
+  }
+
+  class OrdineDiGioco {
+    -giocatori : List<Giocatore>
+    -registro : RegistroEventi
+    -indiceAttivo : int
+    -sensoOrario : boolean
+    -saltaProssimo : boolean
+    -turniExtra : int
+    ~OrdineDiGioco(giocatori : List<Giocatore>, registro : RegistroEventi)
+    ~getGiocatori() : List<Giocatore>
+    ~getAttivo() : Giocatore
+    ~getIndiceAttivo() : int
+    ~isSensoOrario() : boolean
+    ~iniziaDalPrimo() : void
+    ~getProssimo() : Giocatore
+    ~getPartecipantiNelSenso() : List<Giocatore>
+    ~getNumeroPartecipanti() : int
+    ~invertiSenso() : void
+    ~segnalaSalto() : void
+    ~annullaSalto() : void
+    ~concediTurnoExtra() : void
+    ~avanza() : void
+    -avanzaDiUno() : void
     -trovaProssimoIndice(daIndice : int, criterio : Predicate<Giocatore>) : int
-    -verificaEliminazioni() : void
-    -{static} deveDichiarareUno(giocatore : Giocatore, manoPrima : List<Carta>) : boolean
+  }
+
+  class Classifica {
+    -terminati : List<Giocatore>
+    -eliminati : List<Giocatore>
+    -finale : List<Giocatore>
+    ~registraTerminato(giocatore : Giocatore) : int
+    ~registraEliminato(giocatore : Giocatore) : void
+    ~stila(giocatori : List<Giocatore>) : void
+    ~getTerminati() : List<Giocatore>
+    ~getNumeroTerminati() : int
+    ~getFinale() : List<Giocatore>
+    ~getVincitore() : Giocatore
+  }
+
+  class RegistroEventi {
+    -eventi : List<EventoPartita>
+    ~registra(evento : EventoPartita) : void
+    ~preleva() : List<EventoPartita>
   }
 
   enum FaseTurno {
@@ -384,9 +419,19 @@ package "unolegends.model" {
     FREEZER
     ACROBATA
     --
+    -nome : String
+    -nomePassiva : String
+    -descrizionePassiva : String
+    -nomeAbilita : String
+    -descrizioneAbilita : String
     -passiva : IPassiva
     -effettoAttivo : Ieffetto
     -cooldown : int
+    +getNome() : String
+    +getNomePassiva() : String
+    +getDescrizionePassiva() : String
+    +getNomeAbilita() : String
+    +getDescrizioneAbilita() : String
     ~getPassiva() : IPassiva
     +getCooldown() : int
     ~creaAbilitaAttiva() : AbilitaAttiva
@@ -501,8 +546,10 @@ package "unolegends.model" {
     NORMALE
     NO_MERCY
     --
+    -nome : String
     -mazzoFactory : MazzoFactory
     -opzioniObbligatorie : Set<OpzionePartita>
+    +getNome() : String
     +getMazzoFactory() : MazzoFactory
     +getOpzioniObbligatorie() : Set<OpzionePartita>
     +isConfigurabile(opzione : OpzionePartita) : boolean
@@ -512,6 +559,11 @@ package "unolegends.model" {
     ENDLESS
     STACKING
     LEGEND
+    --
+    -nome : String
+    -descrizione : String
+    +getNome() : String
+    +getDescrizione() : String
   }
 
   class ConfigurazionePartita <<record>> {
@@ -645,12 +697,17 @@ Partita "1" --> "0..1" AzioneInAttesa : azioneInAttesa
 Partita "1" --> "0..1" Accumulo : accumulo
 Accumulo --> "1" OriginePesca : originePrimaCarta
 RegoleDiGioco ..> Accumulo : puoRispondere
-Partita "1" --> "0..*" EventoPartita : eventi
+Partita "1" *-- "1" RegistroEventi : registro
+Partita "1" *-- "1" OrdineDiGioco : ordine
+Partita "1" *-- "1" Classifica : classifica
+OrdineDiGioco --> "1..*" Giocatore : giocatori
+OrdineDiGioco --> "1" RegistroEventi : registro
+RegistroEventi --> "0..*" EventoPartita : eventi
 AzioneInAttesa --> "1" Ieffetto : effetto
 EventoPartita --> "1" TipoEvento : tipo
 EventoPartita --> "0..1" OriginePesca : origine
 EventoPartita --> "0..1" Colore : colore
-Partita "1" --> "0..*" Giocatore : classifica
+Classifica --> "0..*" Giocatore : terminati, eliminati, finale
 Giocatore --> "1" StatoGiocatore : stato
 ModalitaDiGioco --> "1" MazzoFactory : mazzoFactory
 ModalitaDiGioco --> "0..*" OpzionePartita : opzioniObbligatorie

@@ -8,6 +8,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
+import unolegends.controller.ImpostazioniPartita;
 import unolegends.controller.StatoPartitaDto;
 import unolegends.controller.UnoLegendsGame;
 
@@ -99,12 +100,12 @@ public final class UnoLegendsCli {
             String modalita = scegliModalita(reader);
             Set<String> opzioniAttive = scegliOpzioni(reader, modalita);
             List<String> nomi = scegliGiocatori(reader);
-            List<String> legend = UnoLegendsGame.richiedeLegend(opzioniAttive)
+            List<String> legend = ImpostazioniPartita.richiedeLegend(opzioniAttive)
                     ? scegliLegend(reader, nomi)
                     : List.of();
-            String errore = UnoLegendsGame.verificaImpostazioni(modalita, opzioniAttive, nomi, legend);
+            String errore = ImpostazioniPartita.verificaImpostazioni(modalita, opzioniAttive, nomi, legend);
             if (errore == null) {
-                return UnoLegendsGame.avviaPartita(modalita, opzioniAttive, nomi, legend);
+                return ImpostazioniPartita.avviaPartita(modalita, opzioniAttive, nomi, legend);
             }
             System.out.println("Impostazioni non valide: " + errore);
             System.out.println("Ripetiamo la configurazione.");
@@ -112,7 +113,7 @@ public final class UnoLegendsCli {
     }
 
     private static String scegliModalita(BufferedReader reader) throws IOException {
-        List<String> modalita = UnoLegendsGame.getModalitaDisponibili();
+        List<String> modalita = ImpostazioniPartita.getModalitaDisponibili();
         if (modalita.size() == 1) {
             System.out.println("Modalita: " + modalita.get(0));
             return modalita.get(0);
@@ -133,8 +134,8 @@ public final class UnoLegendsCli {
 
     private static Set<String> scegliOpzioni(BufferedReader reader, String modalita) throws IOException {
         Set<String> attive = new HashSet<>();
-        for (String opzione : UnoLegendsGame.getOpzioniConfigurabili(modalita)) {
-            System.out.println(opzione + ": " + UnoLegendsGame.descriviOpzione(opzione) + ".");
+        for (String opzione : ImpostazioniPartita.getOpzioniConfigurabili(modalita)) {
+            System.out.println(opzione + ": " + ImpostazioniPartita.descriviOpzione(opzione) + ".");
             if (chiediSiNo(reader, "Attivare " + opzione + "?")) {
                 attive.add(opzione);
             }
@@ -143,8 +144,8 @@ public final class UnoLegendsCli {
     }
 
     private static List<String> scegliGiocatori(BufferedReader reader) throws IOException {
-        int minimo = UnoLegendsGame.getMinimoGiocatori();
-        int massimo = UnoLegendsGame.getMassimoGiocatori();
+        int minimo = ImpostazioniPartita.getMinimoGiocatori();
+        int massimo = ImpostazioniPartita.getMassimoGiocatori();
         int numero;
         while (true) {
             System.out.print("Numero di giocatori (" + minimo + "-" + massimo + "): ");
@@ -171,11 +172,11 @@ public final class UnoLegendsCli {
      * verifica comunque il model.
      */
     private static List<String> scegliLegend(BufferedReader reader, List<String> nomi) throws IOException {
-        List<String> liberi = new ArrayList<>(UnoLegendsGame.getLegendDisponibili());
+        List<String> liberi = new ArrayList<>(ImpostazioniPartita.getLegendDisponibili());
         List<String> scelti = new ArrayList<>();
         System.out.println("Legend disponibili:");
         for (String legend : liberi) {
-            System.out.println(" - " + legend + ": " + UnoLegendsGame.descriviLegend(legend) + ".");
+            System.out.println(" - " + legend + ": " + ImpostazioniPartita.descriviLegend(legend) + ".");
         }
         for (String nome : nomi) {
             while (true) {
@@ -309,7 +310,7 @@ public final class UnoLegendsCli {
                                           BufferedReader reader) throws IOException {
         mostraStato(stato);
         if (stato.cartaAppenaPescata() != null) {
-            System.out.println("Carta pescata: " + stato.cartaAppenaPescata());
+            System.out.println("Carta pescata: " + stato.cartaAppenaPescata().testo());
         }
         System.out.println("Scegli: indica l'indice della carta che vuoi giocare oppure 'p' per passare il turno.");
         System.out.print("> ");
@@ -363,11 +364,11 @@ public final class UnoLegendsCli {
                     + " (" + giocatore.stato() + ")" + descriviLegend(giocatore));
         }
         System.out.println("Giocatore attivo: " + stato.nomeGiocatoreAttivo());
-        System.out.println("Carta in cima: " + (stato.cartaInCima() == null ? "nessuna" : stato.cartaInCima()));
+        System.out.println("Carta in cima: " + (stato.cartaInCima() == null ? "nessuna" : stato.cartaInCima().testo()));
         System.out.println("Mano:");
-        List<String> mano = stato.mano();
+        List<StatoPartitaDto.Carta> mano = stato.mano();
         for (int i = 0; i < mano.size(); i++) {
-            System.out.println(i + ") " + mano.get(i));
+            System.out.println(i + ") " + mano.get(i).testo());
         }
         System.out.println();
     }

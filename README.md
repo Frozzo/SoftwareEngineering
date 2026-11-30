@@ -14,6 +14,26 @@ javac -d out (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName
 java -cp out unolegends.ui.UnoLegendsCli
 ```
 
+### Interfaccia grafica
+
+Dopo aver compilato con lo stesso comando, la versione con il tavolo da gioco si avvia con:
+
+```powershell
+java -cp out unolegends.ui.gui.UnoLegendsGui
+```
+
+Nella schermata iniziale scegli modalità, opzioni, numero di giocatori, nomi ed eventuali
+Legend, poi premi **Inizia la partita**. Sul tavolo il giocatore di turno è in basso:
+
+- clicca una carta illuminata per giocarla, oppure clicca il mazzo (o **Pesca una carta**) per pescare;
+- i pulsanti a destra servono per passare il turno, accettare lo stacking e usare l'abilità del Legend;
+- le scelte (colore, bersaglio, carta da tenere) compaiono in una finestra al centro;
+- quando resta una carta compare il pulsante **UNO!**: hai 5 secondi per premerlo;
+- con l'opzione "Copri la mano al cambio di turno" ogni giocatore vede le sue carte solo dopo
+  aver premuto **Mostra le mie carte**, così si può giocare in più persone sullo stesso schermo.
+
+A destra la **Cronaca** riporta tutto quello che succede.
+
 Nel menu iniziale scegli `0` per una nuova partita o `1` per uscire. Il menu di
 setup chiede:
 

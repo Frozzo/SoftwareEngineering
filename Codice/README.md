@@ -70,28 +70,45 @@ Il sistema è organizzato in **4 macro-strati / 5 package** con separazione nett
   - A ogni iterazione stampa i messaggi degli eventi (`controller.prelevaMessaggi()`), legge lo stato (`controller.richiediStato()`) e fa un unico `switch` esaustivo su `stato.getFase()`: `turnoNormale`, `turnoDopoPesca`, `gestisciRichiestaInput`, dichiarazione UNO, fine partita.
   - Gestisce i prompt interattivi (`richiediInput`), la finestra temporizzata di 5 secondi per la dichiarazione UNO (`attendiDichiarazioneUno`), il parsing degli indici (`parseIndice`) e la formattazione ANSI delle opzioni colore (`formattaOpzione`).
 
+### 3.1-bis Package `unolegends.ui.gui` (interfaccia grafica)
+
+Alternativa grafica alla CLI, in Swing (incluso nel JDK). Avvio: `java -cp out unolegends.ui.gui.UnoLegendsGui`.
+Rispetta la stessa regola della CLI: importa solo `unolegends.controller` (comandi di `UnoLegendsGame`, stato da `StatoPartitaDto`).
+
+- **`UnoLegendsGui`**: `main`, finestra; alterna la schermata di setup e il tavolo con accanto la "Cronaca" (messaggi degli eventi).
+- **`PannelloSetup`**: modalità, opzioni (interruttori), numero di giocatori, nomi e Legend. Le scelte le elenca e le verifica il controller (`verificaImpostazioni` a ogni modifica: il pulsante di avvio si abilita solo con scelte valide).
+- **`PannelloTavolo`**: tavolo disegnato con Java2D. Il giocatore di turno è in basso con la mano scoperta, gli altri seduti intorno in ordine di gioco; al centro mazzo (cliccabile per pescare) e scarti con il colore attivo, l'anello del senso di gioco e il badge dello stacking. Si gioca cliccando le carte (quelle giocabili, segnalate dal DTO, sono illuminate). Un unico `switch` sulla fase decide la finestra da mostrare: scelta del colore/bersaglio/carta (`rispondiInput`), pulsante UNO con 5 secondi (`completaDichiarazioneUno`), classifica finale. Opzione hotseat: al cambio di turno la mano resta coperta finché il nuovo giocatore non clicca. Le animazioni (carte giocate e pescate) si ricavano confrontando due stati consecutivi.
+- **`DisegnoCarte`**: disegna fronte e retro delle carte da valore e colore (stringhe del DTO), senza immagini esterne.
+- **`Tema`**, **`Componenti`**: colori, caratteri e componenti Swing con lo stile del gioco.
+
+Per la GUI il DTO espone le carte come tipo interno `StatoPartitaDto.Carta(valore, colore, testo, giocabile)` (il `testo` con i colori ANSI resta per la CLI), più `coloreAttuale` e `carteNelMazzo`. `giocabile` lo calcola il controller con `Partita.isCartaGiocabile` solo nelle fasi in cui `giocaCarta` è ammesso.
+
 ### 3.2 Package `unolegends.controller`
 
-- **`UnoLegendsGame`** *(GRASP Controller / GoF Facade)*:
-  - Mantiene un riferimento `private final Partita partita`.
-  - **Menu di setup** (metodi statici, Step 3):
-    - `getModalitaDisponibili() : List<String>`, `getOpzioniConfigurabili(String modalita) : List<String>` (le opzioni obbligatorie della modalità non compaiono) e `descriviOpzione(String) : String`;
-    - `getMinimoGiocatori()` / `getMassimoGiocatori()`;
-    - `verificaImpostazioni(String modalita, Set<String> opzioni, List<String> nomi) : String`: converte le stringhe in `ModalitaDiGioco` / `OpzionePartita`, chiama `ConfigurazionePartita.verifica(...)` e traduce l'eventuale `ErroreConfigurazione` in frase; restituisce `null` se le scelte sono valide.
-    - `avviaPartita(String modalita, Set<String> opzioni, List<String> nomi) : UnoLegendsGame`: crea la `ConfigurazionePartita`, chiama `PartitaFactory.creaPartita(config)` e `iniziaGioco()`. Le scelte vanno verificate prima: se non sono valide lancia `IllegalArgumentException` (errore di programmazione della UI).
-    - Legend (Step 6): `richiedeLegend(Set<String> opzioni)` dice se le opzioni scelte prevedono i Legend; `getLegendDisponibili()` e `descriviLegend(String)` li elencano. `verificaImpostazioni` e `avviaPartita` hanno un overload con un quarto parametro `List<String> legend` (un Legend a testa, nell'ordine dei nomi).
-    - Nessun DTO e nessuna classe di eccezione per il setup: solo stringhe, e l'errore come valore restituito.
-    - Sostituisce il vecchio `avviaPartitaStandard()`.
+Dal refactoring del 2026-11-30 il package ha **un controller per caso d'uso** più due classi di supporto (dettagli e motivazioni in `docs/refactoring_controller.md`).
+
+- **`ImpostazioniPartita`** *(GRASP Controller del caso d'uso "Configura partita")*: classe `final` con soli metodi statici, solo stringhe verso la UI.
+  - `getModalitaDisponibili() : List<String>`, `getOpzioniConfigurabili(String modalita) : List<String>` (le opzioni obbligatorie della modalità non compaiono) e `descriviOpzione(String) : String`;
+  - `getMinimoGiocatori()` / `getMassimoGiocatori()`;
+  - `verificaImpostazioni(String modalita, Set<String> opzioni, List<String> nomi) : String`: converte le stringhe in `ModalitaDiGioco` / `OpzionePartita`, chiama `ConfigurazionePartita.verifica(...)` e traduce l'eventuale `ErroreConfigurazione` in frase; restituisce `null` se le scelte sono valide.
+  - `avviaPartita(String modalita, Set<String> opzioni, List<String> nomi) : UnoLegendsGame`: crea la `ConfigurazionePartita`, chiama `PartitaFactory.creaPartita(config)` e `iniziaGioco()`, e restituisce il controller della partita. Le scelte vanno verificate prima: se non sono valide lancia `IllegalArgumentException` (errore di programmazione della UI).
+  - Legend (Step 6): `richiedeLegend(Set<String> opzioni)` dice se le opzioni scelte prevedono i Legend; `getLegendDisponibili()` e `descriviLegend(String)` li elencano. `verificaImpostazioni` e `avviaPartita` hanno un overload con un quarto parametro `List<String> legend` (un Legend a testa, nell'ordine dei nomi).
+  - Nomi e descrizioni di modalità, opzioni e Legend sono **campi degli enum del model** (`getNome()`, `getDescrizione()`, ...); qui si compongono solo le frasi (`descriviLegend`, `messaggioPer(ErroreConfigurazione)`) e si riconoscono le scelte dal nome (`modalitaDaNome`, `opzioneDaNome`, `legendDaNome`).
+  - Nessun DTO e nessuna classe di eccezione per il setup: solo stringhe, e l'errore come valore restituito.
+- **`UnoLegendsGame`** *(GRASP Controller / GoF Facade del caso d'uso "Gioca turno")*:
+  - Mantiene `private final Partita partita` e un `ConvertitoreStato`; il costruttore è package-private (lo chiama `ImpostazioniPartita.avviaPartita`).
   - API esposte alla UI:
-    - `richiediStato() : StatoPartitaDto` — costruisce uno snapshot testuale immutabile della partita; formatta la carta in cima con `coloreAttuale` se è una carta nera il cui colore è già stato scelto (basta controllare il colore: nessun `instanceof`).
+    - `richiediStato() : StatoPartitaDto` — delega a `ConvertitoreStato`.
     - `giocaCarta(int indiceCarta) : boolean` — inoltra a `partita.giocaCarta(...)`; `true` se la giocata è accettata (completata oppure in attesa di input).
     - `rispondiInput(String risposta) : boolean` — unico punto per rispondere a qualunque richiesta di input; inoltra a `partita.rispondiInput(...)`.
     - `completaDichiarazioneUno(boolean unoDichiarato) : boolean` — inoltra a `partita.completaDichiarazioneUno(...)`; `true` se il comando è accettato (la penalità arriva come evento).
     - `pescaCarta() : boolean` — inoltra a `partita.pescaCarta()`.
     - `passaTurno() : boolean` — inoltra a `partita.passaTurno()`.
+    - `accettaPenalita() : boolean` (Step 5) — inoltra a `partita.accettaPenalita()`.
     - `usaAbilita() : boolean` (Step 6) — inoltra a `partita.usaAbilita()`; se l'abilità chiede un bersaglio la fase diventa `ATTESA_INPUT` e si risponde con `rispondiInput`.
-    - `prelevaMessaggi() : List<String>` — preleva gli `EventoPartita` registrati da `Partita` e li traduce in frasi (`descriviEvento`, con `switch` esaustivi su `TipoEvento` e `OriginePesca`).
-  - Conversioni private: `convertiFase` (`FaseTurno` → `StatoPartitaDto.Fase`), `convertiRichiesta` + `messaggioPer` (`TipoRichiesta` → frase), `formattaCarta`, `convertiGiocatori` + `descriviStato` (`Giocatore` → `StatoPartitaDto.Giocatore`), `nomeModalita` / `nomeOpzione` / `descrizioneOpzione`, `messaggioPer(ErroreConfigurazione)`, e dallo Step 6 `nomeLegend` / `nomePassiva` / `descrizionePassiva` / `nomeAbilita` / `descrizioneAbilita` (tutti i testi dei Legend stanno qui).
+    - `prelevaMessaggi() : List<String>` — preleva gli `EventoPartita` registrati da `Partita` e li fa raccontare da `DescrittoreEventi`.
+- **`ConvertitoreStato`** *(Pure Fabrication, package-private)*: costruisce lo `StatoPartitaDto` da `Partita`. Contiene `convertiFase` (`FaseTurno` → `StatoPartitaDto.Fase`), `convertiCarta` / `convertiCartaInCima` (la carta nera in cima mostra il colore scelto, senza `instanceof`), `convertiGiocatori` + `descriviStato`, `convertiAccumulo`, `abilitaDisponibile`, `convertiRichiesta` + `messaggioPer(TipoRichiesta)`.
+- **`DescrittoreEventi`** *(Pure Fabrication, package-private)*: `descrivi(EventoPartita) : String`, con `switch` esaustivi su `TipoEvento` e `OriginePesca`. Per un evento nuovo il `case` va scritto qui.
 - **`StatoPartitaDto`** *(DTO immutabile)*:
   - È un `record` ed è l'**unico DTO** del progetto. Componenti: `fase` (`Fase`), `nomeGiocatoreAttivo` (`String`), `mano` (`List<String>`, copia immutabile), `cartaInCima` (`String`), `cartaAppenaPescata` (`String`, solo in `POST_PESCA`), `richiestaInput` (`Richiesta`, solo in `ATTESA_INPUT`), `giocatori` (`List<Giocatore>`), `sensoOrario` (`boolean`), `classifica` (`List<String>`, solo in `TERMINATA`), `accumulo` (Step 5), `abilitaDisponibile` (Step 6: nome dell'abilità che il giocatore di turno può usare ora, oppure `null`). Il metodo `nomeVincitore()` restituisce il primo della classifica.
   - Tipi interni (prima erano i file `FaseTurnoDto`, `RichiestaInputDto`, `GiocatoreDto`):
@@ -281,20 +298,15 @@ Resoconto completo e scelte: [`docs/step6_sesta_iter.md`](docs/step6_sesta_iter.
 | `mazzo` | `Mazzo` | Mazzo da cui pescare le carte. |
 | `pilaDegliScarti` | `PilaDegliScarti` | Pila delle carte giocate; l'ultima è la carta in cima. |
 | `regole` | `RegoleDiGioco` | Profilo di strategie di gioco attivo. |
-| `eventi` | `List<EventoPartita>` | Registro degli eventi accaduti dall'ultima lettura; svuotato da `prelevaEventi()`. |
-| `indiceGiocatoreAttivo` | `int` | Indice in `giocatori` del giocatore di turno (`0 .. n-1`). |
+| `registro` | `RegistroEventi` | Registro degli eventi accaduti dall'ultima lettura (svuotato da `prelevaEventi()`), condiviso con `OrdineDiGioco`. Creato nel costruttore. |
+| `ordine` | `OrdineDiGioco` | Indice del giocatore di turno, senso di gioco, salto in sospeso e turni extra; calcola chi viene dopo. Creato nel costruttore (dal 2026-11-30, prima erano campi di `Partita`). |
 | `fase` | `FaseTurno` | Fase corrente del turno (vedi tabella sotto). |
 | `azioneInAttesa` | `AzioneInAttesa` | Valorizzata solo in `ATTESA_INPUT`: effetto da completare e completamento da eseguire. |
 | `cartaAppenaPescata` | `Carta` | Ultima carta pescata volontariamente; esposta solo in `POST_PESCA`. |
-| `terminati` | `List<Giocatore>` | Chi ha finito le carte, nell'ordine in cui ha finito (Step 3). |
-| `eliminati` | `List<Giocatore>` | Chi è stato eliminato, in ordine (Step 3; nessuno con le regole attuali). |
-| `classifica` | `List<Giocatore>` | Classifica finale, valorizzata insieme a `fase = TERMINATA`: terminati, poi chi era in gioco (meno carte = meglio), poi eliminati dal più recente. Il vincitore è il primo. Sostituisce il campo `vincitore`. |
+| `classifica` | `Classifica` | Terminati ed eliminati in ordine d'uscita e classifica finale, stilata quando la fase diventa `TERMINATA`: terminati, poi chi era in gioco (meno carte = meglio), poi eliminati dal più recente. Il vincitore è il primo. |
 | `giocoIniziato` | `boolean` | Rende `iniziaGioco()` idempotente (evita la doppia applicazione dell'effetto iniziale). |
-| `saltaProssimoTurno` | `boolean` | Non è una fase: è un'informazione per il prossimo avanzamento, impostata da `segnalaSaltoTurno()` e consumata da `aggiornaGiocatoreAttivo()`. |
 | `accumulo` | `Accumulo` | Accumulo dello stacking in corso (Step 5), `null` se non c'è. Lo apre o lo fa crescere `applicaPenalitaPesca`, lo azzera `accettaPenalita`. |
-| `turniExtra` | `int` | Turni extra del giocatore di turno (Salta tutti, Step 4): `aggiornaGiocatoreAttivo()` lo consuma lasciando il turno allo stesso giocatore, se è ancora in gioco. |
 | `coloreAttuale` | `Colore` | Colore attivo per la compatibilità delle carte. Inizializzato al colore della prima carta; aggiornato sulle giocate colorate o tramite `applicaColoreScelto(Colore)` (package-private) sulle carte nere. |
-| `sensoOrario` | `boolean` | Direzione di avanzamento turni (default `true`, invertito da `cambioGiro()`). |
 
 Rimossi nello Step 2: `cartaPescataDaGiocare`, `effettoInizialeInAttesa`, `giocatoreInAttesaDichiarazioneUno` (il giocatore in attesa di UNO è sempre quello attivo, perché il turno non è ancora avanzato).
 
@@ -315,7 +327,7 @@ Ogni comando pubblico dichiara le fasi in cui è **permesso** (lista di ammissio
 
 **Stacking (Step 5).** `chiudiTurno()` è l'unico punto che decide la fase del nuovo turno: `RISPOSTA_STACKING` se c'è un accumulo, altrimenti `NORMALE`. Così l'accumulo passa al successivo qualunque sia il motivo per cui il turno si chiude. Anche `iniziaGioco()` chiude con `chiudiTurno()`, quindi una carta iniziale di pesca apre l'accumulo e il primo giocatore risponde. Con 2 giocatori il +4 cambio giro fa tornare l'accumulo a chi l'ha giocato, perché il salto lo chiede il cambio giro (decisione del team, diversa dalla regola ufficiale).
 
-**Legend (Step 6).** `usaAbilita()` è permesso solo in `NORMALE` (`isAbilitaUsabile()`), passa da `mettiInAttesa` come una carta e alla fine torna in `NORMALE`: nessuna abilità consuma il turno. Dopo l'abilità c'è un punto sicuro per la Mercy rule. `chiudiTurno()` toglie le passive temporanee del giocatore che chiude e scala la ricarica di chi inizia. Il congelato è "come se non ci fosse": `trovaProssimoIndice(da, criterio)` (prima `trovaProssimoIndiceInGioco`) usa `isInGioco` per l'avanzamento vero, che in `avanzaGiocatore()` consuma il turno del congelato, e `partecipaAiTurni` per `getProssimoGiocatore()`, la carta 0 e il cambio giro a 2. La carta Blocca passa da `bloccaProssimo()`, che controlla Pelle di ghiaccio. Se le passive annullano del tutto una penalità (La Roccia sul +2 singolo) non si salta il turno, e dopo `accettaPenalita()` il turno continua in `NORMALE`.
+**Legend (Step 6).** `usaAbilita()` è permesso solo in `NORMALE` (`isAbilitaUsabile()`), passa da `mettiInAttesa` come una carta e alla fine torna in `NORMALE`: nessuna abilità consuma il turno. Dopo l'abilità c'è un punto sicuro per la Mercy rule. `chiudiTurno()` toglie le passive temporanee del giocatore che chiude e scala la ricarica di chi inizia. Il congelato è "come se non ci fosse": `OrdineDiGioco.trovaProssimoIndice(da, criterio)` usa `isInGioco` per l'avanzamento vero, che in `avanzaDiUno()` consuma il turno del congelato, e `partecipaAiTurni` per `getProssimoGiocatore()`, la carta 0 e il cambio giro a 2. La carta Blocca passa da `bloccaProssimo()`, che controlla Pelle di ghiaccio. Se le passive annullano del tutto una penalità (La Roccia sul +2 singolo) non si salta il turno, e dopo `accettaPenalita()` il turno continua in `NORMALE`.
 
 Quando un giocatore finisce le carte, `completaGiocata` chiama `registraTerminato` (stato `TERMINATO`, evento `GIOCATORE_TERMINATO`, `verificaFinePartita`). Se la partita non è finita (Endless) il turno passa al prossimo **in gioco** con `chiudiTurno()`.
 
@@ -328,8 +340,8 @@ Quando un giocatore finisce le carte, `completaGiocata` chiama `registraTerminat
 ```text
 UnoLegendsCli.main
   └─> configuraPartita(reader)              // modalità, opzioni, numero e nomi
-  └─> UnoLegendsGame.verificaImpostazioni(modalita, opzioni, nomi)   // null = valide
-  └─> UnoLegendsGame.avviaPartita(modalita, opzioni, nomi)
+  └─> ImpostazioniPartita.verificaImpostazioni(modalita, opzioni, nomi)   // null = valide
+  └─> ImpostazioniPartita.avviaPartita(modalita, opzioni, nomi)          // -> UnoLegendsGame
         ├─> new ConfigurazionePartita(modalita, nomi, opzioni)
         ├─> PartitaFactory.creaPartita(config)
         │     ├─> config.modalita().getMazzoFactory().creaMazzo() -> 108 carte mescolate
@@ -344,8 +356,8 @@ UnoLegendsCli.main
 
 - **Caso A — La prima carta NON richiede input** (carta numerica, `+2`, `Blocca Turno`, `Cambia Giro`):
   1. `iniziaGioco()` applica `primaCarta.getEffetto().attivaEffetto(this)`.
-  2. (Esempio con 2 giocatori.) Se la prima carta era un `+2`, `getProssimoGiocatore()` (partendo da `1` in senso orario) è `Giocatore1`: pesca 2 carte (evento `PESCA_FORZATA`) e viene impostato `saltaProssimoTurno = true`.
-  3. Chiama `aggiornaGiocatoreAttivo()`:
+  2. (Esempio con 2 giocatori.) Se la prima carta era un `+2`, `getProssimoGiocatore()` (partendo da `1` in senso orario) è `Giocatore1`: pesca 2 carte (evento `PESCA_FORZATA`) e viene segnalato il salto (`OrdineDiGioco.segnalaSalto()`).
+  3. Chiama `chiudiTurno()`, che fa avanzare `OrdineDiGioco.avanza()`:
      - per carta numerica: avanza da `1` a `0` → inizia `Giocatore1`;
      - per `+2` o `Blocca Turno`: avanza a `0`, registra `TURNO_SALTATO` e avanza a `1` → inizia `Giocatore2`;
      - per `Cambia Giro`: `sensoOrario` è già `false` (evento `SENSO_INVERTITO`) e avanza in senso antiorario.
@@ -387,7 +399,7 @@ La CLI non deduce più la fase combinando flag: la legge dal model.
 3. Applica `effetto.attivaEffetto(this, risposta)`.
 4. **Carte finite**: se `regole.isVincitore(...)` → `registraTerminato` (stato `TERMINATO`, evento, controllo `isPartitaTerminata`). Se la partita è finita la fase è `TERMINATA`; altrimenti (Endless) `chiudiTurno()`.
 5. **Finestra UNO**: se `avevaDueCarte` e ora ha una carta → fase `ATTESA_UNO` (il turno non avanza).
-6. Altrimenti `chiudiTurno()`: fase `NORMALE` e `aggiornaGiocatoreAttivo()`.
+6. Altrimenti `chiudiTurno()`: fase `NORMALE` e `OrdineDiGioco.avanza()`.
 
 ---
 
@@ -439,9 +451,9 @@ La CLI non deduce più la fase combinando flag: la legge dal model.
    - Chiama `pescaSingola(bersaglio)` quel numero di volte, fermandosi se mazzo e scarti sono esauriti.
    - Registra **un** evento `PESCA_FORZATA` con le carte effettivamente pescate e l'origine.
 2. **Avanzamento turno**:
-   - Unico helper privato `trovaProssimoIndiceInGioco(daIndice)`: avanza di ±1 (modulo `n`) nel senso di gioco **saltando i giocatori non `IN_GIOCO`**. Lo usano sia `getProssimoGiocatore()` (che non modifica `indiceGiocatoreAttivo`) sia `avanzaGiocatore()`. Prima ognuno usava `(i ± 1) % n`, che dava per scontato che nessuno uscisse.
-   - `aggiornaGiocatoreAttivo()` (privato) chiama `avanzaGiocatore()`; se `saltaProssimoTurno`, azzera il flag, registra `TURNO_SALTATO` e avanza una **seconda volta**.
-   - `cambioGiro()` inverte `sensoOrario` e registra `SENSO_INVERTITO`; con **2 giocatori in gioco** chiama anche `segnalaSaltoTurno()` (regola ufficiale, dallo Step 4 in entrambe le modalità).
+   - Lo gestisce `OrdineDiGioco` (dal 2026-11-30; dettagli in `docs/refactoring_partita.md`). L'unico metodo che calcola "chi viene dopo" è il privato `trovaProssimoIndice(daIndice, criterio)`: avanza di ±1 (modulo `n`) nel senso di gioco fino al primo giocatore che soddisfa il criterio (`isInGioco` per l'avanzamento vero, `partecipaAiTurni` per `getProssimo()` e la carta 0).
+   - `avanza()`: se il giocatore di turno ha un turno extra (ed è in gioco) rigioca lui (evento `TURNO_EXTRA`); altrimenti `avanzaDiUno()` e, se c'è un salto in sospeso, registra `TURNO_SALTATO` e avanza una **seconda volta**. `avanzaDiUno()` consuma i turni dei congelati (evento `TURNO_CONGELATO`).
+   - `Partita.cambioGiro()` delega a `invertiSenso()`, che registra `SENSO_INVERTITO` e con **2 partecipanti** segnala anche il salto (regola ufficiale, in entrambe le modalità).
    - Penalità delle carte di pesca (Step 5): `applicaPenalitaPesca(n, origine)` (package-private) chiede `regole.isAccumuloAttivo()`. Se no, `applicaPescaForzata(getProssimoGiocatore(), n, origine)` + `segnalaSaltoTurno()`; se sì, `accumulo = Accumulo.apri(...)` oppure `accumulo.aggiungi(n)` ed evento `ACCUMULO_AUMENTATO`, senza pescare né saltare.
    - Pesche forzate "a ripetizione": `applicaPescaFinoA(bersaglio, condizione, origine)` (roulette), unico punto come `applicaPescaForzata`; non passa da `calcolaCartePescaForzata` (niente sconti Salesman).
 3. **Lettura degli eventi**: `Partita.prelevaEventi()` restituisce una copia del registro e lo svuota; `UnoLegendsGame.prelevaMessaggi()` traduce ogni evento in frase.
