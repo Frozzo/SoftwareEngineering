@@ -187,8 +187,10 @@ guadagno è che ogni file ha un solo motivo per cambiare:
   "terminato…". Funziona, ma cambiare quelle frasi in `ConvertitoreStato.descriviStato` rompe la GUI senza errori
   di compilazione. Si risolverebbe con un campo enum nel DTO, per esempio `StatoPartitaDto.Giocatore.Stato`.
 - **Codici ANSI in `Colore`.** Sono formattazione per la sola CLI, e la CLI li duplica in `formattaOpzione`.
-  Secondo la regola nuova andrebbero spostati nella CLI.
+  Secondo la regola nuova andrebbero spostati nella CLI. *(2026-12-01: la duplicazione in `formattaOpzione` è stata
+  tolta, vedi `refactoring_cli.md`; i codici restano in `Colore`.)*
 - **Costruttore di `Legend` con 8 parametri.** È più leggibile raggruppandoli in due record annidati
   (`SchedaPassiva`, `SchedaAbilita`), così i testi della passiva non possono finire per sbaglio nell'abilità.
 - **Riduzione della CLI.** Si tratta di un metodo unico per le scelte da elenco numerato, un menu di azioni per i
-  turni e la divisione in setup e input. È stata discussa ma rimandata.
+  turni e la divisione in setup e input. È stata discussa ma rimandata. *(Fatta il 2026-12-01, tranne il menu di
+  azioni generico: vedi `refactoring_cli.md`.)*

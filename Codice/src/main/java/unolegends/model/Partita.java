@@ -6,25 +6,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/**
- * GRASP Coordinator e radice del dominio: riceve i comandi del turno, ne controlla la
- * {@link FaseTurno} e delega agli expert.
- *
- * <ul>
- *   <li>{@link OrdineDiGioco}: di chi è il turno e chi viene dopo (senso, salti, turni
- *       extra, congelati);</li>
- *   <li>{@link Classifica}: chi è uscito e in che ordine;</li>
- *   <li>{@link RegistroEventi}: cosa raccontare alla UI;</li>
- *   <li>{@link RegoleDiGioco}: tutte le domande "si può?" e "quante carte?", combinate con
- *       le passive dei Legend. Partita non sa in che modalità si gioca né quali Legend
- *       ci sono.</li>
- * </ul>
- *
- * <p>Ogni comando pubblico controlla per prima cosa la fase in cui è permesso. Le
- * richieste di input passano tutte da {@link #mettiInAttesa} e
- * {@link #rispondiInput(String)}; la fase del turno nuovo la decide solo
- * {@link #chiudiTurno()}.</p>
- */
 public class Partita {
     private final List<Giocatore> giocatori;
     private final Mazzo mazzo;
@@ -86,10 +67,6 @@ public class Partita {
         chiudiTurno();
     }
 
-    // ------------------------------------------------------------------
-    // Stato letto dal controller, dalle regole e dagli effetti
-    // ------------------------------------------------------------------
-
     Giocatore getGiocatoreAttivo() {
         return ordine.getAttivo();
     }
@@ -118,15 +95,10 @@ public class Partita {
         return fase;
     }
 
-    /** Carta ottenuta con l'ultima pesca volontaria; significativa solo in {@link FaseTurno#POST_PESCA}. */
     public Carta getCartaAppenaPescata() {
         return fase == FaseTurno.POST_PESCA ? cartaAppenaPescata : null;
     }
 
-    /**
-     * Richiesta dell'azione in attesa, oppure null. La calcola l'effetto al momento
-     * (Information Expert), perché può dipendere dallo stato attuale (es. i bersagli).
-     */
     public RichiestaInput getRichiestaInputInAttesa() {
         return fase == FaseTurno.ATTESA_INPUT ? azioneInAttesa.effetto().getRichiestaInput(this) : null;
     }
@@ -136,17 +108,10 @@ public class Partita {
         return vincitore == null ? null : vincitore.getNome();
     }
 
-    /** Tutti i giocatori, in ordine di turno, qualunque sia il loro stato. */
     public List<Giocatore> getGiocatori() {
         return giocatori;
     }
 
-    /**
-     * Avversari che il giocatore di turno può scegliere come bersaglio (carta 7, abilità
-     * attive): in gioco, non congelati e non protetti da una passiva (Ghost). È l'unico
-     * punto che lo decide; gli effetti automatici (carta 0, +2, roulette) non passano di
-     * qui, quindi colpiscono anche Ghost.
-     */
     public List<Giocatore> getBersagliSelezionabili() {
         Giocatore attivo = getGiocatoreAttivo();
         return giocatori.stream().filter(g -> g != attivo && g.isInGioco() && g.isBersagliabile()).toList();
@@ -164,7 +129,6 @@ public class Partita {
         return classifica.getTerminati();
     }
 
-    /** Classifica finale, vuota finché la partita non è finita (ordine in {@link Classifica#stila}). */
     public List<Giocatore> getClassifica() {
         return classifica.getFinale();
     }
@@ -181,7 +145,6 @@ public class Partita {
         return coloreAttuale;
     }
 
-    /** Il prossimo che giocherà davvero (salta i congelati), senza far avanzare il turno. */
     public Giocatore getProssimoGiocatore() {
         return ordine.getProssimo();
     }
@@ -196,11 +159,6 @@ public class Partita {
         return regole.isGiocabile(giocatore, carta, pilaDegliScarti.getCartaInCima(), this);
     }
 
-    /**
-     * true se il giocatore ha raggiunto la soglia di eliminazione. Le pesche "a
-     * ripetizione" lo usano per fermarsi; l'eliminazione vera avviene solo in
-     * {@link #verificaEliminazioni()}.
-     */
     public boolean isDaEliminare(Giocatore giocatore) {
         return regole.isEliminato(giocatore, this);
     }
@@ -218,16 +176,6 @@ public class Partita {
     // Comandi del turno
     // ------------------------------------------------------------------
 
-    /**
-     * Gioca la carta in posizione {@code indiceCarta} del giocatore di turno. Valida
-     * tutto prima di modificare lo stato. Se l'effetto chiede un input la carta resta in
-     * mano e la giocata si completa in {@link #rispondiInput(String)}.
-     *
-     * <p>In {@link FaseTurno#RISPOSTA_STACKING} si gioca allo stesso modo: sono le regole
-     * ({@code isGiocabile}) ad accettare solo le carte di pesca di valore sufficiente.</p>
-     *
-     * @return true se la giocata è stata accettata (completata o in attesa di input)
-     */
     public boolean giocaCarta(int indiceCarta) {
         if (fase != FaseTurno.NORMALE && fase != FaseTurno.POST_PESCA
                 && fase != FaseTurno.RISPOSTA_STACKING) {
@@ -251,13 +199,6 @@ public class Partita {
         return true;
     }
 
-    /**
-     * Unico punto per rispondere a qualunque richiesta di input. La risposta la valida
-     * l'effetto in attesa; se è valida la fase torna NORMALE e si esegue il
-     * completamento salvato, che decide la fase successiva.
-     *
-     * @return false se non si è in attesa di input o se la risposta non è valida (la richiesta resta aperta)
-     */
     public boolean rispondiInput(String risposta) {
         if (fase != FaseTurno.ATTESA_INPUT) {
             return false;
@@ -272,11 +213,6 @@ public class Partita {
         return true;
     }
 
-    /**
-     * Pesca volontaria, permessa solo in NORMALE; dopo si è in POST_PESCA. Quante carte
-     * pescare lo decidono le regole; con la Doppia pesca si passa da
-     * {@link #pescaConScelta}.
-     */
     public boolean pescaCarta() {
         if (fase != FaseTurno.NORMALE) {
             return false;
@@ -309,10 +245,6 @@ public class Partita {
         return true;
     }
 
-    /**
-     * Chiude la finestra UNO; se UNO non è stato dichiarato le regole applicano la
-     * penalità (che passa da {@link #applicaPescaForzata}).
-     */
     public boolean completaDichiarazioneUno(boolean unoDichiarato) {
         if (fase != FaseTurno.ATTESA_UNO) {
             return false;
@@ -327,17 +259,6 @@ public class Partita {
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // Stacking (Step 5)
-    // ------------------------------------------------------------------
-
-    /**
-     * Il giocatore non risponde allo stacking: pesca il totale e perde il turno. È
-     * permesso anche se avrebbe una risposta valida.
-     *
-     * <p>Se una passiva annulla del tutto la penalità (La Roccia su un +2 singolo) la
-     * carta non ha effetto su di lui: non perde il turno e lo gioca in NORMALE.</p>
-     */
     public boolean accettaPenalita() {
         if (fase != FaseTurno.RISPOSTA_STACKING) {
             return false;
@@ -357,18 +278,6 @@ public class Partita {
         return true;
     }
 
-    /**
-     * Unico punto d'ingresso delle penalità delle carte di pesca (+2, +4, +6, +10):
-     * l'effetto non sa se lo stacking è attivo, lo chiede Partita alle regole.
-     * <ul>
-     *   <li>senza stacking il successivo pesca subito e salta il turno (a meno che una
-     *       passiva annulli la penalità);</li>
-     *   <li>con lo stacking nessuno pesca e nessuno salta: la penalità apre o fa crescere
-     *       l'accumulo, e {@link #chiudiTurno()} porta il successivo in RISPOSTA_STACKING.</li>
-     * </ul>
-     * Per questo il +4 cambio giro con 2 giocatori torna a chi l'ha giocato: il salto lo
-     * chiede il cambio giro, non il +4 (decisione presa).
-     */
     void applicaPenalitaPesca(int numeroCarte, OriginePesca origine) {
         Objects.requireNonNull(origine, "origine non puo essere null");
         if (!regole.isAccumuloAttivo()) {
@@ -390,15 +299,6 @@ public class Partita {
                 && regole.calcolaCartePescaForzata(new ContestoPesca(bersaglio, numeroCarte, origine)) == 0;
     }
 
-    // ------------------------------------------------------------------
-    // Abilità attive dei Legend (Step 6)
-    // ------------------------------------------------------------------
-
-    /**
-     * true se il giocatore di turno può usare ora la sua abilità: solo in NORMALE (prima
-     * di pescare o giocare, mai durante lo stacking), con l'abilità carica e i suoi
-     * prerequisiti soddisfatti ({@link Ieffetto#isAttivabile}).
-     */
     public boolean isAbilitaUsabile() {
         if (fase != FaseTurno.NORMALE) {
             return false;
@@ -407,10 +307,6 @@ public class Partita {
         return abilita != null && abilita.isPronta() && abilita.getEffetto().isAttivabile(this);
     }
 
-    /**
-     * Usa l'abilità attiva del giocatore di turno, con lo stesso meccanismo di una carta
-     * (eventuale bersaglio con {@link #rispondiInput(String)}). Non consuma il turno.
-     */
     public boolean usaAbilita() {
         if (!isAbilitaUsabile()) {
             return false;
@@ -450,12 +346,6 @@ public class Partita {
     // Pesca
     // ------------------------------------------------------------------
 
-    /**
-     * Doppia pesca (passiva dell'Acrobata): pesca {@code numero} carte e il giocatore
-     * sceglie quale tenere; le altre tornano in fondo al mazzo. Con meno di 2 carte non
-     * c'è scelta. Vale solo nella partita normale, dove nessuno viene eliminato: per
-     * questo non serve la Mercy rule.
-     */
     private void pescaConScelta(Giocatore giocatore, int numero) {
         List<Carta> cartePescate = new ArrayList<>();
         for (int i = 0; i < numero; i++) {
@@ -479,12 +369,6 @@ public class Partita {
         });
     }
 
-    /**
-     * Pesca una carta, rimescolando gli scarti se il mazzo è vuoto. Non registra eventi
-     * e non tocca il turno: la riusano pesca volontaria, effetti e penalità.
-     *
-     * @return la carta pescata, oppure null se mazzo e scarti sono esauriti
-     */
     public Carta pescaSingola(Giocatore giocatore) {
         Objects.requireNonNull(giocatore, "giocatore non puo essere null");
         Carta carta = mazzo.prelevaCarta();
@@ -498,13 +382,6 @@ public class Partita {
         return carta;
     }
 
-    /**
-     * Unico punto per tutte le pesche forzate (carte di pesca, penalità UNO, stacking,
-     * abilità). Le regole decidono quante carte pescare davvero (passive: Salesman, La
-     * Roccia); qui si registra l'evento, quindi gli effetti non devono farlo.
-     *
-     * @return le carte effettivamente pescate
-     */
     public List<Carta> applicaPescaForzata(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
         ContestoPesca contesto = new ContestoPesca(bersaglio, numeroCarte, origine);
         int carteDaPescare = regole.calcolaCartePescaForzata(contesto);
@@ -523,14 +400,6 @@ public class Partita {
         return cartePescate;
     }
 
-    /**
-     * Pesca forzata "a ripetizione" (roulette): una carta alla volta finché una soddisfa
-     * la condizione, finché mazzo e scarti finiscono o finché il bersaglio raggiunge la
-     * soglia di eliminazione. Il numero di carte non è noto prima, quindi non passa
-     * dalle passive: Salesman non ha lo sconto sulla roulette (decisione presa).
-     *
-     * @return le carte pescate; l'ultima è quella che ha fermato la pesca
-     */
     public List<Carta> applicaPescaFinoA(Giocatore bersaglio, Predicate<Carta> condizioneDiArresto,
                                          OriginePesca origine) {
         Objects.requireNonNull(bersaglio, "bersaglio non puo essere null");
@@ -558,7 +427,6 @@ public class Partita {
     // Operazioni usate dagli effetti
     // ------------------------------------------------------------------
 
-    /** Colore scelto per un jolly; null non è ammesso perché la partita resterebbe senza colore. */
     void applicaColoreScelto(Colore coloreScelto) {
         coloreAttuale = Objects.requireNonNull(coloreScelto, "coloreScelto non puo essere null");
         registraEvento(EventoPartita.coloreScelto(getGiocatoreAttivo(), coloreScelto));
@@ -568,12 +436,6 @@ public class Partita {
         ordine.segnalaSalto();
     }
 
-    /**
-     * Carta Blocca: il prossimo salta il turno, a meno che una sua passiva lo renda
-     * immune (Pelle di ghiaccio). È separato da {@link #segnalaSaltoTurno()} perché quel
-     * metodo lo usano anche cambio giro, +2 e roulette: lì il Freezer deve saltare,
-     * l'immunità vale solo contro il Blocca (decisione presa).
-     */
     void bloccaProssimo() {
         Giocatore bersaglio = getProssimoGiocatore();
         if (bersaglio.isImmuneAlBlocca()) {
@@ -648,12 +510,6 @@ public class Partita {
         chiudiTurno();
     }
 
-    /**
-     * Si deve dichiarare UNO se dopo la giocata resta una sola carta che il giocatore
-     * <b>aveva già</b> (confronto per identità). Così la finestra UNO si apre dopo una
-     * giocata normale o dopo Scarta tutto, ma non dopo uno scambio (7) o una rotazione
-     * (0) di mani, perché lì la carta rimasta viene da un altro giocatore.
-     */
     private static boolean deveDichiarareUno(Giocatore giocatore, List<Carta> manoPrima) {
         List<Carta> mano = giocatore.getMano();
         if (mano.size() != 1 || manoPrima.size() < 2) {
@@ -663,13 +519,6 @@ public class Partita {
         return manoPrima.stream().anyMatch(carta -> carta == rimasta);
     }
 
-    /**
-     * Mercy rule: elimina chi ha raggiunto la soglia. Si chiama solo in punti sicuri,
-     * cioè dopo che un effetto o una pesca sono stati applicati per intero: altrimenti un
-     * +10, che fa pescare e poi chiede il salto, farebbe saltare il turno a un innocente.
-     * Se l'eliminato era chi doveva saltare, il salto si annulla; se è il giocatore di
-     * turno, il turno lo fa avanzare il chiamante.
-     */
     private void verificaEliminazioni() {
         Giocatore prossimo = getProssimoGiocatore();
         for (Giocatore giocatore : giocatori) {

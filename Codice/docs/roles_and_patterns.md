@@ -61,9 +61,11 @@ Classi e responsabilità
   - AzioneInAttesa (Command): azione sospesa in attesa di input, completata da `Partita.rispondiInput`.
   - EventoPartita (Pure Fabrication): registro dei fatti accaduti, letto dalla UI tramite il controller.
 
-- UnoLegendsCli
-  - Pattern: View / UI
+- CLI: UnoLegendsCli, SetupCli, PartitaCli, InputConsole — dettagli in `refactoring_cli.md`
+  - Pattern: View / UI, una classe per caso d'uso (come il controller e la GUI)
   - Responsabilità: raccogliere input e presentare lo stato usando esclusivamente l'API e i DTO esposti dal controller; non importa classi del model.
+  - UnoLegendsCli: solo l'avvio. SetupCli: "Configura partita" (parla con `ImpostazioniPartita`). PartitaCli: "Gioca turno" (parla con `UnoLegendsGame`).
+  - InputConsole (Pure Fabrication): l'unica che conosce il `BufferedReader`; elenchi numerati, sì/no, numeri, attesa a tempo.
 
 - Legend (Step 6) — dettagli in `step6_sesta_iter.md`
   - Legend (enum di soli dati): collega passiva, abilità attiva e cooldown di ogni personaggio.
@@ -87,4 +89,4 @@ Nota sulla terminologia — attore vs oggetto dominio
 
 Nota sull'interazione UI
 
-- L'interfaccia CLI (`UnoLegendsCli`) espone un semplice menù indicizzato. L'attore `Utente` seleziona un indice; la CLI inoltra le operazioni esclusivamente a `UnoLegendsGame`, mantenendo la factory e il model fuori dalla view.
+- L'interfaccia CLI (`SetupCli` e `PartitaCli`) espone un semplice menù indicizzato. L'attore `Utente` seleziona un indice; la CLI inoltra le operazioni esclusivamente a `UnoLegendsGame`, mantenendo la factory e il model fuori dalla view.

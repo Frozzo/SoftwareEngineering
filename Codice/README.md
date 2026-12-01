@@ -24,7 +24,8 @@ Il sistema è organizzato in **4 macro-strati / 5 package** con separazione nett
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │  VIEW / UI  (package: unolegends.ui)                                    │
-│  UnoLegendsCli                                                          │
+│  CLI: UnoLegendsCli, SetupCli, PartitaCli, InputConsole                 │
+│  GUI (ui.gui): UnoLegendsGui, PannelloSetup, PannelloTavolo, ...        │
 │  - Dipende SOLO da unolegends.controller.*                              │
 │  - NON importa né riceve MAI classi di unolegends.model o domain.rules  │
 └───────────────────────────────────┬─────────────────────────────────────┘
@@ -63,12 +64,12 @@ Il sistema è organizzato in **4 macro-strati / 5 package** con separazione nett
 
 ### 3.1 Package `unolegends.ui`
 
-- **`UnoLegendsCli`** (`final class`, costruttore privato, entrypoint `main`):
-  - Gestisce l'interazione testuale su `System.in` / `System.out` tramite `BufferedReader`.
-  - Contiene il menu iniziale (`0` nuova partita, `1` esce), il **menu di setup** (`configuraPartita`: modalità, una domanda sì/no per ogni opzione configurabile, numero e nomi dei giocatori; se il controller rifiuta le scelte mostra il motivo e ripete) e il **loop principale di gioco**.
-  - `mostraStato` stampa anche la tabella dei giocatori (carte in mano, stato, chi è di turno) e il senso di gioco; a fine partita `mostraClassifica` stampa la classifica.
-  - A ogni iterazione stampa i messaggi degli eventi (`controller.prelevaMessaggi()`), legge lo stato (`controller.richiediStato()`) e fa un unico `switch` esaustivo su `stato.getFase()`: `turnoNormale`, `turnoDopoPesca`, `gestisciRichiestaInput`, dichiarazione UNO, fine partita.
-  - Gestisce i prompt interattivi (`richiediInput`), la finestra temporizzata di 5 secondi per la dichiarazione UNO (`attendiDichiarazioneUno`), il parsing degli indici (`parseIndice`) e la formattazione ANSI delle opzioni colore (`formattaOpzione`).
+La CLI è divisa come il controller e la GUI: una classe per caso d'uso più una per l'input (dettagli e motivazioni in `docs/refactoring_cli.md`). Solo `UnoLegendsCli` è pubblica; le altre sono package-private.
+
+- **`UnoLegendsCli`** (`final class`, costruttore privato, entrypoint `main`): menu iniziale (`0` nuova partita, `1` esce), poi `new SetupCli(input).configura()` e `new PartitaCli(controller, input).gioca()`.
+- **`SetupCli`** (caso d'uso *Configura partita*, gemello di `PannelloSetup`): `configura()` chiede modalità, una domanda sì/no per ogni opzione configurabile, numero e nomi dei giocatori e, se servono, i Legend; se `ImpostazioniPartita.verificaImpostazioni` rifiuta le scelte mostra il motivo e ripete. Restituisce l'`UnoLegendsGame` creato da `avviaPartita`.
+- **`PartitaCli`** (caso d'uso *Gioca turno*, gemello di `PannelloTavolo`): `gioca()` a ogni iterazione stampa i messaggi degli eventi (`controller.prelevaMessaggi()`), legge lo stato (`controller.richiediStato()`) e fa un unico `switch` esaustivo su `stato.fase()`: `turnoNormale`, `turnoRispostaStacking`, `turnoDopoPesca`, `rispondiARichiesta`, dichiarazione UNO (`SECONDI_PER_UNO` = 5), fine partita. `mostraStato` stampa la tabella dei giocatori (carte, stato, chi è di turno, Legend e ricarica) e il senso di gioco; `mostraClassifica` la classifica finale.
+- **`InputConsole`** (Pure Fabrication, l'unica che conosce il `BufferedReader`): `leggiRiga`, `leggiScelta` (prompt `> `), `chiediSiNo`, `chiediNumero(domanda, min, max)`, `scegliDaElenco(titolo, opzioni)` (elenco numerato da 0, ripete finché l'indice non è valido; usato per modalità, Legend e richieste di input), `leggiRigaEntro(secondi)` (attesa con `ready()` per la finestra UNO) e `comeIndice(testo)`.
 
 ### 3.1-bis Package `unolegends.ui.gui` (interfaccia grafica)
 
@@ -339,7 +340,7 @@ Quando un giocatore finisce le carte, `completaGiocata` chiama `registraTerminat
 
 ```text
 UnoLegendsCli.main
-  └─> configuraPartita(reader)              // modalità, opzioni, numero e nomi
+  └─> new SetupCli(input).configura()       // modalità, opzioni, numero e nomi
   └─> ImpostazioniPartita.verificaImpostazioni(modalita, opzioni, nomi)   // null = valide
   └─> ImpostazioniPartita.avviaPartita(modalita, opzioni, nomi)          // -> UnoLegendsGame
         ├─> new ConfigurazionePartita(modalita, nomi, opzioni)
@@ -370,12 +371,13 @@ UnoLegendsCli.main
 
 ### Flusso 2 — Ciclo Principale della CLI e Snapshot dello Stato
 
-A ogni iterazione del ciclo in `UnoLegendsCli.main`:
+A ogni iterazione del ciclo in `PartitaCli.gioca()`:
 1. Stampa i messaggi di `controller.prelevaMessaggi()` (eventi accaduti dall'ultimo comando).
 2. Legge `StatoPartitaDto stato = controller.richiediStato()`.
-3. Fa uno `switch` esaustivo su `stato.getFase()`:
+3. Fa uno `switch` esaustivo su `stato.fase()`:
    - `TERMINATA` → `mostraClassifica`: stampa vincitore e classifica ed esce;
-   - `ATTESA_INPUT` → `gestisciRichiestaInput` (stampa messaggio e opzioni, chiama `rispondiInput`);
+   - `ATTESA_INPUT` → `rispondiARichiesta` (messaggio e opzioni con `InputConsole.scegliDaElenco`, poi `rispondiInput`);
+   - `RISPOSTA_STACKING` → `turnoRispostaStacking`: mostra l'accumulo e la soglia, `0) rispondi con una carta`, `1) accetta la penalita`, `2) esci`;
    - `ATTESA_UNO` → `attendiDichiarazioneUno` e `completaDichiarazioneUno`;
    - `POST_PESCA` → `turnoDopoPesca`: mostra stato e carta pescata, accetta un indice oppure `'p'`;
    - `NORMALE` → `turnoNormale`: mostra stato e il menu `0) gioca carta`, `1) pesca carta`, `2) esci`.
@@ -421,7 +423,7 @@ La CLI non deduce più la fase combinando flag: la legge dal model.
 ### Flusso 5 — Dichiarazione UNO e Penalità
 
 1. Dopo la giocata la fase è `ATTESA_UNO`.
-2. `UnoLegendsCli.attendiDichiarazioneUno(reader)` apre una finestra di **5 secondi** controllando `reader.ready()` ogni 50 ms: `"uno"` entro il tempo → `true`, altrimenti `false`.
+2. `PartitaCli.attendiDichiarazioneUno()` apre una finestra di **5 secondi** (`SECONDI_PER_UNO`) con `InputConsole.leggiRigaEntro`, che controlla `reader.ready()` ogni 50 ms: `"uno"` entro il tempo → `true`, altrimenti `false`.
 3. `partita.completaDichiarazioneUno(unoDichiarato)`:
    - fuori da `ATTESA_UNO` → `false`;
    - se dichiarato registra `UNO_DICHIARATO`;
