@@ -9,7 +9,7 @@ import unolegends.model.TipoRichiesta;
 
 /**
  * Base degli effetti in cui chi gioca <b>sceglie un avversario</b>: carta 7, e le
- * abilità Castigatore, Gifted card, Scambia mazzo e Congela (Step 6).
+ * abilità Castigatore, Gifted card, Scambia mazzo e Congela.
  *
  * <p>È un <b>Template Method</b> (GoF): la parte comune (proporre i bersagli,
  * validare la risposta, trovare il giocatore scelto) sta qui, una volta sola; le

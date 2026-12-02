@@ -3,7 +3,7 @@ package unolegends.model.legend;
 import java.util.Objects;
 
 import unolegends.model.Giocatore;
-import unolegends.model.effetti.EffettoScambiaMano;
+import unolegends.model.effetti.EffettoRubaMano;
 import unolegends.model.effetti.EffettoTurnoExtra;
 import unolegends.model.effetti.Ieffetto;
 
@@ -13,8 +13,9 @@ import unolegends.model.effetti.Ieffetto;
  * <p><b>Perché riusa {@link Ieffetto}</b> (decisione presa): un'abilità fa le stesse
  * cose di una carta (chiede un input, lo valida, modifica la partita), quindi passa
  * dallo stesso meccanismo unificato ({@code Partita.mettiInAttesa} +
- * {@code rispondiInput}) e può riusare gli effetti delle carte: Scambia mazzo è
- * {@link EffettoScambiaMano}, Double card è {@link EffettoTurnoExtra}. Non serve
+ * {@code rispondiInput}) e può riusare gli effetti delle carte: Double card è
+ * {@link EffettoTurnoExtra}, mentre Scambia mazzo ({@link EffettoRubaMano}) ha una
+ * classe propria perché le sue regole sono diverse da quelle della carta 7. Non serve
  * un'interfaccia {@code IAbilitaAttiva} separata.</p>
  *
  * <p>Il {@link Legend} descrive l'abilità (dati fissi, uguali per tutti), questa

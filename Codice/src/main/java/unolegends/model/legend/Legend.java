@@ -10,7 +10,7 @@ import unolegends.model.effetti.EffettoArcobaleno;
 import unolegends.model.effetti.EffettoCongela;
 import unolegends.model.effetti.EffettoPescaBersaglio;
 import unolegends.model.effetti.EffettoRegalaCarte;
-import unolegends.model.effetti.EffettoScambiaMano;
+import unolegends.model.effetti.EffettoRubaMano;
 import unolegends.model.effetti.EffettoTurnoExtra;
 import unolegends.model.effetti.Ieffetto;
 
@@ -53,7 +53,7 @@ public enum Legend {
     FANTASMA("Il Fantasma",
             "Ghost", "non puo essere scelto come bersaglio da carte e abilita",
             "Scambia mazzo", "scambia la propria mano con un giocatore a scelta che ha piu di una carta",
-            new PassivaGhost(), EffettoScambiaMano.abilitaScambiaMazzo(), 5),
+            new PassivaGhost(), new EffettoRubaMano(), 5),
 
     DALTONICO("Il Daltonico",
             "Daltonismo", "puo giocare carte rosse sul verde e carte verdi sul rosso",

@@ -71,7 +71,7 @@ Classi e responsabilità
   - Legend (enum di soli dati): collega passiva, abilità attiva e cooldown di ogni personaggio.
   - IPassiva + Passiva* (Strategy, Polymorphism, Protected Variations): ogni passiva ridefinisce un solo hook; le interrogano RegoleDiGioco e pochi punti di Partita, senza sapere quale passiva hanno davanti.
   - AbilitaAttiva: un Ieffetto più la ricarica del singolo giocatore (le abilità riusano il meccanismo degli input delle carte).
-  - EffettoConBersaglio (Template Method): scelta del bersaglio fra `Partita.getBersagliSelezionabili()`; sottoclassi EffettoScambiaMano, EffettoPescaBersaglio, EffettoRegalaCarte, EffettoCongela.
+  - EffettoConBersaglio (Template Method): scelta del bersaglio fra `Partita.getBersagliSelezionabili()`; sottoclassi EffettoScambiaMano (carta 7), EffettoRubaMano (Scambia mazzo), EffettoPescaBersaglio, EffettoRegalaCarte, EffettoCongela.
   - Giocatore (Information Expert): conosce passive, abilità e congelamento; risponde a `isBersagliabile()` e `partecipaAiTurni()`.
 
 Note architetturali

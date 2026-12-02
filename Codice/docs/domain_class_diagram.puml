@@ -48,14 +48,15 @@ package "unolegends.model" {
     ~isImmuneAlBlocca() : boolean
     +isCongelato() : boolean
     ~partecipaAiTurni() : boolean
-    ~congela(turni : int) : void
+    +congela(turni : int) : void
     ~consumaTurnoCongelato() : void
     ~iniziaTurno() : void
     ~terminaTurno() : void
     ~segnaComeTerminato() : void
     ~segnaComeEliminato() : void
-    ~svuotaMano() : List<Carta>
-    ~riceviCarte(carte : List<Carta>) : void
+    +svuotaMano() : List<Carta>
+    +riceviCarte(carte : List<Carta>) : void
+    +scambiaManoCon(altro : Giocatore) : void
     +getMano() : List<Carta>
     +getCartaInPosizione(indiceCarta : int) : Carta
     +estraiCarta(indiceCarta : int) : Carta
@@ -347,14 +348,15 @@ package "unolegends.model" {
     fare al bersaglio.
   end note
 
-  class EffettoScambiaMano {
-    -comeCarta : boolean
-    +EffettoScambiaMano()
-    ~{static} abilitaScambiaMazzo() : EffettoScambiaMano
-    #ammetteBersaglio(bersaglio : Giocatore) : boolean
+  class EffettoScambiaMano <<final>> {
     +getRichiestaInput(partita : Partita) : RichiestaInput
     #applicaAlBersaglio(partita : Partita, chiGioca : Giocatore, bersaglio : Giocatore) : void
     +isAmmessoComeCartaIniziale() : boolean
+  }
+
+  class EffettoRubaMano <<final>> {
+    #ammetteBersaglio(bersaglio : Giocatore) : boolean
+    #applicaAlBersaglio(partita : Partita, chiGioca : Giocatore, bersaglio : Giocatore) : void
   }
 
   class EffettoPescaBersaglio {
@@ -647,6 +649,7 @@ MazzoFactory <|.. StandardMazzoFactory
 MazzoFactory <|.. NoMercyMazzoFactory
 Ieffetto <|.. EffettoConBersaglio
 EffettoConBersaglio <|-- EffettoScambiaMano
+EffettoConBersaglio <|-- EffettoRubaMano
 EffettoConBersaglio <|-- EffettoPescaBersaglio
 EffettoConBersaglio <|-- EffettoRegalaCarte
 EffettoConBersaglio <|-- EffettoCongela

@@ -159,7 +159,8 @@ public class Giocatore {
 
     /**
      * Toglie tutte le carte dalla mano e le restituisce. Serve all'eliminazione
-     * (le carte dell'eliminato tornano subito nel mazzo) e agli scambi di mano.
+     * (le carte dell'eliminato tornano subito nel mazzo) e alla rotazione delle mani
+     * della carta 0.
      */
     public List<Carta> svuotaMano() {
         List<Carta> carte = new ArrayList<>(mano);
@@ -168,11 +169,23 @@ public class Giocatore {
     }
 
     /**
-     * Aggiunge alla mano un gruppo di carte. Serve agli effetti che spostano mani
-     * intere (carta 7 e carta 0 della No Mercy), insieme a {@link #svuotaMano()}.
+     * Aggiunge alla mano un gruppo di carte: le mani ruotate dalla carta 0 e le
+     * carte regalate con Gifted card.
      */
     public void riceviCarte(List<Carta> carte) {
         mano.addAll(Objects.requireNonNull(carte, "carte non puo essere null"));
+    }
+
+    /**
+     * Scambia l'intera mano con quella di {@code altro} (carta 7 e Scambia mazzo).
+     * Sta qui e non in Partita perché riguarda solo le mani dei due giocatori
+     * (Information Expert, decisione 4.B).
+     */
+    public void scambiaManoCon(Giocatore altro) {
+        Objects.requireNonNull(altro, "altro non puo essere null");
+        List<Carta> manoAltro = altro.svuotaMano();
+        altro.riceviCarte(svuotaMano());
+        riceviCarte(manoAltro);
     }
 
     public List<Carta> getMano() {
