@@ -1,6 +1,12 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.List;
+
+import unolegends.model.Carta;
+import unolegends.model.EventoPartita;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
+import unolegends.model.RichiestaInput;
 
 /**
  * Carta 7 della No Mercy e abilità attiva "Scambia mazzo" del Fantasma: chi gioca
@@ -41,7 +47,7 @@ public class EffettoScambiaMano extends EffettoConBersaglio {
     }
 
     /** Abilità attiva "Scambia mazzo": il bersaglio deve avere più di una carta. */
-    static EffettoScambiaMano abilitaScambiaMazzo() {
+    public static EffettoScambiaMano abilitaScambiaMazzo() {
         return new EffettoScambiaMano(false);
     }
 

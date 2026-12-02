@@ -3,6 +3,10 @@ package unolegends.controller;
 import java.util.List;
 import java.util.Objects;
 
+import unolegends.model.Accumulo;
+import unolegends.model.Carta;
+import unolegends.model.Giocatore;
+
 /**
  * Unico DTO che la UI riceve dal controller: uno snapshot della partita già
  * tradotto in dati di presentazione (stringhe, numeri, enum della UI).

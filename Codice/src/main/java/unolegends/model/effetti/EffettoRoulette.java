@@ -1,4 +1,10 @@
-package unolegends.model;
+package unolegends.model.effetti;
+
+import unolegends.model.Colore;
+import unolegends.model.Giocatore;
+import unolegends.model.OriginePesca;
+import unolegends.model.Partita;
+import unolegends.model.RichiestaInput;
 
 /**
  * Jolly "roulette colore" della No Mercy: chi gioca la carta sceglie un colore

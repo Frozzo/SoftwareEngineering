@@ -1,8 +1,13 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import unolegends.model.Carta;
+import unolegends.model.EventoPartita;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
 
 /**
  * Abilità attiva "Gifted card" del Mercante: chi la usa dà 2 carte della propria mano,
@@ -16,13 +21,13 @@ import java.util.List;
  * <p>Il bersaglio può superare il limite della Mercy rule: l'eliminazione la fa
  * Partita dopo l'abilità, in un punto sicuro, come per le carte.</p>
  */
-final class EffettoRegalaCarte extends EffettoConBersaglio {
+public final class EffettoRegalaCarte extends EffettoConBersaglio {
     /** "Più di 3 carte in mano" (decisione presa). */
     static final int CARTE_MINIME_IN_MANO = 4;
 
     private final int numeroCarte;
 
-    EffettoRegalaCarte(int numeroCarte) {
+    public EffettoRegalaCarte(int numeroCarte) {
         if (numeroCarte <= 0) {
             throw new IllegalArgumentException("numeroCarte deve essere positivo");
         }

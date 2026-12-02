@@ -1,6 +1,9 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.Objects;
+
+import unolegends.model.OriginePesca;
+import unolegends.model.Partita;
 
 /**
  * Effetto delle carte di pesca (+2, +4, +6, +10): fa pescare un numero fisso di

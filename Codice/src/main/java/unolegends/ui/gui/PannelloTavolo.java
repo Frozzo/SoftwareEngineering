@@ -38,6 +38,9 @@ import javax.swing.Timer;
 
 import unolegends.controller.StatoPartitaDto;
 import unolegends.controller.UnoLegendsGame;
+import unolegends.model.Accumulo;
+import unolegends.model.Carta;
+import unolegends.model.Giocatore;
 
 /**
  * Il tavolo da gioco: disegna la partita e trasforma i clic in comandi del controller.

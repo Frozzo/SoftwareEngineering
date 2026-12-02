@@ -1,4 +1,7 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.Carta;
+import unolegends.model.Colore;
 
 /**
  * Passiva del Daltonico: può giocare una carta <b>rossa sul verde</b> e una

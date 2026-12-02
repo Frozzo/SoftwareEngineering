@@ -1,4 +1,9 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.Accumulo;
+import unolegends.model.ContestoPesca;
+import unolegends.model.OriginePesca;
+import unolegends.model.Partita;
 
 /**
  * Passiva de La Roccia: immune al <b>+2 singolo</b>.

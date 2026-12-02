@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import unolegends.model.legend.Legend;
+
 /**
  * Tutte le scelte fatte nel menu di setup: modalità, nomi dei giocatori (quindi
  * anche il loro numero) e opzioni attive. {@link PartitaFactory} la traduce in

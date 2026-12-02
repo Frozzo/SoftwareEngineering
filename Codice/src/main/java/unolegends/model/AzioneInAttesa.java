@@ -3,6 +3,8 @@ package unolegends.model;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import unolegends.model.effetti.Ieffetto;
+
 /**
  * Azione sospesa in attesa di una risposta del giocatore (pattern Command).
  *

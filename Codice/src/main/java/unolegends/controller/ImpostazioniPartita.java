@@ -9,11 +9,11 @@ import java.util.Set;
 
 import unolegends.model.ConfigurazionePartita;
 import unolegends.model.ErroreConfigurazione;
-import unolegends.model.Legend;
 import unolegends.model.ModalitaDiGioco;
 import unolegends.model.OpzionePartita;
 import unolegends.model.Partita;
 import unolegends.model.PartitaFactory;
+import unolegends.model.legend.Legend;
 
 /**
  * GRASP Controller del caso d'uso <b>Configura partita</b>: il menu di setup.

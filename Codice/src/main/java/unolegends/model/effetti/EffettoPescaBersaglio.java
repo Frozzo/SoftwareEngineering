@@ -1,6 +1,10 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.Objects;
+
+import unolegends.model.Giocatore;
+import unolegends.model.OriginePesca;
+import unolegends.model.Partita;
 
 /**
  * Abilità attiva "Il Castigatore" de La Roccia: un avversario a scelta pesca un
@@ -12,11 +16,11 @@ import java.util.Objects;
  * non è una carta, e il bersaglio non è "il prossimo" ma uno scelto. La Mercy rule la
  * controlla Partita dopo l'abilità.</p>
  */
-final class EffettoPescaBersaglio extends EffettoConBersaglio {
+public final class EffettoPescaBersaglio extends EffettoConBersaglio {
     private final int numeroCarte;
     private final OriginePesca origine;
 
-    EffettoPescaBersaglio(int numeroCarte, OriginePesca origine) {
+    public EffettoPescaBersaglio(int numeroCarte, OriginePesca origine) {
         if (numeroCarte <= 0) {
             throw new IllegalArgumentException("numeroCarte deve essere positivo");
         }

@@ -1,4 +1,9 @@
-package unolegends.model;
+package unolegends.model.effetti;
+
+import unolegends.model.Partita;
+import unolegends.model.PartitaFactory;
+import unolegends.model.RichiestaInput;
+import unolegends.model.ValoreCarta;
 
 /**
  * Strategy dell'effetto di una carta o, dallo Step 6, di un'abilità attiva dei Legend.

@@ -2,6 +2,8 @@ package unolegends.model;
 
 import java.util.Objects;
 
+import unolegends.model.legend.Legend;
+
 /**
  * Fatto avvenuto durante la partita, registrato da {@link Partita} e letto dalla UI
  * tramite il controller (registro eventi "pull").
@@ -73,15 +75,15 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
         return new EventoPartita(TipoEvento.GIOCATORE_ELIMINATO, giocatore.getNome(), 0, null, null, null, null);
     }
 
-    static EventoPartita maniScambiate(Giocatore giocatore, Giocatore altro) {
+    public static EventoPartita maniScambiate(Giocatore giocatore, Giocatore altro) {
         return new EventoPartita(TipoEvento.MANI_SCAMBIATE, giocatore.getNome(), 0, null, null, altro.getNome(), null);
     }
 
-    static EventoPartita maniPassate(Giocatore giocatore) {
+    public static EventoPartita maniPassate(Giocatore giocatore) {
         return new EventoPartita(TipoEvento.MANI_PASSATE, giocatore.getNome(), 0, null, null, null, null);
     }
 
-    static EventoPartita carteScartate(Giocatore giocatore, int quantita, Colore colore) {
+    public static EventoPartita carteScartate(Giocatore giocatore, int quantita, Colore colore) {
         return new EventoPartita(TipoEvento.CARTE_SCARTATE, giocatore.getNome(), quantita, null,
                 Objects.requireNonNull(colore, "colore non puo essere null"), null, null);
     }
@@ -123,7 +125,7 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
                 giocatore.getLegend());
     }
 
-    static EventoPartita giocatoreCongelato(Giocatore giocatore, Giocatore congelato) {
+    public static EventoPartita giocatoreCongelato(Giocatore giocatore, Giocatore congelato) {
         return new EventoPartita(TipoEvento.GIOCATORE_CONGELATO, giocatore.getNome(), 0, null, null,
                 congelato.getNome(), null);
     }
@@ -132,13 +134,13 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
         return new EventoPartita(TipoEvento.TURNO_CONGELATO, giocatore.getNome(), 0, null, null, null, null);
     }
 
-    static EventoPartita carteRegalate(Giocatore giocatore, Giocatore destinatario, int quantita) {
+    public static EventoPartita carteRegalate(Giocatore giocatore, Giocatore destinatario, int quantita) {
         return new EventoPartita(TipoEvento.CARTE_REGALATE, giocatore.getNome(), quantita, null, null,
                 destinatario.getNome(), null);
     }
 
     /** Il giocatore ha tenuto una carta pescata e ne ha rimesse {@code rimesse} in fondo al mazzo. */
-    static EventoPartita cartaScelta(Giocatore giocatore, int rimesse) {
+    public static EventoPartita cartaScelta(Giocatore giocatore, int rimesse) {
         return new EventoPartita(TipoEvento.CARTA_SCELTA, giocatore.getNome(), rimesse, null, null, null, null);
     }
 }

@@ -1,6 +1,11 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.List;
+
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
+import unolegends.model.RichiestaInput;
+import unolegends.model.TipoRichiesta;
 
 /**
  * Base degli effetti in cui chi gioca <b>sceglie un avversario</b>: carta 7, e le

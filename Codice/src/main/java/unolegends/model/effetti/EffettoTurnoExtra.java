@@ -1,4 +1,6 @@
-package unolegends.model;
+package unolegends.model.effetti;
+
+import unolegends.model.Partita;
 
 /**
  * Carta "Salta tutti" della No Mercy (e, allo Step 6, abilità attiva "Double

@@ -1,7 +1,12 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import unolegends.model.Carta;
+import unolegends.model.EventoPartita;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
 
 /**
  * Carta 0 della No Mercy: tutti i giocatori in gioco passano la propria mano al

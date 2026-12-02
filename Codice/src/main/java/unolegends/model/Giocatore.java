@@ -5,6 +5,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import unolegends.model.legend.AbilitaAttiva;
+import unolegends.model.legend.IPassiva;
+import unolegends.model.legend.Legend;
+
 /**
  * GRASP Information Expert: gestisce e conosce la propria mano, il proprio
  * {@link StatoGiocatore} e, dallo Step 6, il proprio {@link Legend}.
@@ -80,7 +84,7 @@ public class Giocatore {
     }
 
     /** Aggiunge una passiva che vale fino alla fine del turno (Arcobaleno). */
-    void aggiungiPassivaTemporanea(IPassiva passiva) {
+    public void aggiungiPassivaTemporanea(IPassiva passiva) {
         passiveTemporanee.add(Objects.requireNonNull(passiva, "passiva non puo essere null"));
     }
 
@@ -109,7 +113,7 @@ public class Giocatore {
     }
 
     /** Il giocatore salterà i suoi prossimi {@code turni} turni (Congela). */
-    void congela(int turni) {
+    public void congela(int turni) {
         turniCongelati += turni;
     }
 
@@ -157,7 +161,7 @@ public class Giocatore {
      * Toglie tutte le carte dalla mano e le restituisce. Serve all'eliminazione
      * (le carte dell'eliminato tornano subito nel mazzo) e agli scambi di mano.
      */
-    List<Carta> svuotaMano() {
+    public List<Carta> svuotaMano() {
         List<Carta> carte = new ArrayList<>(mano);
         mano.clear();
         return carte;
@@ -167,7 +171,7 @@ public class Giocatore {
      * Aggiunge alla mano un gruppo di carte. Serve agli effetti che spostano mani
      * intere (carta 7 e carta 0 della No Mercy), insieme a {@link #svuotaMano()}.
      */
-    void riceviCarte(List<Carta> carte) {
+    public void riceviCarte(List<Carta> carte) {
         mano.addAll(Objects.requireNonNull(carte, "carte non puo essere null"));
     }
 

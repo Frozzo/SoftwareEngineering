@@ -3,6 +3,12 @@ package unolegends.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import unolegends.model.effetti.EffettoComposito;
+import unolegends.model.effetti.Effetto_Blocca_Turno;
+import unolegends.model.effetti.Effetto_Cambia_colore;
+import unolegends.model.effetti.Effetto_cambio_giro;
+import unolegends.model.effetti.Effetto_pescata_carte;
+
 /**
  * Concrete singleton factory per il mazzo standard.
  */

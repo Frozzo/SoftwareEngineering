@@ -1,4 +1,7 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.ContestoPesca;
+import unolegends.model.RegoleDiGioco;
 
 /**
  * Passiva del Mercante (Salesman): pesca <b>una carta in meno</b> a ogni penalità di

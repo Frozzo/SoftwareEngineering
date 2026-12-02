@@ -1,4 +1,4 @@
-package unolegends.model;
+package unolegends.model.legend;
 
 /**
  * Passiva dell'Acrobata (Doppia pesca): quando pesca volontariamente pesca 2 carte,

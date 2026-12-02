@@ -1,6 +1,11 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.List;
+
+import unolegends.model.Colore;
+import unolegends.model.Partita;
+import unolegends.model.RichiestaInput;
+import unolegends.model.TipoRichiesta;
 
 public class Effetto_Cambia_colore implements Ieffetto {
 

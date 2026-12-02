@@ -1,6 +1,11 @@
-package unolegends.model;
+package unolegends.model.legend;
 
 import java.util.Objects;
+
+import unolegends.model.Giocatore;
+import unolegends.model.effetti.EffettoScambiaMano;
+import unolegends.model.effetti.EffettoTurnoExtra;
+import unolegends.model.effetti.Ieffetto;
 
 /**
  * Abilità attiva di un giocatore (Step 6): un {@link Ieffetto} più il suo cooldown.
@@ -38,7 +43,7 @@ public final class AbilitaAttiva {
         this.cooldown = cooldown;
     }
 
-    Ieffetto getEffetto() {
+    public Ieffetto getEffetto() {
         return effetto;
     }
 
@@ -56,12 +61,12 @@ public final class AbilitaAttiva {
     }
 
     /** Chiamato quando l'abilità viene usata. */
-    void avviaRicarica() {
+    public void avviaRicarica() {
         turniDiRicarica = cooldown;
     }
 
     /** Chiamato all'inizio di ogni turno del possessore. */
-    void scalaRicarica() {
+    public void scalaRicarica() {
         if (turniDiRicarica > 0) {
             turniDiRicarica--;
         }

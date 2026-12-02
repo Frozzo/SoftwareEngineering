@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import unolegends.model.AbilitaAttiva;
 import unolegends.model.Accumulo;
 import unolegends.model.Carta;
 import unolegends.model.Colore;
@@ -13,6 +12,7 @@ import unolegends.model.Giocatore;
 import unolegends.model.Partita;
 import unolegends.model.RichiestaInput;
 import unolegends.model.TipoRichiesta;
+import unolegends.model.legend.AbilitaAttiva;
 
 /**
  * Costruisce lo {@link StatoPartitaDto} a partire da una {@link Partita}: è l'unico punto

@@ -1,7 +1,14 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.List;
 import java.util.Objects;
+
+import unolegends.model.Carta;
+import unolegends.model.EventoPartita;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
+import unolegends.model.RichiestaInput;
+import unolegends.model.TipoRichiesta;
 
 /**
  * Richiesta della passiva Doppia pesca (Acrobata): dopo aver pescato 2 carte il
@@ -16,11 +23,11 @@ import java.util.Objects;
  * confronto usa {@code strip()} e non {@code trim()}: la descrizione inizia con un
  * codice colore ANSI (carattere ESC), che {@code trim()} toglierebbe.</p>
  */
-final class EffettoSceltaCartaPescata implements Ieffetto {
+public final class EffettoSceltaCartaPescata implements Ieffetto {
     private final List<Carta> cartePescate;
     private Carta cartaTenuta;
 
-    EffettoSceltaCartaPescata(List<Carta> cartePescate) {
+    public EffettoSceltaCartaPescata(List<Carta> cartePescate) {
         this.cartePescate = List.copyOf(Objects.requireNonNull(cartePescate, "cartePescate non puo essere null"));
     }
 
@@ -59,7 +66,7 @@ final class EffettoSceltaCartaPescata implements Ieffetto {
     }
 
     /** Carta tenuta, dopo la risposta. */
-    Carta getCartaTenuta() {
+    public Carta getCartaTenuta() {
         return cartaTenuta;
     }
 

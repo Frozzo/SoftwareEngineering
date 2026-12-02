@@ -1,4 +1,8 @@
-package unolegends.model;
+package unolegends.model.effetti;
+
+import unolegends.model.EventoPartita;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
 
 /**
  * Abilità attiva "Congela" del Freezer: un avversario a scelta salta il suo
@@ -13,10 +17,10 @@ package unolegends.model;
  * <p>Non consuma il turno del Freezer (decisione presa): con 1 solo turno di
  * congelamento l'abilità è già abbastanza debole.</p>
  */
-final class EffettoCongela extends EffettoConBersaglio {
+public final class EffettoCongela extends EffettoConBersaglio {
     private final int turni;
 
-    EffettoCongela(int turni) {
+    public EffettoCongela(int turni) {
         if (turni <= 0) {
             throw new IllegalArgumentException("turni deve essere positivo");
         }

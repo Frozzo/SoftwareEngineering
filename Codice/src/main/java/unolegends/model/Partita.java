@@ -6,6 +6,10 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import unolegends.model.effetti.EffettoSceltaCartaPescata;
+import unolegends.model.effetti.Ieffetto;
+import unolegends.model.legend.AbilitaAttiva;
+
 public class Partita {
     private final List<Giocatore> giocatori;
     private final Mazzo mazzo;
@@ -67,7 +71,7 @@ public class Partita {
         chiudiTurno();
     }
 
-    Giocatore getGiocatoreAttivo() {
+    public Giocatore getGiocatoreAttivo() {
         return ordine.getAttivo();
     }
 
@@ -150,7 +154,7 @@ public class Partita {
     }
 
     /** Partecipanti ai turni a partire da quello di turno, nel senso di gioco (carta 0). */
-    List<Giocatore> getGiocatoriPartecipantiNelSensoDiGioco() {
+    public List<Giocatore> getGiocatoriPartecipantiNelSensoDiGioco() {
         return ordine.getPartecipantiNelSenso();
     }
 
@@ -168,7 +172,7 @@ public class Partita {
         return registro.preleva();
     }
 
-    void registraEvento(EventoPartita evento) {
+    public void registraEvento(EventoPartita evento) {
         registro.registra(evento);
     }
 
@@ -278,7 +282,7 @@ public class Partita {
         return true;
     }
 
-    void applicaPenalitaPesca(int numeroCarte, OriginePesca origine) {
+    public void applicaPenalitaPesca(int numeroCarte, OriginePesca origine) {
         Objects.requireNonNull(origine, "origine non puo essere null");
         if (!regole.isAccumuloAttivo()) {
             Giocatore vittima = getProssimoGiocatore();
@@ -419,7 +423,7 @@ public class Partita {
         return cartePescate;
     }
 
-    void rimettiInFondoAlMazzo(Carta carta) {
+    public void rimettiInFondoAlMazzo(Carta carta) {
         mazzo.aggiungiInFondo(carta);
     }
 
@@ -427,16 +431,16 @@ public class Partita {
     // Operazioni usate dagli effetti
     // ------------------------------------------------------------------
 
-    void applicaColoreScelto(Colore coloreScelto) {
+    public void applicaColoreScelto(Colore coloreScelto) {
         coloreAttuale = Objects.requireNonNull(coloreScelto, "coloreScelto non puo essere null");
         registraEvento(EventoPartita.coloreScelto(getGiocatoreAttivo(), coloreScelto));
     }
 
-    void segnalaSaltoTurno() {
+    public void segnalaSaltoTurno() {
         ordine.segnalaSalto();
     }
 
-    void bloccaProssimo() {
+    public void bloccaProssimo() {
         Giocatore bersaglio = getProssimoGiocatore();
         if (bersaglio.isImmuneAlBlocca()) {
             registraEvento(EventoPartita.bloccoEvitato(bersaglio));
@@ -449,12 +453,12 @@ public class Partita {
         ordine.invertiSenso();
     }
 
-    void concediTurnoExtra() {
+    public void concediTurnoExtra() {
         ordine.concediTurnoExtra();
     }
 
     /** Mette delle carte negli scarti sotto la cima, senza attivarne gli effetti (Scarta tutto). */
-    void scartaSottoLaCima(List<Carta> carte) {
+    public void scartaSottoLaCima(List<Carta> carte) {
         pilaDegliScarti.inserisciSottoLaCima(carte);
     }
 

@@ -1,6 +1,18 @@
-package unolegends.model;
+package unolegends.model.legend;
 
 import java.util.Objects;
+
+import unolegends.model.Colore;
+import unolegends.model.ModalitaDiGioco;
+import unolegends.model.OriginePesca;
+import unolegends.model.ValoreCarta;
+import unolegends.model.effetti.EffettoArcobaleno;
+import unolegends.model.effetti.EffettoCongela;
+import unolegends.model.effetti.EffettoPescaBersaglio;
+import unolegends.model.effetti.EffettoRegalaCarte;
+import unolegends.model.effetti.EffettoScambiaMano;
+import unolegends.model.effetti.EffettoTurnoExtra;
+import unolegends.model.effetti.Ieffetto;
 
 /**
  * Catalogo dei Legend (Step 6): ogni valore è una <b>coppia fissa</b> passiva +
@@ -106,7 +118,7 @@ public enum Legend {
         return descrizioneAbilita;
     }
 
-    IPassiva getPassiva() {
+    public IPassiva getPassiva() {
         return passiva;
     }
 
@@ -116,7 +128,7 @@ public enum Legend {
     }
 
     /** Nuova abilità attiva, pronta, per un giocatore che ha scelto questo Legend. */
-    AbilitaAttiva creaAbilitaAttiva() {
+    public AbilitaAttiva creaAbilitaAttiva() {
         return new AbilitaAttiva(effettoAttivo, cooldown);
     }
 }

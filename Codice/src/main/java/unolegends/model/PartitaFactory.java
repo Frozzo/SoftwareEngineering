@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import unolegends.model.effetti.Ieffetto;
+import unolegends.model.legend.Legend;
+
 /**
  * GRASP Creator: traduce una {@link ConfigurazionePartita} in una {@link Partita}
  * pronta da giocare.

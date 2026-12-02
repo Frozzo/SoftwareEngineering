@@ -5,9 +5,9 @@ import java.util.Objects;
 import java.util.Set;
 
 import unolegends.domain.rules.IStrategiaAccumuloPenalita;
+import unolegends.domain.rules.IStrategiaCompatibilitaCarte;
 import unolegends.domain.rules.IStrategiaCondizioneSconfitta;
 import unolegends.domain.rules.IStrategiaCondizioneVittoria;
-import unolegends.domain.rules.IStrategiaCompatibilitaCarte;
 import unolegends.domain.rules.IStrategiaFinePartita;
 import unolegends.domain.rules.IStrategiaPenalitaUno;
 import unolegends.domain.rules.IStrategiaPesca;
@@ -22,6 +22,7 @@ import unolegends.domain.rules.impl.StrategiaPescaSingola;
 import unolegends.domain.rules.impl.StrategiaSconfittaNoMercy;
 import unolegends.domain.rules.impl.StrategiaSconfittaStandard;
 import unolegends.domain.rules.impl.StrategiaVittoriaStandard;
+import unolegends.model.legend.IPassiva;
 
 /**
  * Contenitore unico delle regole di gioco e delle relative strategie.

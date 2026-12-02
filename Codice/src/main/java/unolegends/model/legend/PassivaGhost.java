@@ -1,4 +1,6 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.Partita;
 
 /**
  * Passiva del Fantasma (Ghost): non può essere scelto come bersaglio dagli effetti in

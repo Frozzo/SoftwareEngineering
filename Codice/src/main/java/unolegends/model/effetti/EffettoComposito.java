@@ -1,8 +1,11 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import unolegends.model.Partita;
+import unolegends.model.RichiestaInput;
 
 /**
  * Composite di effetti: applica le strategie contenute nell'ordine ricevuto

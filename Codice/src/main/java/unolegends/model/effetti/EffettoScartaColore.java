@@ -1,6 +1,12 @@
-package unolegends.model;
+package unolegends.model.effetti;
 
 import java.util.List;
+
+import unolegends.model.Carta;
+import unolegends.model.Colore;
+import unolegends.model.EventoPartita;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
 
 /**
  * Carta "Scarta tutto" della No Mercy: chi la gioca scarta tutte le carte della

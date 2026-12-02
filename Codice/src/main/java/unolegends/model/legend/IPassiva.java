@@ -1,4 +1,11 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.Carta;
+import unolegends.model.Colore;
+import unolegends.model.ContestoPesca;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
+import unolegends.model.RegoleDiGioco;
 
 /**
  * Abilità passiva di un Legend (Step 6): una regola che cambia <b>solo per il

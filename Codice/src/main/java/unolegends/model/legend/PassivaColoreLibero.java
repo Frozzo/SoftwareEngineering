@@ -1,4 +1,11 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.Carta;
+import unolegends.model.Colore;
+import unolegends.model.Giocatore;
+import unolegends.model.Partita;
+import unolegends.model.RegoleDiGioco;
+import unolegends.model.effetti.EffettoArcobaleno;
 
 /**
  * Passiva <b>temporanea</b> data dall'abilità attiva Arcobaleno del Daltonico: per il
@@ -11,7 +18,7 @@ package unolegends.model;
  * {@link RegoleDiGioco#isGiocabile} non guarda la compatibilità ma solo il valore di
  * pesca (decisione presa: "solo in giocata normale").</p>
  */
-final class PassivaColoreLibero implements IPassiva {
+public final class PassivaColoreLibero implements IPassiva {
     @Override
     public boolean consenteGiocata(Carta candidata, Carta inCima, Colore coloreAttivo) {
         return true;

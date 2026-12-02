@@ -2,6 +2,8 @@ package unolegends.model;
 
 import java.util.Objects;
 
+import unolegends.model.legend.Legend;
+
 /**
  * Regole opzionali che si possono aggiungere a una modalità di gioco dal menu.
  *

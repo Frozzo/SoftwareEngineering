@@ -1,4 +1,7 @@
-package unolegends.model;
+package unolegends.model.legend;
+
+import unolegends.model.Partita;
+import unolegends.model.effetti.Effetto_Blocca_Turno;
 
 /**
  * Passiva del Freezer (Pelle di ghiaccio): la carta <b>Blocca</b> giocata contro di

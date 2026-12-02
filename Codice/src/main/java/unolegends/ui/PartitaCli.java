@@ -5,6 +5,9 @@ import java.util.List;
 
 import unolegends.controller.StatoPartitaDto;
 import unolegends.controller.UnoLegendsGame;
+import unolegends.model.Accumulo;
+import unolegends.model.Carta;
+import unolegends.model.Giocatore;
 
 /**
  * Partita in corso nella CLI: il caso d'uso "Gioca turno" in versione testuale,

@@ -3,6 +3,9 @@ package unolegends.model;
 import java.util.Locale;
 import java.util.Objects;
 
+import unolegends.model.effetti.Effetto_Nullo;
+import unolegends.model.effetti.Ieffetto;
+
 /**
  * Una carta del mazzo: colore, valore ed effetto.
  *
