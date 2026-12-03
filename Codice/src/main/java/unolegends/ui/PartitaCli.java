@@ -150,14 +150,8 @@ final class PartitaCli {
     private void rispondiARichiesta(StatoPartitaDto stato) throws IOException {
         System.out.println(stato.nomeGiocatoreAttivo() + ", rispondi:");
         StatoPartitaDto.Richiesta richiesta = stato.richiestaInput();
-        String risposta;
-        if (richiesta.opzioni().isEmpty()) {
-            System.out.println(richiesta.messaggio());
-            risposta = input.leggiScelta();
-        } else {
-            risposta = richiesta.opzioni().get(input.scegliDaElenco(richiesta.messaggio(), richiesta.opzioni()));
-            System.out.println("Hai scelto: " + risposta);
-        }
+        String risposta = richiesta.opzioni().get(input.scegliDaElenco(richiesta.messaggio(), richiesta.opzioni()));
+        System.out.println("Hai scelto: " + risposta);
         if (!controller.rispondiInput(risposta)) {
             System.out.println("Risposta non valida. Riprova.");
         }
@@ -201,7 +195,7 @@ final class PartitaCli {
                     + " (" + giocatore.stato() + ")" + descriviLegend(giocatore));
         }
         System.out.println("Giocatore attivo: " + stato.nomeGiocatoreAttivo());
-        System.out.println("Carta in cima: " + (stato.cartaInCima() == null ? "nessuna" : stato.cartaInCima().testo()));
+        System.out.println("Carta in cima: " + stato.cartaInCima().testo());
         System.out.println("Mano:");
         List<StatoPartitaDto.Carta> mano = stato.mano();
         for (int i = 0; i < mano.size(); i++) {

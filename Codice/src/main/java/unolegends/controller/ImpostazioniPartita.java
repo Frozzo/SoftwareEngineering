@@ -168,7 +168,7 @@ public final class ImpostazioniPartita {
     /** Il Legend con quel nome, oppure null se non esiste. */
     private static Legend legendDaNome(String nome) {
         return Arrays.stream(Legend.values())
-                .filter(l -> l.getNome().equalsIgnoreCase(nome == null ? "" : nome.strip()))
+                .filter(l -> l.getNome().equalsIgnoreCase(nome.strip()))
                 .findFirst()
                 .orElse(null);
     }
@@ -176,7 +176,7 @@ public final class ImpostazioniPartita {
     /** La modalità con quel nome, oppure null se non esiste. */
     private static ModalitaDiGioco modalitaDaNome(String nome) {
         return Arrays.stream(ModalitaDiGioco.values())
-                .filter(m -> m.getNome().equalsIgnoreCase(nome))
+                .filter(m -> m.getNome().equalsIgnoreCase(nome.strip()))
                 .findFirst()
                 .orElse(null);
     }
@@ -184,7 +184,7 @@ public final class ImpostazioniPartita {
     /** L'opzione con quel nome, oppure null se non esiste. */
     private static OpzionePartita opzioneDaNome(String nome) {
         return Arrays.stream(OpzionePartita.values())
-                .filter(o -> o.getNome().equalsIgnoreCase(nome))
+                .filter(o -> o.getNome().equalsIgnoreCase(nome.strip()))
                 .findFirst()
                 .orElse(null);
     }

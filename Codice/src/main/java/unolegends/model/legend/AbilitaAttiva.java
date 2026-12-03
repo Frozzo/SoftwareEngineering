@@ -37,9 +37,6 @@ public final class AbilitaAttiva {
 
     AbilitaAttiva(Ieffetto effetto, int cooldown) {
         this.effetto = effetto;
-        if (cooldown < 1) {
-            throw new IllegalArgumentException("il cooldown deve essere almeno 1");
-        }
         this.cooldown = cooldown;
     }
 

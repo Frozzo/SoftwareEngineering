@@ -4,7 +4,6 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import unolegends.model.legend.Legend;
@@ -104,7 +103,7 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         if (!conLegend) {
             return legend.isEmpty() ? null : ErroreConfigurazione.LEGEND_SENZA_OPZIONE;
         }
-        if (legend.size() != numeroGiocatori || legend.stream().anyMatch(Objects::isNull)) {
+        if (legend.size() != numeroGiocatori) {
             return ErroreConfigurazione.LEGEND_MANCANTI;
         }
         if (Set.copyOf(legend).size() != legend.size()) {

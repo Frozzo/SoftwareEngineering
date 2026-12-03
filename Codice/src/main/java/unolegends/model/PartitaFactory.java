@@ -72,7 +72,7 @@ public class PartitaFactory {
      */
     private static Carta scopriPrimaCarta(Mazzo mazzo) {
         Carta carta = mazzo.prelevaCarta();
-        while (carta != null && !carta.getEffetto().isAmmessoComeCartaIniziale()) {
+        while (!carta.getEffetto().isAmmessoComeCartaIniziale()) {
             mazzo.aggiungiCarteERimescola(List.of(carta));
             carta = mazzo.prelevaCarta();
         }

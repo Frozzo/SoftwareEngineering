@@ -36,8 +36,7 @@ public class Partita {
         this.pilaDegliScarti = pilaDegliScarti;
         this.regole = regole;
         this.ordine = new OrdineDiGioco(this.giocatori, registro);
-        Carta cartaInCima = pilaDegliScarti.getCartaInCima();
-        this.coloreAttuale = cartaInCima == null ? null : cartaInCima.getColore();
+        this.coloreAttuale = pilaDegliScarti.getCartaInCima().getColore();
     }
 
     /**
@@ -52,11 +51,8 @@ public class Partita {
         }
         this.giocoIniziato = true;
         Carta cartaInCima = pilaDegliScarti.getCartaInCima();
-        if (cartaInCima == null) {
-            return;
-        }
         Ieffetto effetto = cartaInCima.getEffetto();
-        if (effetto.getRichiestaInput(this) != null) {
+        if (effetto.richiedeInput(this)) {
             ordine.iniziaDalPrimo();
             mettiInAttesa(effetto, risposta -> {
                 effetto.attivaEffetto(this, risposta);
@@ -194,7 +190,7 @@ public class Partita {
         }
 
         Ieffetto effetto = cartaSelezionata.getEffetto();
-        if (effetto.getRichiestaInput(this) != null) {
+        if (effetto.richiedeInput(this)) {
             mettiInAttesa(effetto, risposta -> completaGiocata(cartaSelezionata, risposta));
             return true;
         }
@@ -316,7 +312,7 @@ public class Partita {
         Giocatore giocatore = getGiocatoreAttivo();
         AbilitaAttiva abilita = giocatore.getAbilitaAttiva();
         Ieffetto effetto = abilita.getEffetto();
-        if (effetto.getRichiestaInput(this) != null) {
+        if (effetto.richiedeInput(this)) {
             mettiInAttesa(effetto, risposta -> completaAbilita(giocatore, abilita, risposta));
             return true;
         }

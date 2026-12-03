@@ -21,9 +21,6 @@ public final class EffettoCongela extends EffettoConBersaglio {
     private final int turni;
 
     public EffettoCongela(int turni) {
-        if (turni <= 0) {
-            throw new IllegalArgumentException("turni deve essere positivo");
-        }
         this.turni = turni;
     }
 

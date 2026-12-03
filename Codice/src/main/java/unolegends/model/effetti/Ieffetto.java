@@ -16,12 +16,17 @@ public interface Ieffetto {
 
     void attivaEffetto(Partita partita);
 
+    /** La richiesta da mostrare all'utente, oppure null se l'effetto non chiede nulla. */
     default RichiestaInput getRichiestaInput(Partita partita) {
         return null;
     }
 
+    default boolean richiedeInput(Partita partita) {
+        return getRichiestaInput(partita) != null;
+    }
+
     default boolean validaRispostaInput(String risposta, Partita partita) {
-        if (getRichiestaInput(partita) == null) {
+        if (!richiedeInput(partita)) {
             return risposta == null;
         }
         return risposta != null;
@@ -72,7 +77,7 @@ public interface Ieffetto {
     }
 
     default void attivaEffetto(Partita partita, String risposta) {
-        if (getRichiestaInput(partita) != null) {
+        if (richiedeInput(partita)) {
             throw new IllegalArgumentException("L'effetto richiede un input");
         }
         attivaEffetto(partita);

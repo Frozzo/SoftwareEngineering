@@ -53,7 +53,7 @@ public final class EffettoComposito implements Ieffetto {
     @Override
     public boolean validaRispostaInput(String risposta, Partita partita) {
         for (Ieffetto effetto : effetti) {
-            if (effetto.getRichiestaInput(partita) != null) {
+            if (effetto.richiedeInput(partita)) {
                 return effetto.validaRispostaInput(risposta, partita);
             }
         }
@@ -64,7 +64,7 @@ public final class EffettoComposito implements Ieffetto {
     public void attivaEffetto(Partita partita, String risposta) {
         boolean rispostaInoltrata = false;
         for (Ieffetto effetto : effetti) {
-            if (!rispostaInoltrata && effetto.getRichiestaInput(partita) != null) {
+            if (!rispostaInoltrata && effetto.richiedeInput(partita)) {
                 effetto.attivaEffetto(partita, risposta);
                 rispostaInoltrata = true;
             } else {

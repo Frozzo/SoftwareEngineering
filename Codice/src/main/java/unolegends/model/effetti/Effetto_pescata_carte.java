@@ -21,9 +21,6 @@ public class Effetto_pescata_carte implements Ieffetto {
     private final OriginePesca origine;
 
     public Effetto_pescata_carte(int numeroCarteDaPescare, OriginePesca origine) {
-        if (numeroCarteDaPescare <= 0) {
-            throw new IllegalArgumentException("numeroCarteDaPescare deve essere positivo");
-        }
         this.numeroCarteDaPescare = numeroCarteDaPescare;
         this.origine = origine;
     }

@@ -52,7 +52,7 @@ final class ConvertitoreStato {
                 partita.getClassifica().stream().map(Giocatore::getNome).toList(),
                 convertiAccumulo(partita.getAccumulo()),
                 abilitaDisponibile(),
-                coloreAttuale == null || coloreAttuale == Colore.NERO ? null : coloreAttuale.getNome(),
+                coloreAttuale == Colore.NERO ? null : coloreAttuale.getNome(),
                 partita.getNumeroCarteNelMazzo());
     }
 
@@ -138,10 +138,7 @@ final class ConvertitoreStato {
      * guardare il colore, senza {@code instanceof}.
      */
     private static StatoPartitaDto.Carta convertiCartaInCima(Carta carta, Colore coloreAttuale) {
-        if (carta == null) {
-            return null;
-        }
-        String testo = carta.getColore() == Colore.NERO && coloreAttuale != null && coloreAttuale != Colore.NERO
+        String testo = carta.getColore() == Colore.NERO && coloreAttuale != Colore.NERO
                 ? carta.getDescrizioneBreve(coloreAttuale)
                 : carta.getDescrizioneBreve();
         return new StatoPartitaDto.Carta(carta.getValoreCarta().getValore(), carta.getColore().getNome(),

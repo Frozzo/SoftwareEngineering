@@ -133,7 +133,7 @@ Dal refactoring del 2026-11-30 il package ha **un controller per caso d'uso** pi
   - Azione: `PIU_DUE("+2")`, `BLOCCA_TURNO("blocca turno")`, `CAMBIA_GIRO("cambia giro")`.
   - Nere speciali: `CAMBIA_COLORE("cambia colore")`, `PIU_QUATTRO("+4")` (in No Mercy il +4 esiste anche colorato).
   - No Mercy (Step 4): azioni colorate `SCARTA_TUTTO`, `SALTA_TUTTI`; jolly `CAMBIO_GIRO_PIU_QUATTRO("+4 cambio giro")`, `PIU_SEI("+6")`, `PIU_DIECI("+10")`, `ROULETTE("roulette colore")`.
-  - Utility statiche: `fromInt(int)` (0..9) e `fromString(String)` (case-insensitive).
+  - Utility statica: `fromInt(int)` (0..9).
 - **`Giocatore`** *(GRASP Information Expert)*:
   - Campi: `nome` (`String`), `mano` (`List<Carta>`), `stato` (`StatoGiocatore`, iniziale `IN_GIOCO`); dallo Step 6 `legend` (`null` senza Legend), `passive` (lista vuota senza Legend: fa da Null Object), `passiveTemporanee` (Arcobaleno), `abilitaAttiva` (`AbilitaAttiva`, `null` senza Legend), `turniCongelati`.
   - Legend (Step 6): `getPassive()`, `isBersagliabile()` (no se congelato o Ghost), `isImmuneAlBlocca()`, `isCongelato()`, `partecipaAiTurni()` (in gioco e non congelato); `consumaTurnoCongelato`, `iniziaTurno` (scala la ricarica), `terminaTurno` (toglie le passive temporanee) sono package-private e li usa `Partita`; `congela` e `aggiungiPassivaTemporanea` sono `public` perché li usano gli effetti del package `model.effetti` (Congela, Arcobaleno).
@@ -149,7 +149,7 @@ Dal refactoring del 2026-11-30 il package ha **un controller per caso d'uso** pi
 - **`StatoGiocatore`** *(enum, Step 3)*: `IN_GIOCO`, `TERMINATO` (ha finito le carte e ha un posto in classifica), `ELIMINATO`. Si chiama `IN_GIOCO` e non `ATTIVO` perché "giocatore attivo" indica già il giocatore di turno.
 - **`PilaDegliScarti`** *(GRASP Information Expert)*:
   - Campo: `scarti` (`List<Carta>`).
-  - `getCartaInCima()` restituisce l'ultimo elemento della lista (o `null` se vuota).
+  - `getCartaInCima()` restituisce l'ultimo elemento della lista: la pila non è mai vuota (la prima carta la mette `PartitaFactory`, il rimescolamento lascia la cima).
   - `aggiungiCarta(Carta)` aggiunge in coda.
   - `estraiCartePerRimescolamento()`: se `scarti.size() <= 1` ritorna lista vuota; altrimenti rimuove la carta in cima, copia le restanti carte da rimescolare, svuota `scarti` e reinserisce la sola carta in cima.
 
@@ -394,7 +394,7 @@ La CLI non deduce più la fase combinando flag: la legge dal model.
 1. **Fase**: se non è `NORMALE` né `POST_PESCA` → `false`.
 2. **Indice**: `cartaSelezionata = giocatoreAttivo.getCartaInPosizione(indiceCarta)`; se `null` → `false`.
 3. **Compatibilità**: `regole.isGiocabile(giocatoreAttivo, cartaSelezionata, cartaInCima, this)`; se `false` → `false` (mano intatta).
-4. **Input**: se `effetto.getRichiestaInput(this) != null` → `mettiInAttesa(effetto, risposta -> completaGiocata(carta, risposta))`, fase `ATTESA_INPUT`, ritorna `true`. **La carta resta in mano** fino alla risposta.
+4. **Input**: se `effetto.richiedeInput(this)` → `mettiInAttesa(effetto, risposta -> completaGiocata(carta, risposta))`, fase `ATTESA_INPUT`, ritorna `true`. **La carta resta in mano** fino alla risposta.
 5. Altrimenti `completaGiocata(carta, null)` e ritorna `true`.
 
 `completaGiocata(Carta, String risposta)` (privato, comune ai due casi):

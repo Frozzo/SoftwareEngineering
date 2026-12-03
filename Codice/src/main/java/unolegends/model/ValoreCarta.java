@@ -59,21 +59,4 @@ public enum ValoreCarta {
                     "Il numero deve essere compreso tra 0 e 9");
         };
     }
-
-    /**
-     * Converte una stringa nel corrispondente valore dell'Enum.
-     * È case-insensitive (es: "Blocca Turno" o "blocca turno" funzionano entrambi).
-     */
-    public static ValoreCarta fromString(String testo) {
-        if (testo == null) {
-            throw new IllegalArgumentException("La stringa non può essere nulla");
-        }
-        
-        for (ValoreCarta valore : ValoreCarta.values()) {
-            if (valore.getValore().equalsIgnoreCase(testo.trim())) {
-                return valore;
-            }
-        }
-        throw new IllegalArgumentException("Nessuna carta trovata per la stringa: " + testo);
-    }
 }

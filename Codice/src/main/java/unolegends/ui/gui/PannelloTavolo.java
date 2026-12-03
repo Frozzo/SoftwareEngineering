@@ -265,9 +265,6 @@ final class PannelloTavolo extends JPanel {
 
     private void aggiornaPilaVisiva() {
         StatoPartitaDto.Carta cima = stato.cartaInCima();
-        if (cima == null) {
-            return;
-        }
         if (pilaVisiva.isEmpty() || !pilaVisiva.get(pilaVisiva.size() - 1).carta().equals(cima)) {
             pilaVisiva.add(new CartaScartata(cima, (caso.nextDouble() - 0.5) * 0.5,
                     (caso.nextDouble() - 0.5) * 14, (caso.nextDouble() - 0.5) * 10));

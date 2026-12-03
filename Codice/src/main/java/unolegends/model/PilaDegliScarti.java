@@ -18,10 +18,7 @@ public class PilaDegliScarti {
      * GRASP Information Expert: fornisce la carta in cima alla pila.
      */
     public Carta getCartaInCima() {
-        if (scarti.isEmpty()) {
-            return null;
-        }
-        return scarti.get(scarti.size() - 1);
+        return scarti.getLast();
     }
 
     /**

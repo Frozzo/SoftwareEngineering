@@ -14,9 +14,8 @@ import unolegends.model.Colore;
 final class PassivaDaltonico implements IPassiva {
     @Override
     public boolean consenteGiocata(Carta candidata, Carta inCima, Colore coloreAttivo) {
-        Colore attivo = coloreAttivo != null ? coloreAttivo : (inCima == null ? null : inCima.getColore());
         Colore colore = candidata.getColore();
-        return (colore == Colore.ROSSO && attivo == Colore.VERDE)
-                || (colore == Colore.VERDE && attivo == Colore.ROSSO);
+        return (colore == Colore.ROSSO && coloreAttivo == Colore.VERDE)
+                || (colore == Colore.VERDE && coloreAttivo == Colore.ROSSO);
     }
 }

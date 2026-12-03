@@ -28,9 +28,6 @@ public final class EffettoRegalaCarte extends EffettoConBersaglio {
     private final int numeroCarte;
 
     public EffettoRegalaCarte(int numeroCarte) {
-        if (numeroCarte <= 0) {
-            throw new IllegalArgumentException("numeroCarte deve essere positivo");
-        }
         this.numeroCarte = numeroCarte;
     }
 

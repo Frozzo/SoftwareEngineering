@@ -22,12 +22,6 @@ package unolegends.model;
  */
 public record Accumulo(int totale, int valoreUltimaCarta, int numeroCarte, OriginePesca originePrimaCarta) {
 
-    public Accumulo {
-        if (totale <= 0 || valoreUltimaCarta <= 0 || numeroCarte <= 0) {
-            throw new IllegalArgumentException("un accumulo contiene almeno una carta di pesca");
-        }
-    }
-
     /** Accumulo aperto dalla prima carta di pesca. */
     static Accumulo apri(int valore, OriginePesca origine) {
         return new Accumulo(valore, valore, 1, origine);

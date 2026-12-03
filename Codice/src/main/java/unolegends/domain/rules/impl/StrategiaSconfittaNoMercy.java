@@ -15,9 +15,6 @@ public final class StrategiaSconfittaNoMercy implements IStrategiaCondizioneScon
     private final int sogliaCarte;
 
     public StrategiaSconfittaNoMercy(int sogliaCarte) {
-        if (sogliaCarte <= 0) {
-            throw new IllegalArgumentException("sogliaCarte deve essere positiva");
-        }
         this.sogliaCarte = sogliaCarte;
     }
 

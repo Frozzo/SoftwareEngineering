@@ -11,9 +11,4 @@ package unolegends.model;
  * @param origine      causa della pesca
  */
 public record ContestoPesca(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
-    public ContestoPesca {
-        if (numeroCarte < 0) {
-            throw new IllegalArgumentException("numeroCarte non puo essere negativo");
-        }
-    }
 }

@@ -14,16 +14,10 @@ public final class StrategiaCompatibilitaCarte implements IStrategiaCompatibilit
     }
     @Override
     public boolean puoGiocare(Carta cartaGiocata, Carta cartaInCima, Colore coloreAttivo) {
-        if (cartaInCima == null) {
-            return true;
-        }
         if (cartaGiocata.getColore() == Colore.NERO) {
             return true;
         }
-        Colore coloreDaConfrontare = coloreAttivo != null
-                ? coloreAttivo
-                : cartaInCima.getColore();
-        return cartaGiocata.getColore() == coloreDaConfrontare
+        return cartaGiocata.getColore() == coloreAttivo
                 || cartaGiocata.getValoreCarta() == cartaInCima.getValoreCarta();
     }
 }

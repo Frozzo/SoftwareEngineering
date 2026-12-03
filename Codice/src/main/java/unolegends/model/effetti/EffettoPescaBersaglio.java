@@ -20,9 +20,6 @@ public final class EffettoPescaBersaglio extends EffettoConBersaglio {
     private final OriginePesca origine;
 
     public EffettoPescaBersaglio(int numeroCarte, OriginePesca origine) {
-        if (numeroCarte <= 0) {
-            throw new IllegalArgumentException("numeroCarte deve essere positivo");
-        }
         this.numeroCarte = numeroCarte;
         this.origine = origine;
     }
