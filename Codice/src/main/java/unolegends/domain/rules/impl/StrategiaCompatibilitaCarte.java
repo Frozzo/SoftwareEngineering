@@ -14,9 +14,6 @@ public final class StrategiaCompatibilitaCarte implements IStrategiaCompatibilit
     }
     @Override
     public boolean puoGiocare(Carta cartaGiocata, Carta cartaInCima, Colore coloreAttivo) {
-        if (cartaGiocata == null) {
-            return false;
-        }
         if (cartaInCima == null) {
             return true;
         }

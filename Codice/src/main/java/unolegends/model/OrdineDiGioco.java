@@ -2,7 +2,6 @@ package unolegends.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -34,7 +33,7 @@ final class OrdineDiGioco {
      */
     OrdineDiGioco(List<Giocatore> giocatori, RegistroEventi registro) {
         this.giocatori = List.copyOf(giocatori);
-        this.registro = Objects.requireNonNull(registro, "registro non puo essere null");
+        this.registro = registro;
         this.indiceAttivo = this.giocatori.size() - 1;
     }
 

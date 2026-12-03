@@ -1,7 +1,6 @@
 package unolegends.model.effetti;
 
 import java.util.List;
-import java.util.Objects;
 
 import unolegends.model.Carta;
 import unolegends.model.EventoPartita;
@@ -28,7 +27,7 @@ public final class EffettoSceltaCartaPescata implements Ieffetto {
     private Carta cartaTenuta;
 
     public EffettoSceltaCartaPescata(List<Carta> cartePescate) {
-        this.cartePescate = List.copyOf(Objects.requireNonNull(cartePescate, "cartePescate non puo essere null"));
+        this.cartePescate = List.copyOf(cartePescate);
     }
 
     @Override

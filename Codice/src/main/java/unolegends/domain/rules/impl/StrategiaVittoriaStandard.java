@@ -10,6 +10,6 @@ import unolegends.model.Partita;
 public final class StrategiaVittoriaStandard implements IStrategiaCondizioneVittoria {
     @Override
     public boolean isVincitore(Giocatore giocatore, Partita partita) {
-        return giocatore != null && giocatore.getMano().isEmpty();
+        return giocatore.getMano().isEmpty();
     }
 }

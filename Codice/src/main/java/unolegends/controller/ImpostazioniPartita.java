@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import unolegends.model.ConfigurazionePartita;
@@ -48,7 +47,7 @@ public final class ImpostazioniPartita {
      * Quelle obbligatorie per la modalità non compaiono: vengono attivate da sole.
      */
     public static List<String> getOpzioniConfigurabili(String modalita) {
-        ModalitaDiGioco scelta = Objects.requireNonNull(modalitaDaNome(modalita), "modalita sconosciuta");
+        ModalitaDiGioco scelta = modalitaDaNome(modalita);
         return Arrays.stream(OpzionePartita.values())
                 .filter(scelta::isConfigurabile)
                 .map(OpzionePartita::getNome)
@@ -57,7 +56,7 @@ public final class ImpostazioniPartita {
 
     /** Frase che spiega l'opzione, da mostrare prima di chiedere se attivarla. */
     public static String descriviOpzione(String opzione) {
-        return Objects.requireNonNull(opzioneDaNome(opzione), "opzione sconosciuta").getDescrizione();
+        return opzioneDaNome(opzione).getDescrizione();
     }
 
     /**
@@ -79,7 +78,7 @@ public final class ImpostazioniPartita {
      * pezzi (nomi e descrizioni) sono dati del {@link Legend}; qui si compone solo la frase.
      */
     public static String descriviLegend(String legend) {
-        Legend scelto = Objects.requireNonNull(legendDaNome(legend), "legend sconosciuto");
+        Legend scelto = legendDaNome(legend);
         return "passiva " + scelto.getNomePassiva() + " (" + scelto.getDescrizionePassiva() + "); attiva "
                 + scelto.getNomeAbilita() + " (" + scelto.getDescrizioneAbilita() + ", ricarica "
                 + scelto.getCooldown() + " turni)";

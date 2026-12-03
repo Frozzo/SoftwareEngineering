@@ -1,7 +1,6 @@
 package unolegends.controller;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import unolegends.model.EventoPartita;
@@ -31,7 +30,7 @@ public class UnoLegendsGame {
 
     /** Lo crea {@link ImpostazioniPartita#avviaPartita}, a partita già iniziata. */
     UnoLegendsGame(Partita partita) {
-        this.partita = Objects.requireNonNull(partita, "partita non puo essere null");
+        this.partita = partita;
         this.convertitore = new ConvertitoreStato(partita);
     }
 

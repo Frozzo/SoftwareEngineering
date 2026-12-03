@@ -1,7 +1,6 @@
 package unolegends.model;
 
 import java.util.Locale;
-import java.util.Objects;
 
 import unolegends.model.effetti.Effetto_Nullo;
 import unolegends.model.effetti.Ieffetto;
@@ -37,9 +36,9 @@ public final class Carta {
 
     /** Carta con un effetto (+2, blocca, cambia giro, jolly, e in No Mercy anche 0 e 7). */
     public Carta(Colore colore, ValoreCarta valore, Ieffetto effetto) {
-        this.colore = Objects.requireNonNull(colore, "colore non puo essere null");
-        this.valore = Objects.requireNonNull(valore, "valore non puo essere null");
-        this.effetto = Objects.requireNonNull(effetto, "effetto non puo essere null");
+        this.colore = colore;
+        this.valore = valore;
+        this.effetto = effetto;
     }
 
     /** Carta senza effetto (le numeriche del mazzo standard): usa il Null Object {@link Effetto_Nullo}. */
@@ -75,7 +74,6 @@ public final class Carta {
      * giocato.
      */
     public String getDescrizioneBreve(Colore coloreVisualizzato) {
-        Objects.requireNonNull(coloreVisualizzato, "coloreVisualizzato non puo essere null");
         return coloreVisualizzato.formatta(testo(coloreVisualizzato));
     }
 

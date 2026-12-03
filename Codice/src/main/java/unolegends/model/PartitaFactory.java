@@ -2,7 +2,6 @@ package unolegends.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import unolegends.model.effetti.Ieffetto;
 import unolegends.model.legend.Legend;
@@ -32,7 +31,6 @@ public class PartitaFactory {
 
     /** Crea la partita descritta dalla configurazione scelta nel menu. */
     public static Partita creaPartita(ConfigurazionePartita config) {
-        Objects.requireNonNull(config, "config non puo essere null");
         return creaPartita(config.modalita().getMazzoFactory(), config.nomiGiocatori(), config.legend(),
                 creaRegole(config));
     }
@@ -52,10 +50,6 @@ public class PartitaFactory {
      */
     public static Partita creaPartita(MazzoFactory mazzoFactory, List<String> nomiGiocatori, List<Legend> legend,
                                       RegoleDiGioco regole) {
-        Objects.requireNonNull(mazzoFactory, "mazzoFactory non puo essere null");
-        Objects.requireNonNull(nomiGiocatori, "nomiGiocatori non puo essere null");
-        Objects.requireNonNull(legend, "legend non puo essere null");
-        Objects.requireNonNull(regole, "regole non puo essere null");
         if (!legend.isEmpty() && legend.size() != nomiGiocatori.size()) {
             throw new IllegalArgumentException("serve un Legend per ogni giocatore");
         }

@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.List;
-import java.util.Objects;
 import java.util.Collections;
 
 /**
@@ -42,7 +41,7 @@ public class Mazzo {
      * si esaurisce (decisione del progetto, diversa dalla regola ufficiale).
      */
     public void aggiungiCarteERimescola(Collection<Carta> nuoveCarte) {
-        carte.addAll(Objects.requireNonNull(nuoveCarte, "nuoveCarte non puo essere null"));
+        carte.addAll(nuoveCarte);
         mischia();
     }
 
@@ -52,14 +51,13 @@ public class Mazzo {
      * fondo, così non si ripesca subito (decisione presa).
      */
     public void aggiungiInFondo(Carta carta) {
-        carte.addLast(Objects.requireNonNull(carta, "carta non puo essere null"));
+        carte.addLast(carta);
     }
 
     /**
      * Ricostituisce e mescola il mazzo usando gli scarti, preservando la carta in cima.
      */
     public void rimescolaDaScarti(PilaDegliScarti pilaDegliScarti) {
-        Objects.requireNonNull(pilaDegliScarti, "pilaDegliScarti non puo essere null");
         List<Carta> carteDaRimescolare = pilaDegliScarti.estraiCartePerRimescolamento();
         carte.addAll(carteDaRimescolare);
         mischia();

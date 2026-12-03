@@ -1,6 +1,5 @@
 package unolegends.model;
 
-import java.util.Objects;
 import java.util.function.Consumer;
 
 import unolegends.model.effetti.Ieffetto;
@@ -22,8 +21,4 @@ import unolegends.model.effetti.Ieffetto;
  * </ul>
  */
 record AzioneInAttesa(Ieffetto effetto, Consumer<String> completamento) {
-    AzioneInAttesa {
-        Objects.requireNonNull(effetto, "effetto non puo essere null");
-        Objects.requireNonNull(completamento, "completamento non puo essere null");
-    }
 }

@@ -23,6 +23,6 @@ public final class StrategiaSconfittaNoMercy implements IStrategiaCondizioneScon
 
     @Override
     public boolean isEliminato(Giocatore giocatore, Partita partita) {
-        return giocatore != null && giocatore.getMano().size() >= sogliaCarte;
+        return giocatore.getMano().size() >= sogliaCarte;
     }
 }

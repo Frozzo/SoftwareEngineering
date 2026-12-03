@@ -53,8 +53,8 @@ public class Giocatore {
      * @param legend Legend scelto, oppure {@code null} per giocare senza
      */
     public Giocatore(String nome, List<Carta> manoIniziale, Legend legend) {
-        this.nome = Objects.requireNonNull(nome, "nome non puo essere null");
-        this.mano = new ArrayList<>(Objects.requireNonNull(manoIniziale, "manoIniziale non puo essere null"));
+        this.nome = nome;
+        this.mano = new ArrayList<>(manoIniziale);
         this.legend = legend;
         this.passive = legend == null ? List.of() : List.of(legend.getPassiva());
         this.abilitaAttiva = legend == null ? null : legend.creaAbilitaAttiva();
@@ -173,7 +173,7 @@ public class Giocatore {
      * carte regalate con Gifted card.
      */
     public void riceviCarte(List<Carta> carte) {
-        mano.addAll(Objects.requireNonNull(carte, "carte non puo essere null"));
+        mano.addAll(carte);
     }
 
     /**
@@ -182,7 +182,6 @@ public class Giocatore {
      * (Information Expert, decisione 4.B).
      */
     public void scambiaManoCon(Giocatore altro) {
-        Objects.requireNonNull(altro, "altro non puo essere null");
         List<Carta> manoAltro = altro.svuotaMano();
         altro.riceviCarte(svuotaMano());
         riceviCarte(manoAltro);

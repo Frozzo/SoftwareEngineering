@@ -1,6 +1,5 @@
 package unolegends.model.legend;
 
-import java.util.Objects;
 
 import unolegends.model.Colore;
 import unolegends.model.ModalitaDiGioco;
@@ -83,13 +82,13 @@ public enum Legend {
     Legend(String nome, String nomePassiva, String descrizionePassiva, String nomeAbilita,
            String descrizioneAbilita,
            IPassiva passiva, Ieffetto effettoAttivo, int cooldown) {
-        this.nome = Objects.requireNonNull(nome);
-        this.nomePassiva = Objects.requireNonNull(nomePassiva);
-        this.descrizionePassiva = Objects.requireNonNull(descrizionePassiva);
-        this.nomeAbilita = Objects.requireNonNull(nomeAbilita);
-        this.descrizioneAbilita = Objects.requireNonNull(descrizioneAbilita);
-        this.passiva = Objects.requireNonNull(passiva);
-        this.effettoAttivo = Objects.requireNonNull(effettoAttivo);
+        this.nome = nome;
+        this.nomePassiva = nomePassiva;
+        this.descrizionePassiva = descrizionePassiva;
+        this.nomeAbilita = nomeAbilita;
+        this.descrizioneAbilita = descrizioneAbilita;
+        this.passiva = passiva;
+        this.effettoAttivo = effettoAttivo;
         this.cooldown = cooldown;
     }
 

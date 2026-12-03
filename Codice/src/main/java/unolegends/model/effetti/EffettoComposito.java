@@ -2,7 +2,6 @@ package unolegends.model.effetti;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import unolegends.model.Partita;
 import unolegends.model.RichiestaInput;
@@ -14,7 +13,6 @@ public final class EffettoComposito implements Ieffetto {
     private final List<Ieffetto> effetti;
 
     public EffettoComposito(List<Ieffetto> effetti) {
-        Objects.requireNonNull(effetti, "effetti non puo essere null");
         this.effetti = new ArrayList<>(effetti);
     }
 

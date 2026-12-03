@@ -11,7 +11,7 @@ public class PilaDegliScarti {
     private final List<Carta> scarti;
 
     public PilaDegliScarti(List<Carta> scartiIniziali) {
-        this.scarti = new ArrayList<>(Objects.requireNonNull(scartiIniziali, "scartiIniziali non puo essere null"));
+        this.scarti = new ArrayList<>(scartiIniziali);
     }
 
     /**
@@ -37,7 +37,6 @@ public class PilaDegliScarti {
      * quindi il colore attivo, resta la Scarta tutto appena giocata.
      */
     public void inserisciSottoLaCima(List<Carta> carte) {
-        Objects.requireNonNull(carte, "carte non puo essere null");
         int posizione = Math.max(0, scarti.size() - 1);
         scarti.addAll(posizione, carte);
     }

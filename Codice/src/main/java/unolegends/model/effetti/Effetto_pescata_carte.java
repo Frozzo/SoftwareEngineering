@@ -1,6 +1,5 @@
 package unolegends.model.effetti;
 
-import java.util.Objects;
 
 import unolegends.model.OriginePesca;
 import unolegends.model.Partita;
@@ -26,7 +25,7 @@ public class Effetto_pescata_carte implements Ieffetto {
             throw new IllegalArgumentException("numeroCarteDaPescare deve essere positivo");
         }
         this.numeroCarteDaPescare = numeroCarteDaPescare;
-        this.origine = Objects.requireNonNull(origine, "origine non puo essere null");
+        this.origine = origine;
     }
 
     public void attivaEffetto(Partita partita) {

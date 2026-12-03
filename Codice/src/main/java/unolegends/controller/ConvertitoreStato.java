@@ -1,7 +1,6 @@
 package unolegends.controller;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import unolegends.model.Accumulo;
@@ -35,7 +34,7 @@ final class ConvertitoreStato {
     private final Partita partita;
 
     ConvertitoreStato(Partita partita) {
-        this.partita = Objects.requireNonNull(partita, "partita non puo essere null");
+        this.partita = partita;
     }
 
     /** Snapshot della partita, già convertito in dati di presentazione. */

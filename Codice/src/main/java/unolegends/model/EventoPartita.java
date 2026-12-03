@@ -1,6 +1,5 @@
 package unolegends.model;
 
-import java.util.Objects;
 
 import unolegends.model.legend.Legend;
 
@@ -37,17 +36,13 @@ import unolegends.model.legend.Legend;
 public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
                             OriginePesca origine, Colore colore, String altroGiocatore, Legend legend) {
 
-    public EventoPartita {
-        Objects.requireNonNull(tipo, "tipo non puo essere null");
-    }
-
     static EventoPartita pescaVolontaria(Giocatore giocatore, int quantita) {
         return new EventoPartita(TipoEvento.PESCA_VOLONTARIA, giocatore.getNome(), quantita, null, null, null, null);
     }
 
     static EventoPartita pescaForzata(Giocatore giocatore, int quantita, OriginePesca origine) {
         return new EventoPartita(TipoEvento.PESCA_FORZATA, giocatore.getNome(), quantita,
-                Objects.requireNonNull(origine, "origine non puo essere null"), null, null, null);
+                origine, null, null, null);
     }
 
     static EventoPartita turnoSaltato(Giocatore giocatore) {
@@ -60,7 +55,7 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
 
     static EventoPartita coloreScelto(Giocatore giocatore, Colore colore) {
         return new EventoPartita(TipoEvento.COLORE_SCELTO, giocatore.getNome(), 0, null,
-                Objects.requireNonNull(colore, "colore non puo essere null"), null, null);
+                colore, null, null);
     }
 
     static EventoPartita unoDichiarato(Giocatore giocatore) {
@@ -85,7 +80,7 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
 
     public static EventoPartita carteScartate(Giocatore giocatore, int quantita, Colore colore) {
         return new EventoPartita(TipoEvento.CARTE_SCARTATE, giocatore.getNome(), quantita, null,
-                Objects.requireNonNull(colore, "colore non puo essere null"), null, null);
+                colore, null, null);
     }
 
     static EventoPartita turnoExtra(Giocatore giocatore) {

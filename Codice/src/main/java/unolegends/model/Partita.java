@@ -2,7 +2,6 @@ package unolegends.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -283,7 +282,6 @@ public class Partita {
     }
 
     public void applicaPenalitaPesca(int numeroCarte, OriginePesca origine) {
-        Objects.requireNonNull(origine, "origine non puo essere null");
         if (!regole.isAccumuloAttivo()) {
             Giocatore vittima = getProssimoGiocatore();
             boolean annullata = isPenalitaAnnullata(vittima, numeroCarte, origine);
@@ -374,7 +372,6 @@ public class Partita {
     }
 
     public Carta pescaSingola(Giocatore giocatore) {
-        Objects.requireNonNull(giocatore, "giocatore non puo essere null");
         Carta carta = mazzo.prelevaCarta();
         if (carta == null) {
             mazzo.rimescolaDaScarti(pilaDegliScarti);
@@ -406,8 +403,6 @@ public class Partita {
 
     public List<Carta> applicaPescaFinoA(Giocatore bersaglio, Predicate<Carta> condizioneDiArresto,
                                          OriginePesca origine) {
-        Objects.requireNonNull(bersaglio, "bersaglio non puo essere null");
-        Objects.requireNonNull(condizioneDiArresto, "condizioneDiArresto non puo essere null");
         List<Carta> cartePescate = new ArrayList<>();
         while (true) {
             Carta carta = pescaSingola(bersaglio);
@@ -432,7 +427,7 @@ public class Partita {
     // ------------------------------------------------------------------
 
     public void applicaColoreScelto(Colore coloreScelto) {
-        coloreAttuale = Objects.requireNonNull(coloreScelto, "coloreScelto non puo essere null");
+        coloreAttuale = coloreScelto;
         registraEvento(EventoPartita.coloreScelto(getGiocatoreAttivo(), coloreScelto));
     }
 

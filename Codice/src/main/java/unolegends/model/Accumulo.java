@@ -1,6 +1,5 @@
 package unolegends.model;
 
-import java.util.Objects;
 
 /**
  * Accumulo dello stacking: le carte di pesca giocate una sopra l'altra che
@@ -24,7 +23,6 @@ import java.util.Objects;
 public record Accumulo(int totale, int valoreUltimaCarta, int numeroCarte, OriginePesca originePrimaCarta) {
 
     public Accumulo {
-        Objects.requireNonNull(originePrimaCarta, "originePrimaCarta non puo essere null");
         if (totale <= 0 || valoreUltimaCarta <= 0 || numeroCarte <= 0) {
             throw new IllegalArgumentException("un accumulo contiene almeno una carta di pesca");
         }

@@ -50,10 +50,9 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
     public static final int MIN_GIOCATORI_ENDLESS = 3;
 
     public ConfigurazionePartita {
-        Objects.requireNonNull(modalita, "modalita non puo essere null");
         nomiGiocatori = normalizzaNomi(nomiGiocatori);
         opzioni = conOpzioniObbligatorie(modalita, opzioni);
-        legend = List.copyOf(Objects.requireNonNull(legend, "legend non puo essere null"));
+        legend = List.copyOf(legend);
 
         ErroreConfigurazione errore = verifica(modalita, nomiGiocatori, opzioni, legend);
         if (errore != null) {
@@ -79,8 +78,6 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
      */
     public static ErroreConfigurazione verifica(ModalitaDiGioco modalita, List<String> nomiGiocatori,
                                                 Set<OpzionePartita> opzioni, List<Legend> legend) {
-        Objects.requireNonNull(modalita, "modalita non puo essere null");
-        Objects.requireNonNull(legend, "legend non puo essere null");
         List<String> nomi = normalizzaNomi(nomiGiocatori);
         Set<OpzionePartita> opzioniAttive = conOpzioniObbligatorie(modalita, opzioni);
 
@@ -125,12 +122,10 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
     }
 
     private static List<String> normalizzaNomi(List<String> nomi) {
-        Objects.requireNonNull(nomi, "nomiGiocatori non puo essere null");
         return nomi.stream().map(String::strip).toList();
     }
 
     private static Set<OpzionePartita> conOpzioniObbligatorie(ModalitaDiGioco modalita, Set<OpzionePartita> opzioni) {
-        Objects.requireNonNull(opzioni, "opzioni non puo essere null");
         EnumSet<OpzionePartita> tutte = EnumSet.noneOf(OpzionePartita.class);
         tutte.addAll(opzioni);
         tutte.addAll(modalita.getOpzioniObbligatorie());

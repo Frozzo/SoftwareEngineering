@@ -1,6 +1,5 @@
 package unolegends.model.legend;
 
-import java.util.Objects;
 
 import unolegends.model.Giocatore;
 import unolegends.model.effetti.EffettoRubaMano;
@@ -37,7 +36,7 @@ public final class AbilitaAttiva {
     private int turniDiRicarica;
 
     AbilitaAttiva(Ieffetto effetto, int cooldown) {
-        this.effetto = Objects.requireNonNull(effetto, "effetto non puo essere null");
+        this.effetto = effetto;
         if (cooldown < 1) {
             throw new IllegalArgumentException("il cooldown deve essere almeno 1");
         }

@@ -1,6 +1,5 @@
 package unolegends.model;
 
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -31,8 +30,8 @@ public enum ModalitaDiGioco {
     private final Set<OpzionePartita> opzioniObbligatorie;
 
     ModalitaDiGioco(String nome, MazzoFactory mazzoFactory, Set<OpzionePartita> opzioniObbligatorie) {
-        this.nome = Objects.requireNonNull(nome);
-        this.mazzoFactory = Objects.requireNonNull(mazzoFactory);
+        this.nome = nome;
+        this.mazzoFactory = mazzoFactory;
         this.opzioniObbligatorie = Set.copyOf(opzioniObbligatorie);
     }
 

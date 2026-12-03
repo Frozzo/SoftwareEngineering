@@ -1,7 +1,6 @@
 package unolegends.model;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import unolegends.domain.rules.IStrategiaAccumuloPenalita;
@@ -63,13 +62,13 @@ public class RegoleDiGioco {
                          IStrategiaPenalitaUno strategiaPenalitaUno,
                          IStrategiaFinePartita strategiaFinePartita,
                          IStrategiaAccumuloPenalita strategiaAccumulo) {
-        this.strategiaVittoria = Objects.requireNonNull(strategiaVittoria);
-        this.strategiaSconfitta = Objects.requireNonNull(strategiaSconfitta);
-        this.strategiaCompatibilitaCarte = Objects.requireNonNull(strategiaCompatibilitaCarte);
-        this.strategiaPescaVolontaria = Objects.requireNonNull(strategiaPescaVolontaria);
-        this.strategiaPenalitaUno = Objects.requireNonNull(strategiaPenalitaUno);
-        this.strategiaFinePartita = Objects.requireNonNull(strategiaFinePartita);
-        this.strategiaAccumulo = Objects.requireNonNull(strategiaAccumulo);
+        this.strategiaVittoria = strategiaVittoria;
+        this.strategiaSconfitta = strategiaSconfitta;
+        this.strategiaCompatibilitaCarte = strategiaCompatibilitaCarte;
+        this.strategiaPescaVolontaria = strategiaPescaVolontaria;
+        this.strategiaPenalitaUno = strategiaPenalitaUno;
+        this.strategiaFinePartita = strategiaFinePartita;
+        this.strategiaAccumulo = strategiaAccumulo;
     }
 
     /**
@@ -84,19 +83,18 @@ public class RegoleDiGioco {
      * regole vale in quel momento.</p>
      */
     public boolean isGiocabile(Giocatore giocatore, Carta candidata, Carta inCima, Partita partita) {
-        Accumulo accumulo = partita == null ? null : partita.getAccumulo();
+        Accumulo accumulo = partita.getAccumulo();
         if (accumulo != null) {
             // Con lo stacking contano solo i valori di pesca: le passive sulla
             // compatibilità (Daltonico, Arcobaleno) non valgono (decisione presa).
             return strategiaAccumulo.puoRispondere(candidata, accumulo);
         }
-        Colore coloreAttivo = partita == null ? null : partita.getColoreAttuale();
+        Colore coloreAttivo = partita.getColoreAttuale();
         if (strategiaCompatibilitaCarte.puoGiocare(candidata, inCima, coloreAttivo)) {
             return true;
         }
         // Le passive possono solo aggiungere giocate: "base OR passive".
-        return candidata != null && giocatore != null
-                && giocatore.getPassive().stream().anyMatch(p -> p.consenteGiocata(candidata, inCima, coloreAttivo));
+        return giocatore.getPassive().stream().anyMatch(p -> p.consenteGiocata(candidata, inCima, coloreAttivo));
     }
 
     /**
@@ -223,7 +221,6 @@ public class RegoleDiGioco {
 
     /** Opzione Endless: comune alle due modalità. */
     private static IStrategiaFinePartita finePartita(Set<OpzionePartita> opzioni) {
-        Objects.requireNonNull(opzioni, "opzioni non puo essere null");
         return opzioni.contains(OpzionePartita.ENDLESS)
                 ? new StrategiaFinePartitaEndless()
                 : new StrategiaFinePartitaStandard();
@@ -235,7 +232,6 @@ public class RegoleDiGioco {
      * tabella ufficiale.
      */
     private static IStrategiaAccumuloPenalita accumulo(Set<OpzionePartita> opzioni) {
-        Objects.requireNonNull(opzioni, "opzioni non puo essere null");
         return opzioni.contains(OpzionePartita.STACKING)
                 ? new StrategiaAccumuloValoreCrescente()
                 : new StrategiaNessunAccumulo();

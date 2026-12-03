@@ -1,7 +1,6 @@
 package unolegends.controller;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Unico DTO che la UI riceve dal controller: uno snapshot della partita già
@@ -30,11 +29,9 @@ public record StatoPartitaDto(Fase fase, String nomeGiocatoreAttivo, List<Carta>
                               String abilitaDisponibile, String coloreAttuale, int carteNelMazzo) {
 
     public StatoPartitaDto {
-        Objects.requireNonNull(fase, "fase non puo essere null");
-        Objects.requireNonNull(nomeGiocatoreAttivo, "nomeGiocatoreAttivo non puo essere null");
-        mano = List.copyOf(Objects.requireNonNull(mano, "mano non puo essere null"));
-        giocatori = List.copyOf(Objects.requireNonNull(giocatori, "giocatori non puo essere null"));
-        classifica = List.copyOf(Objects.requireNonNull(classifica, "classifica non puo essere null"));
+        mano = List.copyOf(mano);
+        giocatori = List.copyOf(giocatori);
+        classifica = List.copyOf(classifica);
     }
 
     /** Primo della classifica, oppure null se la partita non è finita. */
@@ -61,11 +58,6 @@ public record StatoPartitaDto(Fase fase, String nomeGiocatoreAttivo, List<Carta>
      *                  le carte della mano, per le altre è sempre false
      */
     public record Carta(String valore, String colore, String testo, boolean giocabile) {
-        public Carta {
-            Objects.requireNonNull(valore, "valore non puo essere null");
-            Objects.requireNonNull(colore, "colore non puo essere null");
-            Objects.requireNonNull(testo, "testo non puo essere null");
-        }
     }
 
     /**
@@ -83,8 +75,7 @@ public record StatoPartitaDto(Fase fase, String nomeGiocatoreAttivo, List<Carta>
      */
     public record Richiesta(String messaggio, List<String> opzioni) {
         public Richiesta {
-            Objects.requireNonNull(messaggio, "messaggio non puo essere null");
-            opzioni = List.copyOf(Objects.requireNonNull(opzioni, "opzioni non puo essere null"));
+            opzioni = List.copyOf(opzioni);
         }
     }
 
@@ -96,9 +87,5 @@ public record StatoPartitaDto(Fase fase, String nomeGiocatoreAttivo, List<Carta>
      */
     public record Giocatore(String nome, int numeroCarte, String stato, boolean diTurno,
                             String legend, int ricaricaAbilita) {
-        public Giocatore {
-            Objects.requireNonNull(nome, "nome non puo essere null");
-            Objects.requireNonNull(stato, "stato non puo essere null");
-        }
     }
 }

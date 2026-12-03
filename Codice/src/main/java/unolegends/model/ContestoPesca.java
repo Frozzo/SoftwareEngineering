@@ -1,6 +1,5 @@
 package unolegends.model;
 
-import java.util.Objects;
 
 /**
  * Dati transitori di una pesca forzata, passati alle regole per calcolare quante
@@ -13,8 +12,6 @@ import java.util.Objects;
  */
 public record ContestoPesca(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
     public ContestoPesca {
-        Objects.requireNonNull(bersaglio, "bersaglio non puo essere null");
-        Objects.requireNonNull(origine, "origine non puo essere null");
         if (numeroCarte < 0) {
             throw new IllegalArgumentException("numeroCarte non puo essere negativo");
         }

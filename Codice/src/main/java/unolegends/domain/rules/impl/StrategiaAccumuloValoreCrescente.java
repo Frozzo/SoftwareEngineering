@@ -1,6 +1,5 @@
 package unolegends.domain.rules.impl;
 
-import java.util.Objects;
 
 import unolegends.domain.rules.IStrategiaAccumuloPenalita;
 import unolegends.model.Accumulo;
@@ -31,8 +30,6 @@ public class StrategiaAccumuloValoreCrescente implements IStrategiaAccumuloPenal
 
     @Override
     public boolean puoRispondere(Carta candidata, Accumulo accumulo) {
-        Objects.requireNonNull(candidata, "candidata non puo essere null");
-        Objects.requireNonNull(accumulo, "accumulo non puo essere null");
         int valore = candidata.getEffetto().getValorePenalita();
         return valore > 0 && valore >= accumulo.valoreUltimaCarta();
     }

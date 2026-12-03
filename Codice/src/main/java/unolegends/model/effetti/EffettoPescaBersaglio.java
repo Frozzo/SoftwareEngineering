@@ -1,6 +1,5 @@
 package unolegends.model.effetti;
 
-import java.util.Objects;
 
 import unolegends.model.Giocatore;
 import unolegends.model.OriginePesca;
@@ -25,7 +24,7 @@ public final class EffettoPescaBersaglio extends EffettoConBersaglio {
             throw new IllegalArgumentException("numeroCarte deve essere positivo");
         }
         this.numeroCarte = numeroCarte;
-        this.origine = Objects.requireNonNull(origine, "origine non puo essere null");
+        this.origine = origine;
     }
 
     @Override
