@@ -1,8 +1,9 @@
 package unolegends.model.rules.impl;
-import unolegends.model.rules.IStrategiaPenalitaUno;
+
 import unolegends.model.Giocatore;
 import unolegends.model.OriginePesca;
 import unolegends.model.Partita;
+import unolegends.model.rules.IStrategiaPenalitaUno;
 
 /**
  * Penalita standard per mancata dichiarazione di UNO: due carte.

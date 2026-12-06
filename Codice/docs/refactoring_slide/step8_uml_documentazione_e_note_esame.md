@@ -21,17 +21,17 @@ Oggi il diagramma contiene ancora classi eliminate nelle iterazioni precedenti (
 1. **Struttura a package unificata (Step 3):**
    - `unolegends.ui` (`UnoLegendsCli`, `SetupCli`, `PartitaCli`, `InputConsole`, `StileAnsiCli`)
    - `unolegends.controller` (`ImpostazioniPartita`, `UnoLegendsGame`, `ConvertitoreStato`, `DescrittoreEventi`, `StatoPartitaDto`)
-   - `unolegends.model` (`Partita`, `OrdineDiGioco`, `Classifica`, `RegistroEventi`, `EventoPartita` sealed, `Carta`, `Colore` puro senza ANSI, `ValoreCarta`, `Mazzo`, `PilaDegliScarti`, `Giocatore`, `ConfigurazionePartita`, `PartitaFactory`, `RegoleFactory`, `RegoleDiGioco`, `MazzoFactory`, `StandardMazzoFactory`, `NoMercyMazzoFactory`, `ContestoEffetto`, `FaseTurno`, `Accumulo`, `AzioneInAttesa`, `RichiestaInput`)
+   - `unolegends.model` (`Partita`, `OrdineDiGioco`, `Classifica`, `RegistroEventi`, `EventoPartita` sealed, `Carta`, `Colore` puro senza ANSI, `ValoreCarta`, `Mazzo`, `PilaDegliScarti`, `Giocatore`, `ConfigurazionePartita`, `PartitaFactory`, `RegoleFactory`, `RegoleDiGioco`, `MazzoFactory`, `StandardMazzoFactory`, `NoMercyMazzoFactory`, `FaseTurno`, `Accumulo`, `AzioneInAttesa`, `RichiestaInput`)
    - `unolegends.model.effetti` (`IEffetto`, `EffettoNullo`, `EffettoComposito`, `EffettoConBersaglio`, e gli effetti concreti in `PascalCase`)
    - `unolegends.model.legend` (`Legend`, `AbilitaAttiva`, `IPassiva` con `annullaPenalitaPesca` e `modificaPescaForzata`, `Passiva*`)
    - `unolegends.model.rules` e `unolegends.model.rules.impl` (le 7 interfacce `IStrategia*` e le 11 strategie concrete, collegate a `RegoleDiGioco` tramite le sole interfacce e istanziate da `RegoleFactory`).
 2. **Notazione UML conforme a `16-Chap16.pdf`:**
    - frecce di navigabilità unidirezionali (mai `ui` $\leftarrow$ `controller` o `controller` $\leftarrow$ `model`);
    - dipendenze tratteggiate (`..>`) per Factory e parametri;
-   - corretta visibilità `-` / `~` / `+` su `Partita` dopo l'introduzione di `ContestoEffetto`.
+   - corretta visibilità `-` / `~` / `+` su `Partita` e nota sulla scelta (Alternativa A di `refactoring_package.md`, Step 7 saltato) di mantenere `public` i mutatori usati da `model.effetti` per evitare un'interfaccia di sola delega.
 
 ### 2.2 `docs/GiocaTurno_Step2_SequenceDiagram.puml` (e flusso Setup)
-- Verificare e riallineare i nomi dei metodi e dei partecipanti: `PartitaCli` $\rightarrow$ `UnoLegendsGame.giocaCarta(indice)` $\rightarrow$ `Partita.giocaCarta(indice)` (`fase.consenteGiocata()`, `isCartaGiocabile(...)`, `IEffetto.attivaEffetto(contestoEffetto)`, `RegistroEventi.registra(EventoPartita.*)`) e successivo ciclo `prelevaMessaggi()` + `richiediStato()`.
+- Verificare e riallineare i nomi dei metodi e dei partecipanti: `PartitaCli` $\rightarrow$ `UnoLegendsGame.giocaCarta(indice)` $\rightarrow$ `Partita.giocaCarta(indice)` (`fase.consenteGiocata()`, `isCartaGiocabile(...)`, `IEffetto.attivaEffetto(partita)`, `RegistroEventi.registra(EventoPartita.*)`) e successivo ciclo `prelevaMessaggi()` + `richiediStato()`.
 
 ### 2.3 `docs/roles_and_patterns.md` e `Codice/README.md`
 - Sostituire tutti i riferimenti obsoleti (`CartaNumero`/`CartaSpeciale`, `EsitoGiocataDto`, `Ieffetto`, `Effetto_*`, `unolegends.domain.rules`, `TipoEvento`, colori ANSI nel model).
@@ -67,7 +67,7 @@ Da inserire come sezione dedicata in `docs/roles_and_patterns.md` (utile anche c
 ## 4. Verifica finale pre-consegna
 
 1. **Rendering dei diagrammi PlantUML:** verificare che `domain_class_diagram.puml` e `GiocaTurno_Step2_SequenceDiagram.puml` vengano renderizzati senza errori di sintassi PlantUML e non contengano alcun nome di classe obsoleto.
-2. **Controllo coerenza globale:** verificare che tutti i link nei file `.md` di `docs/` e `README.md` puntino ai percorsi e ai nomi di package aggiornati (`unolegends.model.rules`, `IEffetto`, `RegoleFactory`, `ContestoEffetto`, `StileAnsiCli`).
+2. **Controllo coerenza globale:** verificare che tutti i link nei file `.md` di `docs/` e `README.md` puntino ai percorsi e ai nomi di package aggiornati (`unolegends.model.rules`, `IEffetto`, `RegoleFactory`, `StileAnsiCli`).
 3. **Compilazione finale e verifica sia CLI sia GUI:**
    ```powershell
    javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName

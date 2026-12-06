@@ -26,14 +26,14 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
 
 | Step | Documento | Incongruenze risolte | Obiettivo del commit | Stato |
 |---|---|---|---|---|
-| **1** | [`step1_pulizia_codice_e_naming.md`](step1_pulizia_codice_e_naming.md) | `[B1]`, `[B2]` | Rimozione di codice morto/overload inutilizzati e uniformazione naming (`IEffetto`, `Effetto*` in `PascalCase`) | ⏳ da fare |
-| **2** | [`step2_separazione_ansi_model_view.md`](step2_separazione_ansi_model_view.md) | `[A1]` | Rimozione totale dei codici di escape ANSI dal Model e dal Controller; colorazione confinata in `unolegends.ui` | ⏳ da fare |
-| **3** | [`step3_package_dominio_e_factory.md`](step3_package_dominio_e_factory.md) | `[A2]`, `[M7]` | Unificazione package del dominio (`unolegends.model.rules`), estrazione di `RegoleFactory` (*Simple Factory*) e allineamento *Singleton* / `MazzoFactory` | ⏳ da fare |
-| **4** | [`step4_deduplicazione_regole_pesca_e_passive.md`](step4_deduplicazione_regole_pesca_e_passive.md) | `[M1]`, `[M2]`, `[M3]`, `[M5]` | `FaseTurno.consenteGiocata()`, fattorizzazione `pescaFinoA`, `verificaEliminazioni()` nella Doppia Pesca e separazione sconto/immunità nelle passive | ⏳ da fare |
-| **5** | [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md) | `[M4]` | Eliminazione della tripla validazione nel setup e spostamento della regola sui nomi predefiniti fuori da `SetupCli` | ⏳ da fare |
-| **6** | [`step6_eventi_coesi_polimorfici.md`](step6_eventi_coesi_polimorfici.md) | `[M6]` | Sostituzione del record `EventoPartita` a 7 campi nullable + `TipoEvento` con `sealed interface EventoPartita` e piccoli record ad alta coesione | ⏳ da fare |
-| **7** | [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md) | `[B3]` | Introduzione dell'interfaccia ristretta `ContestoEffetto` per chiudere la visibilità `public` dei mutatori interni di `Partita` | ⏳ da fare |
-| **8** | [`step8_uml_documentazione_e_note_esame.md`](step8_uml_documentazione_e_note_esame.md) | `[B4]` + Ambiguità 1–3 | Riallineamento di DCD PlantUML, diagrammi di sequenza, `roles_and_patterns.md`, `README.md` e note terminologiche per l'orale | ⏳ da fare |
+| **1** | [`step1_pulizia_codice_e_naming.md`](step1_pulizia_codice_e_naming.md) | `[B1]`, `[B2]` | Rimozione di codice morto/overload inutilizzati e uniformazione naming (`IEffetto`, `Effetto*` in `PascalCase`) | ✅ fatto |
+| **2** | [`step2_separazione_ansi_model_view.md`](step2_separazione_ansi_model_view.md) | `[A1]` | Rimozione totale dei codici di escape ANSI dal Model e dal Controller; colorazione confinata in `unolegends.ui` | ✅ fatto |
+| **3** | [`step3_package_dominio_e_factory.md`](step3_package_dominio_e_factory.md) | `[A2]`, `[M7]` | Unificazione package del dominio (`unolegends.model.rules`), estrazione di `RegoleFactory` (*Simple Factory*) e allineamento *Singleton* / `MazzoFactory` | ✅ fatto |
+| **4** | [`step4_deduplicazione_regole_pesca_e_passive.md`](step4_deduplicazione_regole_pesca_e_passive.md) | `[M1]`, `[M2]`, `[M3]`, `[M5]` | `FaseTurno.consenteGiocata()`, fattorizzazione `pescaFinoA`, `verificaEliminazioni()` nella Doppia Pesca e separazione sconto/immunità nelle passive | ✅ fatto |
+| **5** | [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md) | `[M4]` | Eliminazione della tripla validazione nel setup e spostamento della regola sui nomi predefiniti fuori da `SetupCli` | ✅ fatto |
+| **6** | [`step6_eventi_coesi_polimorfici.md`](step6_eventi_coesi_polimorfici.md) | `[M6]` | Sostituzione del record `EventoPartita` a 7 campi nullable + `TipoEvento` con `sealed interface EventoPartita` e piccoli record ad alta coesione | ✅ fatto |
+| **7** | [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md) | `[B3]` | Introduzione di `ContestoEffetto` **non applicata** per evitare classi/interfacce di sola delega su `Partita` (resta Alternativa A di `refactoring_package.md`) | ⏭️ saltato |
+| **8** | [`step8_uml_documentazione_e_note_esame.md`](step8_uml_documentazione_e_note_esame.md) | `[B4]` + Ambiguità 1–3 | Riallineamento di DCD PlantUML, diagrammi di sequenza, `roles_and_patterns.md`, `README.md` e note terminologiche per l'orale | ⏳ prossimo |
 
 ---
 
@@ -46,8 +46,8 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
    - lo **Step 4** concentra tutte le correzioni alla meccanica del turno (`Partita`, `FaseTurno`, `IPassiva`, pesca);
    - lo **Step 5** è completamente ortogonale e tocca solo il caso d'uso *Configura Partita* (`SetupCli`, `ImpostazioniPartita`, `ConfigurazionePartita`);
    - lo **Step 6** isola la trasformazione di `EventoPartita` e `DescrittoreEventi`.
-5. **Incapsulamento di `Partita` a firme ormai stabili (Step 7):** introdurre `ContestoEffetto` cambia la firma di `IEffetto` in tutte le 18 classi di `model.effetti`. Farlo dopo gli Step 1–6 garantisce di modificare quelle firme **una sola volta**, quando i metodi chiamati dagli effetti (`registraEvento`, `applicaPescaFinoA`, `applicaPenalitaPesca`, ecc.) hanno già la loro forma definitiva.
-6. **UML e documentazione per ultimi (Step 8):** rigenerare `domain_class_diagram.puml` e `roles_and_patterns.md` a codice congelato assicura una corrispondenza 1:1 tra diagrammi e sorgenti consegnati all'esame.
+5. **Step 7 saltato intenzionalmente (`[B3]`):** si è scelto di **non** introdurre `ContestoEffetto` né la relativa classe interna di delega su `Partita` per non aggiungere complessità strutturale e un nuovo tipo che replicherebbe esattamente metodi già presenti su `Partita`. Resta quindi confermata l'**Alternativa A** già motivata in [`../refactoring_package.md`](../refactoring_package.md): i mutatori usati da `unolegends.model.effetti` restano `public` per convenzione e vengono chiamati esclusivamente dal dominio/effetti.
+6. **UML e documentazione per ultimi (Step 8):** rigenerare `domain_class_diagram.puml` e `roles_and_patterns.md` a codice congelato (Step 1–6) assicura una corrispondenza 1:1 tra diagrammi e sorgenti consegnati all'esame.
 
 ---
 
@@ -66,6 +66,6 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
 | `[M7]` | 🟠 MEDIA | Formulazione canonica di *Singleton* e *Abstract Factory* (`22-DesignPatterns.pdf`, `23-DesignPatternForPOS.pdf`, `24-Chap26.pdf`) | **Step 3** |
 | `[B1]` | 🟡 BASSA | Pulizia codice morto e modificatori ridondanti (`19-Chap20.pdf`) | **Step 1** |
 | `[B2]` | 🟡 BASSA | Coerenza nelle *Naming Conventions* (`19-Chap20.pdf`, `20-Chap23-24-25.pdf`, `24-Chap26.pdf`) | **Step 1** |
-| `[B3]` | 🟡 BASSA | Incapsulamento e visibilità ristretta (`10-OOP vs Procedural programming.pdf`, `16-Chap16.pdf`, `18-Chap18-19.pdf`) | **Step 7** |
+| `[B3]` | 🟡 BASSA | Incapsulamento e visibilità ristretta (`10-OOP vs Procedural programming.pdf`, `16-Chap16.pdf`, `18-Chap18-19.pdf`) | **Step 7 (⏭️ saltato per scelta)** |
 | `[B4]` | 🟡 BASSA | Allineamento artefatti UP: DCD, Sequence Diagram, documentazione (`03-chap2.pdf`, `16-Chap16.pdf`, `17-Chap17.pdf`) | **Step 8** |
 | Ambiguità 1–3 | ℹ️ Nota esame | *Application/Mediation Layer* vs *GRASP Controller*, *Observer/State*, *Null Object/Template Method/Command* | **Step 8** |

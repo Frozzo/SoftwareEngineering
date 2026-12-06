@@ -420,7 +420,8 @@ public class Partita {
     /**
      * Pesca carte una alla volta finché la condizione di arresto diventa vera,
      * il giocatore raggiunge la soglia di eliminazione o le carte finiscono.
-     * Non registra eventi: il chiamante registra l'evento appropriato (volontaria o forzata).
+     * Non registra eventi: il chiamante registra l'evento appropriato (volontaria o
+     * forzata).
      */
     public List<Carta> pescaFinoA(Giocatore giocatore, Predicate<Carta> condizioneDiArresto) {
         List<Carta> cartePescate = new ArrayList<>();
