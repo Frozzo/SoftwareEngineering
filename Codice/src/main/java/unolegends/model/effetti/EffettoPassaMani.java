@@ -21,7 +21,7 @@ import unolegends.model.Partita;
  * <p>Regole decise: dopo il passaggio nessuno deve dichiarare UNO; se lo 0 è
  * l'ultima carta di chi lo gioca, ha vinto e le mani non si spostano.</p>
  */
-public class EffettoPassaMani implements Ieffetto {
+public class EffettoPassaMani implements IEffetto {
 
     @Override
     public void attivaEffetto(Partita partita) {

@@ -21,7 +21,7 @@ import unolegends.model.Partita;
  * carta deve dichiarare UNO (la carta rimasta era già sua, quindi
  * {@code Partita.deveDichiarareUno} apre la finestra UNO).</p>
  */
-public class EffettoScartaColore implements Ieffetto {
+public class EffettoScartaColore implements IEffetto {
 
     @Override
     public void attivaEffetto(Partita partita) {

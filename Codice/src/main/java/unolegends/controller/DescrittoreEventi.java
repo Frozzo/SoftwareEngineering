@@ -72,7 +72,6 @@ final class DescrittoreEventi {
 
     private static String descriviOrigine(OriginePesca origine) {
         return switch (origine) {
-            case VOLONTARIA -> "";
             case PIU_DUE -> " per un +2";
             case PIU_QUATTRO -> " per un +4";
             case PENALITA_UNO -> " di penalita: UNO non dichiarato";

@@ -37,10 +37,6 @@ final class OrdineDiGioco {
         this.indiceAttivo = this.giocatori.size() - 1;
     }
 
-    List<Giocatore> getGiocatori() {
-        return giocatori;
-    }
-
     Giocatore getAttivo() {
         return giocatori.get(indiceAttivo);
     }

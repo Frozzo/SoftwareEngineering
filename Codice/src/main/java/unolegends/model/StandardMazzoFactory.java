@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import unolegends.model.effetti.EffettoComposito;
-import unolegends.model.effetti.Effetto_Blocca_Turno;
-import unolegends.model.effetti.Effetto_Cambia_colore;
-import unolegends.model.effetti.Effetto_cambio_giro;
-import unolegends.model.effetti.Effetto_pescata_carte;
+import unolegends.model.effetti.EffettoBloccaTurno;
+import unolegends.model.effetti.EffettoCambiaColore;
+import unolegends.model.effetti.EffettoCambioGiro;
+import unolegends.model.effetti.EffettoPescataCarte;
 
 /**
  * Concrete singleton factory per il mazzo standard.
@@ -39,15 +39,15 @@ public class StandardMazzoFactory implements MazzoFactory {
                 carte.add(new Carta(
                         colore,
                         ValoreCarta.PIU_DUE,
-                        new Effetto_pescata_carte(2, OriginePesca.PIU_DUE)));
+                        new EffettoPescataCarte(2, OriginePesca.PIU_DUE)));
                 carte.add(new Carta(
                         colore,
                         ValoreCarta.BLOCCA_TURNO,
-                        new Effetto_Blocca_Turno()));
+                        new EffettoBloccaTurno()));
                 carte.add(new Carta(
                         colore,
                         ValoreCarta.CAMBIA_GIRO,
-                        new Effetto_cambio_giro()));
+                        new EffettoCambioGiro()));
             }
         }
 
@@ -55,13 +55,13 @@ public class StandardMazzoFactory implements MazzoFactory {
             carte.add(new Carta(
                     Colore.NERO,
                     ValoreCarta.CAMBIA_COLORE,
-                    new Effetto_Cambia_colore()));
+                    new EffettoCambiaColore()));
             carte.add(new Carta(
                     Colore.NERO,
                     ValoreCarta.PIU_QUATTRO,
                     new EffettoComposito(List.of(
-                        new Effetto_Cambia_colore(),
-                        new Effetto_pescata_carte(4, OriginePesca.PIU_QUATTRO)))));
+                        new EffettoCambiaColore(),
+                        new EffettoPescataCarte(4, OriginePesca.PIU_QUATTRO)))));
         }
 
         Mazzo mazzo = new Mazzo(carte);

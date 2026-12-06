@@ -13,7 +13,7 @@ import unolegends.model.Partita;
  * eliminati. Se la carta era l'ultima, chi l'ha giocata ha vinto e il turno extra
  * viene ignorato.</p>
  */
-public class EffettoTurnoExtra implements Ieffetto {
+public class EffettoTurnoExtra implements IEffetto {
 
     @Override
     public void attivaEffetto(Partita partita) {

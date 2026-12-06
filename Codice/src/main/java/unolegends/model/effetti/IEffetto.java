@@ -12,7 +12,7 @@ import unolegends.model.ValoreCarta;
  * dipendono dallo stato del gioco: per esempio la scelta di un giocatore
  * bersaglio deve proporre solo gli avversari attualmente bersagliabili.</p>
  */
-public interface Ieffetto {
+public interface IEffetto {
 
     void attivaEffetto(Partita partita);
 
@@ -55,7 +55,7 @@ public interface Ieffetto {
      * <p>È un metodo polimorfico e non un attributo di {@link ValoreCarta}: il
      * numero di carte è già scritto nell'effetto che le fa pescare, e ripeterlo
      * nell'enum vorrebbe dire averlo in due punti (decisione 5.A). Evita anche
-     * {@code instanceof Effetto_pescata_carte} nelle regole.</p>
+     * {@code instanceof EffettoPescataCarte} nelle regole.</p>
      *
      * <p>La roulette vale 0: pesca un numero di carte non noto in anticipo e non si
      * accumula.</p>

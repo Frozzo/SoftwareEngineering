@@ -2,8 +2,8 @@ package unolegends.model;
 
 import java.util.Locale;
 
-import unolegends.model.effetti.Effetto_Nullo;
-import unolegends.model.effetti.Ieffetto;
+import unolegends.model.effetti.EffettoNullo;
+import unolegends.model.effetti.IEffetto;
 
 /**
  * Una carta del mazzo: colore, valore ed effetto.
@@ -11,8 +11,8 @@ import unolegends.model.effetti.Ieffetto;
  * <p>Prima esistevano una classe astratta {@code Carta} e due sottoclassi,
  * {@code CartaNumero} e {@code CartaSpeciale}, che però erano identiche: stessi
  * campi, stessi metodi. L'unica differenza era che {@code CartaNumero} usava sempre
- * {@link Effetto_Nullo}. Il comportamento di una carta, infatti, non dipende dalla
- * sua classe ma dal suo {@link Ieffetto} (Strategy), e per le carte senza effetto
+ * {@link EffettoNullo}. Il comportamento di una carta, infatti, non dipende dalla
+ * sua classe ma dal suo {@link IEffetto} (Strategy), e per le carte senza effetto
  * c'è già il Null Object. Per questo le tre classi sono state unificate in una sola
  * classe concreta: composizione al posto dell'ereditarietà.</p>
  *
@@ -32,18 +32,18 @@ import unolegends.model.effetti.Ieffetto;
 public final class Carta {
     private final Colore colore;
     private final ValoreCarta valore;
-    private final Ieffetto effetto;
+    private final IEffetto effetto;
 
     /** Carta con un effetto (+2, blocca, cambia giro, jolly, e in No Mercy anche 0 e 7). */
-    public Carta(Colore colore, ValoreCarta valore, Ieffetto effetto) {
+    public Carta(Colore colore, ValoreCarta valore, IEffetto effetto) {
         this.colore = colore;
         this.valore = valore;
         this.effetto = effetto;
     }
 
-    /** Carta senza effetto (le numeriche del mazzo standard): usa il Null Object {@link Effetto_Nullo}. */
+    /** Carta senza effetto (le numeriche del mazzo standard): usa il Null Object {@link EffettoNullo}. */
     public Carta(Colore colore, ValoreCarta valore) {
-        this(colore, valore, new Effetto_Nullo());
+        this(colore, valore, new EffettoNullo());
     }
 
     public Colore getColore() {
@@ -54,7 +54,7 @@ public final class Carta {
         return valore;
     }
 
-    public Ieffetto getEffetto() {
+    public IEffetto getEffetto() {
         return effetto;
     }
 

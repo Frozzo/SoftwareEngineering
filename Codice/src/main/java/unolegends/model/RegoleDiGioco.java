@@ -195,11 +195,6 @@ public class RegoleDiGioco {
         return false;
     }
 
-    /** Regole della partita normale senza opzioni. */
-    public static RegoleDiGioco standard() {
-        return standard(Set.of());
-    }
-
     /**
      * Regole della partita normale, con le opzioni scelte nel menu.
      * Ogni opzione sostituisce una sola strategia; le altre restano standard.

@@ -4,12 +4,12 @@ package unolegends.model.legend;
 import unolegends.model.Giocatore;
 import unolegends.model.effetti.EffettoRubaMano;
 import unolegends.model.effetti.EffettoTurnoExtra;
-import unolegends.model.effetti.Ieffetto;
+import unolegends.model.effetti.IEffetto;
 
 /**
- * Abilità attiva di un giocatore (Step 6): un {@link Ieffetto} più il suo cooldown.
+ * Abilità attiva di un giocatore (Step 6): un {@link IEffetto} più il suo cooldown.
  *
- * <p><b>Perché riusa {@link Ieffetto}</b> (decisione presa): un'abilità fa le stesse
+ * <p><b>Perché riusa {@link IEffetto}</b> (decisione presa): un'abilità fa le stesse
  * cose di una carta (chiede un input, lo valida, modifica la partita), quindi passa
  * dallo stesso meccanismo unificato ({@code Partita.mettiInAttesa} +
  * {@code rispondiInput}) e può riusare gli effetti delle carte: Double card è
@@ -31,16 +31,16 @@ import unolegends.model.effetti.Ieffetto;
  * </ul>
  */
 public final class AbilitaAttiva {
-    private final Ieffetto effetto;
+    private final IEffetto effetto;
     private final int cooldown;
     private int turniDiRicarica;
 
-    AbilitaAttiva(Ieffetto effetto, int cooldown) {
+    AbilitaAttiva(IEffetto effetto, int cooldown) {
         this.effetto = effetto;
         this.cooldown = cooldown;
     }
 
-    public Ieffetto getEffetto() {
+    public IEffetto getEffetto() {
         return effetto;
     }
 

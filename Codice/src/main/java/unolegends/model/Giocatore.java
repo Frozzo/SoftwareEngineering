@@ -198,13 +198,6 @@ public class Giocatore {
         return mano.get(indiceCarta);
     }
 
-    public Carta estraiCarta(int indiceCarta) {
-        if (indiceCarta < 0 || indiceCarta >= mano.size()) {
-            return null;
-        }
-        return mano.remove(indiceCarta);
-    }
-
     /**
      * Toglie dalla mano proprio la carta indicata (confronto per identità, non per
      * valore: due "5 Rosso" sono carte diverse). Serve quando una giocata viene

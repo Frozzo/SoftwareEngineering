@@ -17,7 +17,7 @@ import unolegends.model.Carta;
  * {@code StrategiaAccumuloNoMercy} separata, come ipotizzava la ROADMAP.</p>
  *
  * <p>Il valore di pesca lo dà l'effetto della carta
- * ({@code Ieffetto.getValorePenalita()}): nessun {@code instanceof} e nessun
+ * ({@code IEffetto.getValorePenalita()}): nessun {@code instanceof} e nessun
  * elenco di valori di carta. Una carta che non è di pesca vale 0 e non può mai
  * rispondere.</p>
  */

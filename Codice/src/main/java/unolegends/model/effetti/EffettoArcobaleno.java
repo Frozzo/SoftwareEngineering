@@ -12,7 +12,7 @@ import unolegends.model.legend.PassivaColoreLibero;
  * Partita non c'è un flag in più. Vale solo nella giocata normale: durante lo
  * stacking le abilità non si usano e la compatibilità non conta.</p>
  */
-public final class EffettoArcobaleno implements Ieffetto {
+public final class EffettoArcobaleno implements IEffetto {
     @Override
     public void attivaEffetto(Partita partita) {
         partita.getGiocatoreAttivo().aggiungiPassivaTemporanea(new PassivaColoreLibero());

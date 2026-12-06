@@ -10,7 +10,7 @@ import unolegends.model.effetti.EffettoPescaBersaglio;
 import unolegends.model.effetti.EffettoRegalaCarte;
 import unolegends.model.effetti.EffettoRubaMano;
 import unolegends.model.effetti.EffettoTurnoExtra;
-import unolegends.model.effetti.Ieffetto;
+import unolegends.model.effetti.IEffetto;
 
 /**
  * Catalogo dei Legend (Step 6): ogni valore è una <b>coppia fissa</b> passiva +
@@ -20,7 +20,7 @@ import unolegends.model.effetti.Ieffetto;
  * È un enum di soli dati, come {@link ModalitaDiGioco}: una "tabella" con una
  * riga
  * per Legend. Il comportamento sta nelle classi che la tabella collega
- * ({@link IPassiva} e {@link Ieffetto}). I Legend sono un elenco deciso a
+ * ({@link IPassiva} e {@link IEffetto}). I Legend sono un elenco deciso a
  * tavolino (6,
  * quanti i giocatori massimi), quindi un enum basta e il menu li elenca da
  * solo; una
@@ -93,12 +93,12 @@ public enum Legend {
     private final String nomeAbilita;
     private final String descrizioneAbilita;
     private final IPassiva passiva;
-    private final Ieffetto effettoAttivo;
+    private final IEffetto effettoAttivo;
     private final int cooldown;
 
     Legend(String nome, String nomePassiva, String descrizionePassiva, String nomeAbilita,
             String descrizioneAbilita,
-            IPassiva passiva, Ieffetto effettoAttivo, int cooldown) {
+            IPassiva passiva, IEffetto effettoAttivo, int cooldown) {
         this.nome = nome;
         this.nomePassiva = nomePassiva;
         this.descrizionePassiva = descrizionePassiva;

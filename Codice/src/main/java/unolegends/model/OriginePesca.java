@@ -1,16 +1,18 @@
 package unolegends.model;
 
 /**
- * Causa di una pesca. Permette alle regole (e in futuro alle abilità passive dei
- * Legend) di distinguere le pescate senza conoscere l'effetto o la carta che le
+ * Causa di una pesca forzata. Permette alle regole e alle abilità passive dei
+ * Legend di distinguere le pescate senza conoscere l'effetto o la carta che le
  * ha generate: per esempio un'immunità al solo +2 controlla {@code PIU_DUE}.
+ *
+ * <p>La pesca volontaria non ha un'origine: ha un evento dedicato
+ * ({@code EventoPartita.pescaVolontaria}) e non passa dalle passive.</p>
  *
  * <p>Nuove cause (abilità attive) vanno aggiunte qui quando vengono introdotte le
  * relative funzionalità. +6, +10 e roulette sono arrivati con lo Step 4,
  * l'accumulo dello stacking con lo Step 5, il Castigatore con lo Step 6.</p>
  */
 public enum OriginePesca {
-    VOLONTARIA,
     PIU_DUE,
     /** Sia il +4 nero della partita normale sia il +4 colorato e il +4 cambio giro della No Mercy. */
     PIU_QUATTRO,

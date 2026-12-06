@@ -14,7 +14,7 @@ import unolegends.model.TipoRichiesta;
  * giocatore sceglie quale tenere; l'altra torna <b>in fondo al mazzo</b> (decisione
  * presa: così non si ripesca subito).
  *
- * <p>Non è l'effetto di una carta: è un {@link Ieffetto} usato per passare dal
+ * <p>Non è l'effetto di una carta: è un {@link IEffetto} usato per passare dal
  * meccanismo unificato delle richieste ({@code Partita.mettiInAttesa} +
  * {@code rispondiInput}), come vuole la regola del progetto "niente metodi
  * rispondiXxx dedicati". Le opzioni sono le descrizioni delle carte pescate; due
@@ -22,7 +22,7 @@ import unolegends.model.TipoRichiesta;
  * confronto usa {@code strip()} e non {@code trim()}: la descrizione inizia con un
  * codice colore ANSI (carattere ESC), che {@code trim()} toglierebbe.</p>
  */
-public final class EffettoSceltaCartaPescata implements Ieffetto {
+public final class EffettoSceltaCartaPescata implements IEffetto {
     private final List<Carta> cartePescate;
     private Carta cartaTenuta;
 

@@ -10,7 +10,7 @@ import unolegends.model.Partita;
  * chiedere alle passive del bersaglio se è immune (Pelle di ghiaccio del Freezer),
  * senza che gli altri salti ne siano toccati.</p>
  */
-public class Effetto_Blocca_Turno implements Ieffetto {
+public class EffettoBloccaTurno implements IEffetto {
 
     public void attivaEffetto(Partita partita) {
         partita.bloccaProssimo();

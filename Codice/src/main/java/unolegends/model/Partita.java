@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import unolegends.model.effetti.EffettoSceltaCartaPescata;
-import unolegends.model.effetti.Ieffetto;
+import unolegends.model.effetti.IEffetto;
 import unolegends.model.legend.AbilitaAttiva;
 
 public class Partita {
@@ -56,7 +56,7 @@ public class Partita {
         }
         this.giocoIniziato = true;
         Carta cartaInCima = pilaDegliScarti.getCartaInCima();
-        Ieffetto effetto = cartaInCima.getEffetto();
+        IEffetto effetto = cartaInCima.getEffetto();
         if (effetto.richiedeInput(this)) {
             ordine.iniziaDalPrimo();
             mettiInAttesa(effetto, risposta -> {
@@ -200,7 +200,7 @@ public class Partita {
             return false;
         }
 
-        Ieffetto effetto = cartaSelezionata.getEffetto();
+        IEffetto effetto = cartaSelezionata.getEffetto();
         if (effetto.richiedeInput(this)) {
             mettiInAttesa(effetto, risposta -> completaGiocata(cartaSelezionata, risposta));
             return true;
@@ -326,7 +326,7 @@ public class Partita {
         }
         Giocatore giocatore = getGiocatoreAttivo();
         AbilitaAttiva abilita = giocatore.getAbilitaAttiva();
-        Ieffetto effetto = abilita.getEffetto();
+        IEffetto effetto = abilita.getEffetto();
         if (effetto.richiedeInput(this)) {
             mettiInAttesa(effetto, risposta -> completaAbilita(giocatore, abilita, risposta));
             return true;
@@ -481,7 +481,7 @@ public class Partita {
      * Sospende un'azione in attesa di risposta: unico modo in cui si apre
      * ATTESA_INPUT.
      */
-    private void mettiInAttesa(Ieffetto effetto, Consumer<String> completamento) {
+    private void mettiInAttesa(IEffetto effetto, Consumer<String> completamento) {
         azioneInAttesa = new AzioneInAttesa(effetto, completamento);
         fase = FaseTurno.ATTESA_INPUT;
     }

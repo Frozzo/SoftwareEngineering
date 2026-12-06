@@ -21,7 +21,7 @@ import unolegends.model.TipoRichiesta;
  * esclude chi è fuori gioco, chi è congelato e Ghost. Così nessun effetto deve
  * ricordarsi di quelle regole.</p>
  */
-abstract class EffettoConBersaglio implements Ieffetto {
+abstract class EffettoConBersaglio implements IEffetto {
 
     /** Applica l'effetto al bersaglio scelto da chi gioca. */
     protected abstract void applicaAlBersaglio(Partita partita, Giocatore chiGioca, Giocatore bersaglio);

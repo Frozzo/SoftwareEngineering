@@ -59,17 +59,6 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         }
     }
 
-    /** Configurazione senza Legend. */
-    public ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiGiocatori, Set<OpzionePartita> opzioni) {
-        this(modalita, nomiGiocatori, opzioni, List.of());
-    }
-
-    /** Come {@link #verifica(ModalitaDiGioco, List, Set, List)}, senza Legend. */
-    public static ErroreConfigurazione verifica(ModalitaDiGioco modalita, List<String> nomiGiocatori,
-                                                Set<OpzionePartita> opzioni) {
-        return verifica(modalita, nomiGiocatori, opzioni, List.of());
-    }
-
     /**
      * Controlla le scelte del menu prima di creare la configurazione.
      *
@@ -110,14 +99,6 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
             return ErroreConfigurazione.LEGEND_DUPLICATI;
         }
         return null;
-    }
-
-    public boolean haOpzione(OpzionePartita opzione) {
-        return opzioni.contains(opzione);
-    }
-
-    public int numeroGiocatori() {
-        return nomiGiocatori.size();
     }
 
     private static List<String> normalizzaNomi(List<String> nomi) {

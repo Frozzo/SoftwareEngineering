@@ -7,7 +7,7 @@ import unolegends.model.Partita;
 import unolegends.model.RichiestaInput;
 import unolegends.model.TipoRichiesta;
 
-public class Effetto_Cambia_colore implements Ieffetto {
+public class EffettoCambiaColore implements IEffetto {
 
 
     public void attivaEffetto(Partita partita) {

@@ -16,11 +16,11 @@ import unolegends.model.Partita;
  * l'effetto chiamava direttamente {@code applicaPescaForzata} e
  * {@code segnalaSaltoTurno}: così lo stesso effetto funziona in entrambi i casi.</p>
  */
-public class Effetto_pescata_carte implements Ieffetto {
+public class EffettoPescataCarte implements IEffetto {
     private final int numeroCarteDaPescare;
     private final OriginePesca origine;
 
-    public Effetto_pescata_carte(int numeroCarteDaPescare, OriginePesca origine) {
+    public EffettoPescataCarte(int numeroCarteDaPescare, OriginePesca origine) {
         this.numeroCarteDaPescare = numeroCarteDaPescare;
         this.origine = origine;
     }

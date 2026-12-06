@@ -95,17 +95,8 @@ public final class ImpostazioniPartita {
     /**
      * Controlla le scelte del menu prima di avviare la partita. La validazione la
      * fa il model ({@link ConfigurazionePartita#verifica}); qui il motivo viene
-     * tradotto in una frase per l'utente.
-     *
-     * @return la frase da mostrare se le scelte non sono valide, oppure {@code null} se sono valide
-     */
-    public static String verificaImpostazioni(String modalita, Set<String> opzioni, List<String> nomiGiocatori) {
-        return verificaImpostazioni(modalita, opzioni, nomiGiocatori, List.of());
-    }
-
-    /**
-     * Come {@link #verificaImpostazioni(String, Set, List)}, con i Legend dei giocatori
-     * nello stesso ordine dei nomi (lista vuota se la partita è senza Legend).
+     * tradotto in una frase per l'utente. I Legend dei giocatori sono nello stesso
+     * ordine dei nomi (lista vuota se la partita è senza Legend).
      *
      * @return la frase da mostrare se le scelte non sono valide, oppure {@code null} se sono valide
      */
@@ -141,13 +132,8 @@ public final class ImpostazioniPartita {
      * controller della partita in corso. Le scelte vanno controllate prima con
      * {@link #verificaImpostazioni}: se non sono valide questo metodo lancia una
      * {@link IllegalArgumentException}, perché è un errore di programmazione della UI
-     * e non un caso da mostrare all'utente.
+     * e non un caso da mostrare all'utente. I Legend sono nello stesso ordine dei nomi.
      */
-    public static UnoLegendsGame avviaPartita(String modalita, Set<String> opzioni, List<String> nomiGiocatori) {
-        return avviaPartita(modalita, opzioni, nomiGiocatori, List.of());
-    }
-
-    /** Come {@link #avviaPartita(String, Set, List)}, con i Legend dei giocatori. */
     public static UnoLegendsGame avviaPartita(String modalita, Set<String> opzioni, List<String> nomiGiocatori,
                                               List<String> legend) {
         String errore = verificaImpostazioni(modalita, opzioni, nomiGiocatori, legend);

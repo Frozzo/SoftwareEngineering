@@ -3,7 +3,7 @@ package unolegends.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import unolegends.model.effetti.Ieffetto;
+import unolegends.model.effetti.IEffetto;
 import unolegends.model.legend.Legend;
 
 /**
@@ -36,17 +36,10 @@ public class PartitaFactory {
     }
 
     /**
-     * Crea una partita a partire dai singoli pezzi. È usato da
+     * Crea una partita a partire dai singoli pezzi, con i Legend dei giocatori nello
+     * stesso ordine dei nomi (lista vuota = partita senza Legend). È usato da
      * {@link #creaPartita(ConfigurazionePartita)} e resta pubblico per poter
      * provare il dominio con regole costruite a mano.
-     */
-    public static Partita creaPartita(MazzoFactory mazzoFactory, List<String> nomiGiocatori, RegoleDiGioco regole) {
-        return creaPartita(mazzoFactory, nomiGiocatori, List.of(), regole);
-    }
-
-    /**
-     * Come {@link #creaPartita(MazzoFactory, List, RegoleDiGioco)}, con i Legend dei
-     * giocatori nello stesso ordine dei nomi (lista vuota = partita senza Legend).
      */
     public static Partita creaPartita(MazzoFactory mazzoFactory, List<String> nomiGiocatori, List<Legend> legend,
                                       RegoleDiGioco regole) {
@@ -66,7 +59,7 @@ public class PartitaFactory {
      * agiscono su "chi ha giocato", che qui non c'è) vengono rimesse nel mazzo,
      * che viene rimescolato, e se ne scopre un'altra.
      *
-     * <p>Lo decide l'effetto ({@link Ieffetto#isAmmessoComeCartaIniziale()}), non
+     * <p>Lo decide l'effetto ({@link IEffetto#isAmmessoComeCartaIniziale()}), non
      * un controllo sul tipo della carta. Nella partita normale tutte le carte sono
      * ammesse, quindi il comportamento non cambia.</p>
      */

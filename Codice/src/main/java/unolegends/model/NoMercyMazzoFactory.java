@@ -9,10 +9,10 @@ import unolegends.model.effetti.EffettoRoulette;
 import unolegends.model.effetti.EffettoScambiaMano;
 import unolegends.model.effetti.EffettoScartaColore;
 import unolegends.model.effetti.EffettoTurnoExtra;
-import unolegends.model.effetti.Effetto_Blocca_Turno;
-import unolegends.model.effetti.Effetto_Cambia_colore;
-import unolegends.model.effetti.Effetto_cambio_giro;
-import unolegends.model.effetti.Effetto_pescata_carte;
+import unolegends.model.effetti.EffettoBloccaTurno;
+import unolegends.model.effetti.EffettoCambiaColore;
+import unolegends.model.effetti.EffettoCambioGiro;
+import unolegends.model.effetti.EffettoPescataCarte;
 
 /**
  * Concrete Factory (Abstract Factory) + Singleton del mazzo No Mercy: 168 carte.
@@ -69,13 +69,13 @@ public class NoMercyMazzoFactory implements MazzoFactory {
                 }
             }
             aggiungi(carte, BLOCCA_TURNO_PER_COLORE,
-                    () -> new Carta(colore, ValoreCarta.BLOCCA_TURNO, new Effetto_Blocca_Turno()));
+                    () -> new Carta(colore, ValoreCarta.BLOCCA_TURNO, new EffettoBloccaTurno()));
             aggiungi(carte, CAMBIA_GIRO_PER_COLORE,
-                    () -> new Carta(colore, ValoreCarta.CAMBIA_GIRO, new Effetto_cambio_giro()));
+                    () -> new Carta(colore, ValoreCarta.CAMBIA_GIRO, new EffettoCambioGiro()));
             aggiungi(carte, PIU_DUE_PER_COLORE,
-                    () -> new Carta(colore, ValoreCarta.PIU_DUE, new Effetto_pescata_carte(2, OriginePesca.PIU_DUE)));
+                    () -> new Carta(colore, ValoreCarta.PIU_DUE, new EffettoPescataCarte(2, OriginePesca.PIU_DUE)));
             aggiungi(carte, PIU_QUATTRO_PER_COLORE,
-                    () -> new Carta(colore, ValoreCarta.PIU_QUATTRO, new Effetto_pescata_carte(4, OriginePesca.PIU_QUATTRO)));
+                    () -> new Carta(colore, ValoreCarta.PIU_QUATTRO, new EffettoPescataCarte(4, OriginePesca.PIU_QUATTRO)));
             aggiungi(carte, SCARTA_TUTTO_PER_COLORE,
                     () -> new Carta(colore, ValoreCarta.SCARTA_TUTTO, new EffettoScartaColore()));
             aggiungi(carte, SALTA_TUTTI_PER_COLORE,
@@ -87,19 +87,19 @@ public class NoMercyMazzoFactory implements MazzoFactory {
         // blocco, quindi il turno torna a chi ha giocato.
         aggiungi(carte, JOLLY_CAMBIO_GIRO_PIU_QUATTRO,
                 () -> new Carta(Colore.NERO, ValoreCarta.CAMBIO_GIRO_PIU_QUATTRO, new EffettoComposito(List.of(
-                        new Effetto_Cambia_colore(),
-                        new Effetto_cambio_giro(),
-                        new Effetto_pescata_carte(4, OriginePesca.PIU_QUATTRO)))));
+                        new EffettoCambiaColore(),
+                        new EffettoCambioGiro(),
+                        new EffettoPescataCarte(4, OriginePesca.PIU_QUATTRO)))));
         aggiungi(carte, JOLLY_ROULETTE,
                 () -> new Carta(Colore.NERO, ValoreCarta.ROULETTE, new EffettoRoulette()));
         aggiungi(carte, JOLLY_PIU_SEI,
                 () -> new Carta(Colore.NERO, ValoreCarta.PIU_SEI, new EffettoComposito(List.of(
-                        new Effetto_Cambia_colore(),
-                        new Effetto_pescata_carte(6, OriginePesca.PIU_SEI)))));
+                        new EffettoCambiaColore(),
+                        new EffettoPescataCarte(6, OriginePesca.PIU_SEI)))));
         aggiungi(carte, JOLLY_PIU_DIECI,
                 () -> new Carta(Colore.NERO, ValoreCarta.PIU_DIECI, new EffettoComposito(List.of(
-                        new Effetto_Cambia_colore(),
-                        new Effetto_pescata_carte(10, OriginePesca.PIU_DIECI)))));
+                        new EffettoCambiaColore(),
+                        new EffettoPescataCarte(10, OriginePesca.PIU_DIECI)))));
 
         if (carte.size() != NUMERO_CARTE) {
             throw new IllegalStateException("Il mazzo No Mercy deve avere " + NUMERO_CARTE

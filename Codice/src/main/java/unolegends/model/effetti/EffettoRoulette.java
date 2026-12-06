@@ -13,7 +13,7 @@ import unolegends.model.RichiestaInput;
  * finché non esce una carta di quel colore, tiene tutte le carte pescate e salta il
  * turno.
  *
- * <p>Riusa {@link Effetto_Cambia_colore} per la richiesta, la validazione e
+ * <p>Riusa {@link EffettoCambiaColore} per la richiesta, la validazione e
  * l'applicazione del colore (composizione), e {@link Partita#applicaPescaFinoA}
  * per la pesca, così l'effetto non scrive cicli di pesca.</p>
  *
@@ -26,8 +26,8 @@ import unolegends.model.RichiestaInput;
  *   <li>la roulette non si accumula con lo stacking (Step 5).</li>
  * </ul>
  */
-public class EffettoRoulette implements Ieffetto {
-    private final Effetto_Cambia_colore sceltaColore = new Effetto_Cambia_colore();
+public class EffettoRoulette implements IEffetto {
+    private final EffettoCambiaColore sceltaColore = new EffettoCambiaColore();
 
     @Override
     public void attivaEffetto(Partita partita) {
