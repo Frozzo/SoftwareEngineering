@@ -10,12 +10,17 @@ import unolegends.controller.ImpostazioniPartita;
 import unolegends.controller.UnoLegendsGame;
 
 /**
- * Menu di setup della CLI: il caso d'uso "Configura partita" in versione testuale,
+ * Menu di setup della CLI: il caso d'uso "Configura partita" in versione
+ * testuale,
  * gemello di {@code PannelloSetup} della GUI.
  *
- * <p>Parla solo con {@link ImpostazioniPartita}: le modalità, le opzioni e i Legend
- * da proporre li elenca il controller, e la validità delle scelte la verifica il model.
- * Questa classe decide solo l'ordine delle domande e come porle.</p>
+ * <p>
+ * Parla solo con {@link ImpostazioniPartita}: le modalità, le opzioni e i
+ * Legend
+ * da proporre li elenca il controller, e la validità delle scelte la verifica
+ * il model.
+ * Questa classe decide solo l'ordine delle domande e come porle.
+ * </p>
  */
 final class SetupCli {
     private final InputConsole input;
@@ -25,9 +30,12 @@ final class SetupCli {
     }
 
     /**
-     * Raccoglie le scelte e avvia la partita. Ordine: modalità, opzioni (una domanda
-     * sì/no ciascuna), numero e nomi dei giocatori e, se le opzioni lo richiedono, il
-     * Legend di ogni giocatore. Le scelte si verificano prima di avviare: se non sono
+     * Raccoglie le scelte e avvia la partita. Ordine: modalità, opzioni (una
+     * domanda
+     * sì/no ciascuna), numero e nomi dei giocatori e, se le opzioni lo richiedono,
+     * il
+     * Legend di ogni giocatore. Le scelte si verificano prima di avviare: se non
+     * sono
      * valide (per esempio Endless con 2 giocatori) mostra il motivo, scritto dal
      * controller, e ripete il setup da capo.
      */
@@ -92,15 +100,52 @@ final class SetupCli {
      */
     private List<String> scegliLegend(List<String> nomi) throws IOException {
         List<String> liberi = new ArrayList<>(ImpostazioniPartita.getLegendDisponibili());
-        System.out.println("Legend disponibili:");
-        for (String legend : liberi) {
-            System.out.println(" - " + legend + ": " + ImpostazioniPartita.descriviLegend(legend) + ".");
-        }
         List<String> scelti = new ArrayList<>();
-        for (String nome : nomi) {
-            int indice = input.scegliDaElenco(nome + ", scegli il tuo Legend:", liberi);
+        for (int i = 0; i < nomi.size(); i++) {
+            String nome = nomi.get(i).strip();
+            String nomeVisualizzato = nome.isEmpty() ? ImpostazioniPartita.getNomePredefinito(i + 1) : nome;
+            List<String> voci = liberi.stream()
+                    .map(SetupCli::formattaVoceLegend)
+                    .toList();
+            int indice = input.scegliDaElenco(nomeVisualizzato + ", scegli il tuo Legend:", voci);
             scelti.add(liberi.remove(indice));
         }
         return scelti;
+    }
+
+    private static String formattaVoceLegend(String legend) {
+        String descrizione = ImpostazioniPartita.descriviLegend(legend);
+        String[] parti = descrizione.split("; attiva ", 2);
+        if (parti.length < 2) {
+            return legend + System.lineSeparator() + avvolgi("     ", descrizione, 78);
+        }
+        String passiva = parti[0].replaceFirst("^passiva ", "");
+        String attiva = parti[1];
+        return legend
+                + System.lineSeparator() + avvolgi("     Passiva : ", passiva, 78)
+                + System.lineSeparator() + avvolgi("     Attiva  : ", attiva, 78)
+                + System.lineSeparator() + "   ------------------------------------------------------------";
+    }
+
+    // avvolgi implementato per mandare a capo automaticamente sulle parole entro 78
+    // colonne
+    private static String avvolgi(String prefisso, String testo, int larghezza) {
+        String rientro = " ".repeat(prefisso.length());
+        StringBuilder out = new StringBuilder(prefisso);
+        int colonna = prefisso.length();
+        for (String parola : testo.split(" ")) {
+            if (colonna > prefisso.length() && colonna + 1 + parola.length() > larghezza) {
+                out.append(System.lineSeparator()).append(rientro).append(parola);
+                colonna = rientro.length() + parola.length();
+            } else {
+                if (colonna > prefisso.length()) {
+                    out.append(' ');
+                    colonna++;
+                }
+                out.append(parola);
+                colonna += parola.length();
+            }
+        }
+        return out.toString();
     }
 }
