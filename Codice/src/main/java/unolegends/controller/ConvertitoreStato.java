@@ -44,7 +44,7 @@ final class ConvertitoreStato {
                 convertiFase(partita.getFase()),
                 partita.getNomeGiocatoreAttivo(),
                 convertiMano(),
-                convertiCartaInCima(partita.getPilaDegliScarti().getCartaInCima(), coloreAttuale),
+                convertiCarta(partita.getPilaDegliScarti().getCartaInCima(), false),
                 convertiCarta(partita.getCartaAppenaPescata(), false),
                 convertiRichiesta(partita.getRichiestaInputInAttesa()),
                 convertiGiocatori(),
@@ -128,21 +128,7 @@ final class ConvertitoreStato {
         return carta == null
                 ? null
                 : new StatoPartitaDto.Carta(carta.getValoreCarta().getValore(), carta.getColore().getNome(),
-                        carta.getDescrizioneBreve(), giocabile);
-    }
-
-    /**
-     * Carta in cima agli scarti: nel testo un jolly nero viene mostrato con il colore
-     * scelto; il colore della carta resta "Nero" (la GUI mostra il colore scelto a
-     * parte, con {@code coloreAttuale}). Da quando le carte sono un'unica classe basta
-     * guardare il colore, senza {@code instanceof}.
-     */
-    private static StatoPartitaDto.Carta convertiCartaInCima(Carta carta, Colore coloreAttuale) {
-        String testo = carta.getColore() == Colore.NERO && coloreAttuale != Colore.NERO
-                ? carta.getDescrizioneBreve(coloreAttuale)
-                : carta.getDescrizioneBreve();
-        return new StatoPartitaDto.Carta(carta.getValoreCarta().getValore(), carta.getColore().getNome(),
-                testo, false);
+                        giocabile);
     }
 
     /**

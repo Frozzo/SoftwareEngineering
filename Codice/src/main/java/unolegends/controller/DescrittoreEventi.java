@@ -1,5 +1,7 @@
 package unolegends.controller;
 
+import java.util.Locale;
+
 import unolegends.model.EventoPartita;
 import unolegends.model.OriginePesca;
 
@@ -35,16 +37,16 @@ final class DescrittoreEventi {
             case TURNO_SALTATO -> giocatore + " salta il turno.";
             case SENSO_INVERTITO -> "Il senso di gioco si inverte.";
             case COLORE_SCELTO -> giocatore + " sceglie il colore "
-                    + evento.colore().formatta(evento.colore().getNome()) + ".";
+                    + evento.colore().getNome().toLowerCase(Locale.ROOT) + ".";
             case UNO_DICHIARATO -> giocatore + " dichiara UNO!";
             case GIOCATORE_TERMINATO -> giocatore + " ha finito le carte: si classifica al posto n. " + evento.quantita() + "!";
             case GIOCATORE_ELIMINATO -> giocatore + " e eliminato: le sue carte tornano nel mazzo.";
             case MANI_SCAMBIATE -> giocatore + " scambia la mano con " + evento.altroGiocatore() + ".";
             case MANI_PASSATE -> giocatore + " gioca lo 0: tutti passano la mano al giocatore successivo.";
             case CARTE_SCARTATE -> evento.quantita() == 0
-                    ? giocatore + " non ha altre carte di colore " + evento.colore().getNome().toLowerCase() + " da scartare."
+                    ? giocatore + " non ha altre carte di colore " + evento.colore().getNome().toLowerCase(Locale.ROOT) + " da scartare."
                     : giocatore + " scarta " + descriviNumeroCarte(evento.quantita()) + " di colore "
-                            + evento.colore().formatta(evento.colore().getNome().toLowerCase()) + ".";
+                            + evento.colore().getNome().toLowerCase(Locale.ROOT) + ".";
             case TURNO_EXTRA -> "Tutti saltano il turno: " + giocatore + " gioca ancora.";
             case ACCUMULO_AUMENTATO -> "Stacking: l'accumulo sale a " + descriviNumeroCarte(evento.quantita()) + ".";
             // Le carte pescate le racconta subito dopo l'evento PESCA_FORZATA.

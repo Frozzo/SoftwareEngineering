@@ -58,26 +58,8 @@ public final class Carta {
         return effetto;
     }
 
-    /** Testo della carta senza colori ANSI, per esempio {@code "7 rosso"} o {@code "+4 nero"}. */
+    /** Testo della carta senza formattazione di presentazione, per esempio {@code "7 rosso"} o {@code "+4 nero"}. */
     public String toTestoBase() {
-        return testo(colore);
-    }
-
-    /** Testo della carta colorato con il suo colore. */
-    public String getDescrizioneBreve() {
-        return colore.formatta(toTestoBase());
-    }
-
-    /**
-     * Testo della carta mostrata con un altro colore. Serve per la carta in cima
-     * agli scarti: un jolly nero viene mostrato con il colore scelto da chi l'ha
-     * giocato.
-     */
-    public String getDescrizioneBreve(Colore coloreVisualizzato) {
-        return coloreVisualizzato.formatta(testo(coloreVisualizzato));
-    }
-
-    private String testo(Colore coloreMostrato) {
-        return valore.getValore() + " " + coloreMostrato.getNome().toLowerCase(Locale.ROOT);
+        return valore.getValore() + " " + colore.getNome().toLowerCase(Locale.ROOT);
     }
 }

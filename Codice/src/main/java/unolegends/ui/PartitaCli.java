@@ -129,7 +129,7 @@ final class PartitaCli {
     private boolean turnoDopoPesca(StatoPartitaDto stato) throws IOException {
         mostraStato(stato);
         if (stato.cartaAppenaPescata() != null) {
-            System.out.println("Carta pescata: " + stato.cartaAppenaPescata().testo());
+            System.out.println("Carta pescata: " + StileAnsiCli.formattaCarta(stato.cartaAppenaPescata()));
         }
         System.out.println("Scegli: indica l'indice della carta che vuoi giocare oppure 'p' per passare il turno.");
         String scelta = input.leggiScelta();
@@ -150,8 +150,12 @@ final class PartitaCli {
     private void rispondiARichiesta(StatoPartitaDto stato) throws IOException {
         System.out.println(stato.nomeGiocatoreAttivo() + ", rispondi:");
         StatoPartitaDto.Richiesta richiesta = stato.richiestaInput();
-        String risposta = richiesta.opzioni().get(input.scegliDaElenco(richiesta.messaggio(), richiesta.opzioni()));
-        System.out.println("Hai scelto: " + risposta);
+        List<String> opzioniVisive = richiesta.opzioni().stream()
+                .map(StileAnsiCli::coloraOpzione)
+                .toList();
+        int indice = input.scegliDaElenco(richiesta.messaggio(), opzioniVisive);
+        String risposta = richiesta.opzioni().get(indice);
+        System.out.println("Hai scelto: " + opzioniVisive.get(indice));
         if (!controller.rispondiInput(risposta)) {
             System.out.println("Risposta non valida. Riprova.");
         }
@@ -195,11 +199,11 @@ final class PartitaCli {
                     + " (" + giocatore.stato() + ")" + descriviLegend(giocatore));
         }
         System.out.println("Giocatore attivo: " + stato.nomeGiocatoreAttivo());
-        System.out.println("Carta in cima: " + stato.cartaInCima().testo());
+        System.out.println("Carta in cima: " + StileAnsiCli.formattaCartaInCima(stato.cartaInCima(), stato.coloreAttuale()));
         System.out.println("Mano:");
         List<StatoPartitaDto.Carta> mano = stato.mano();
         for (int i = 0; i < mano.size(); i++) {
-            System.out.println(i + ") " + mano.get(i).testo());
+            System.out.println(i + ") " + StileAnsiCli.formattaCarta(mano.get(i)));
         }
         System.out.println();
     }

@@ -17,10 +17,8 @@ import unolegends.model.TipoRichiesta;
  * <p>Non è l'effetto di una carta: è un {@link IEffetto} usato per passare dal
  * meccanismo unificato delle richieste ({@code Partita.mettiInAttesa} +
  * {@code rispondiInput}), come vuole la regola del progetto "niente metodi
- * rispondiXxx dedicati". Le opzioni sono le descrizioni delle carte pescate; due
- * carte con la stessa descrizione sono equivalenti, quindi basta la prima. Il
- * confronto usa {@code strip()} e non {@code trim()}: la descrizione inizia con un
- * codice colore ANSI (carattere ESC), che {@code trim()} toglierebbe.</p>
+ * rispondiXxx dedicati". Le opzioni sono i nomi base delle carte pescate; due
+ * carte con lo stesso testo base sono equivalenti, quindi basta la prima.</p>
  */
 public final class EffettoSceltaCartaPescata implements IEffetto {
     private final List<Carta> cartePescate;
@@ -38,7 +36,7 @@ public final class EffettoSceltaCartaPescata implements IEffetto {
     @Override
     public RichiestaInput getRichiestaInput(Partita partita) {
         return new RichiestaInput(TipoRichiesta.SCELTA_CARTA,
-                cartePescate.stream().map(Carta::getDescrizioneBreve).toList());
+                cartePescate.stream().map(Carta::toTestoBase).toList());
     }
 
     @Override
@@ -74,7 +72,7 @@ public final class EffettoSceltaCartaPescata implements IEffetto {
             return null;
         }
         return cartePescate.stream()
-                .filter(c -> c.getDescrizioneBreve().strip().equalsIgnoreCase(risposta.strip()))
+                .filter(c -> c.toTestoBase().equalsIgnoreCase(risposta.strip()))
                 .findFirst()
                 .orElse(null);
     }

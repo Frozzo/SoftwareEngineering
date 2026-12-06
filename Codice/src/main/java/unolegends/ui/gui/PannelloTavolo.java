@@ -1134,7 +1134,7 @@ final class PannelloTavolo extends JPanel {
             }
             String colore = pulito.substring(spazio + 1);
             carte.add(new StatoPartitaDto.Carta(pulito.substring(0, spazio),
-                    Character.toUpperCase(colore.charAt(0)) + colore.substring(1), opzione, false));
+                    Character.toUpperCase(colore.charAt(0)) + colore.substring(1), false));
         }
         return carte.isEmpty() ? null : carte;
     }

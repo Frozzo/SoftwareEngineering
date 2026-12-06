@@ -1,30 +1,23 @@
 package unolegends.model;
 
 /**
- * Rappresenta i colori base delle carte UNO con formattazione ANSI per la CLI.
+ * Rappresenta i colori delle carte di gioco ({@code ROSSO}, {@code VERDE},
+ * {@code BLU}, {@code GIALLO} e {@code NERO} per le carte jolly).
  */
 public enum Colore {
-    ROSSO("Rosso", "\u001B[31m"),
-    VERDE("Verde", "\u001B[32m"),
-    BLU("Blu", "\u001B[34m"),
-    GIALLO("Giallo", "\u001B[33m"),
-    NERO("Nero", "\u001B[30m"); //per carte speciali senza colore
-
-    private static final String ANSI_RESET = "\u001B[0m";
+    ROSSO("Rosso"),
+    VERDE("Verde"),
+    BLU("Blu"),
+    GIALLO("Giallo"),
+    NERO("Nero");
 
     private final String nome;
-    private final String ansiCode;
 
-    Colore(String nome, String ansiCode) {
+    Colore(String nome) {
         this.nome = nome;
-        this.ansiCode = ansiCode;
     }
 
     public String getNome() {
         return nome;
-    }
-
-    public String formatta(String testo) {
-        return ansiCode + testo + ANSI_RESET;
     }
 }

@@ -11,10 +11,10 @@ import java.util.List;
  * il nome dell'abilità che può usare adesso ({@code abilitaDisponibile}), così la CLI
  * mostra la voce di menu solo quando il comando sarebbe accettato.</p>
  *
- * <p>Con l'interfaccia grafica le carte non sono più semplici stringhe ma il tipo
- * interno {@link Carta} (valore, colore, testo per la CLI e "si può giocare adesso"):
- * la GUI disegna la carta a partire da valore e colore, la CLI continua a stampare il
- * testo. Per lo stesso motivo lo stato riporta il colore attivo e le carte nel mazzo.</p>
+ * <p>Le carte sono esposte con il tipo interno {@link Carta} (valore, colore e "si può
+ * giocare adesso"): sia la CLI sia la GUI formattano autonomamente la presentazione a
+ * partire dai dati puri, mantenendo la separazione Model-View. Per lo stesso motivo lo
+ * stato riporta il colore attivo e le carte nel mazzo.</p>
  *
  * @param abilitaDisponibile nome dell'abilità attiva che il giocatore di turno può usare ora,
  *                           oppure {@code null} se non può usarne nessuna
@@ -53,11 +53,10 @@ public record StatoPartitaDto(Fase fase, String nomeGiocatoreAttivo, List<Carta>
      *
      * @param valore    valore della carta ("7", "+2", "blocca turno", "cambia colore"...)
      * @param colore    nome del colore stampato sulla carta ("Rosso"... "Nero" per i jolly)
-     * @param testo     descrizione già formattata per la CLI (con i colori ANSI)
      * @param giocabile true se il giocatore di turno può giocarla adesso; ha senso solo per
      *                  le carte della mano, per le altre è sempre false
      */
-    public record Carta(String valore, String colore, String testo, boolean giocabile) {
+    public record Carta(String valore, String colore, boolean giocabile) {
     }
 
     /**
