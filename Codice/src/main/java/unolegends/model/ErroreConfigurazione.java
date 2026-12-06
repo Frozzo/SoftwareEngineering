@@ -9,8 +9,6 @@ package unolegends.model;
 public enum ErroreConfigurazione {
     /** Il numero di giocatori è fuori dall'intervallo ammesso. */
     NUMERO_GIOCATORI_NON_VALIDO,
-    /** Un nome è vuoto. */
-    NOME_VUOTO,
     /** Due giocatori hanno lo stesso nome (senza distinguere maiuscole e minuscole). */
     NOMI_DUPLICATI,
     /** Endless richiede almeno 3 giocatori: in due, quando il primo finisce la partita è già conclusa. */

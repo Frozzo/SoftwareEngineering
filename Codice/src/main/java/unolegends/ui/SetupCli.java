@@ -71,17 +71,16 @@ final class SetupCli {
         return attive;
     }
 
-    /** Un nome vuoto diventa "GiocatoreN". */
+    /** Un nome lasciato vuoto viene gestito con il nome predefinito dal dominio. */
     private List<String> scegliGiocatori() throws IOException {
         int minimo = ImpostazioniPartita.getMinimoGiocatori();
         int massimo = ImpostazioniPartita.getMassimoGiocatori();
         int numero = input.chiediNumero("Numero di giocatori (" + minimo + "-" + massimo + "): ", minimo, massimo);
         List<String> nomi = new ArrayList<>();
         for (int i = 1; i <= numero; i++) {
-            String predefinito = "Giocatore" + i;
+            String predefinito = ImpostazioniPartita.getNomePredefinito(i);
             System.out.print("Nome del giocatore " + i + " (invio = " + predefinito + "): ");
-            String nome = input.leggiRiga();
-            nomi.add(nome.isEmpty() ? predefinito : nome);
+            nomi.add(input.leggiRiga());
         }
         return nomi;
     }

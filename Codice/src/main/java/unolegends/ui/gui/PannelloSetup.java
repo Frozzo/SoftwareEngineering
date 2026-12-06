@@ -124,7 +124,7 @@ final class PannelloSetup extends JPanel {
 
         List<String> legend = ImpostazioniPartita.getLegendDisponibili();
         for (int i = 0; i < ImpostazioniPartita.getMassimoGiocatori(); i++) {
-            JTextField campo = Componenti.campoTesto("Giocatore" + (i + 1));
+            JTextField campo = Componenti.campoTesto(ImpostazioniPartita.getNomePredefinito(i + 1));
             campo.getDocument().addDocumentListener(new AlCambio(this::verifica));
             campiNome.add(campo);
             JComboBox<String> tendina = new JComboBox<>(legend.toArray(new String[0]));
@@ -262,8 +262,7 @@ final class PannelloSetup extends JPanel {
     private List<String> nomi() {
         List<String> nomi = new ArrayList<>();
         for (int i = 0; i < numeroGiocatori; i++) {
-            String nome = campiNome.get(i).getText().trim();
-            nomi.add(nome.isEmpty() ? "Giocatore" + (i + 1) : nome);
+            nomi.add(campiNome.get(i).getText());
         }
         return nomi;
     }

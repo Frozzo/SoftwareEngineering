@@ -92,6 +92,11 @@ public final class ImpostazioniPartita {
         return ConfigurazionePartita.MAX_GIOCATORI;
     }
 
+    /** Nome predefinito suggerito quando un giocatore non inserisce un nome. */
+    public static String getNomePredefinito(int numeroGiocatore) {
+        return ConfigurazionePartita.nomePredefinito(numeroGiocatore);
+    }
+
     /**
      * Controlla le scelte del menu prima di avviare la partita. La validazione la
      * fa il model ({@link ConfigurazionePartita#verifica}); qui il motivo viene
@@ -102,28 +107,12 @@ public final class ImpostazioniPartita {
      */
     public static String verificaImpostazioni(String modalita, Set<String> opzioni, List<String> nomiGiocatori,
                                               List<String> legend) {
-        ModalitaDiGioco modalitaScelta = modalitaDaNome(modalita);
-        if (modalitaScelta == null) {
-            return "Modalita sconosciuta: " + modalita + ".";
+        ScelteConvertite scelte = convertiScelte(modalita, opzioni, legend);
+        if (scelte.erroreFormato() != null) {
+            return scelte.erroreFormato();
         }
-        Set<OpzionePartita> opzioniScelte = EnumSet.noneOf(OpzionePartita.class);
-        for (String nome : opzioni) {
-            OpzionePartita opzione = opzioneDaNome(nome);
-            if (opzione == null) {
-                return "Opzione sconosciuta: " + nome + ".";
-            }
-            opzioniScelte.add(opzione);
-        }
-        List<Legend> legendScelti = new ArrayList<>();
-        for (String nome : legend) {
-            Legend scelto = legendDaNome(nome);
-            if (scelto == null) {
-                return "Legend sconosciuto: " + nome + ".";
-            }
-            legendScelti.add(scelto);
-        }
-        ErroreConfigurazione errore = ConfigurazionePartita.verifica(modalitaScelta, nomiGiocatori, opzioniScelte,
-                legendScelti);
+        ErroreConfigurazione errore = ConfigurazionePartita.verifica(scelte.modalita(), nomiGiocatori,
+                scelte.opzioni(), scelte.legend());
         return errore == null ? null : messaggioPer(errore);
     }
 
@@ -136,19 +125,44 @@ public final class ImpostazioniPartita {
      */
     public static UnoLegendsGame avviaPartita(String modalita, Set<String> opzioni, List<String> nomiGiocatori,
                                               List<String> legend) {
-        String errore = verificaImpostazioni(modalita, opzioni, nomiGiocatori, legend);
-        if (errore != null) {
-            throw new IllegalArgumentException(errore);
+        ScelteConvertite scelte = convertiScelte(modalita, opzioni, legend);
+        if (scelte.erroreFormato() != null) {
+            throw new IllegalArgumentException(scelte.erroreFormato());
         }
-        Set<OpzionePartita> opzioniScelte = EnumSet.noneOf(OpzionePartita.class);
-        opzioni.forEach(nome -> opzioniScelte.add(opzioneDaNome(nome)));
-        List<Legend> legendScelti = legend.stream().map(ImpostazioniPartita::legendDaNome).toList();
-        ConfigurazionePartita config = new ConfigurazionePartita(modalitaDaNome(modalita), nomiGiocatori,
-                opzioniScelte, legendScelti);
+        ConfigurazionePartita config = new ConfigurazionePartita(scelte.modalita(), nomiGiocatori,
+                scelte.opzioni(), scelte.legend());
 
         Partita partita = PartitaFactory.creaPartita(config);
         partita.iniziaGioco();
         return new UnoLegendsGame(partita);
+    }
+
+    private record ScelteConvertite(ModalitaDiGioco modalita, Set<OpzionePartita> opzioni,
+                                    List<Legend> legend, String erroreFormato) {
+    }
+
+    private static ScelteConvertite convertiScelte(String modalita, Set<String> opzioni, List<String> legend) {
+        ModalitaDiGioco modalitaScelta = modalitaDaNome(modalita);
+        if (modalitaScelta == null) {
+            return new ScelteConvertite(null, null, null, "Modalita sconosciuta: " + modalita + ".");
+        }
+        Set<OpzionePartita> opzioniScelte = EnumSet.noneOf(OpzionePartita.class);
+        for (String nome : opzioni) {
+            OpzionePartita opzione = opzioneDaNome(nome);
+            if (opzione == null) {
+                return new ScelteConvertite(null, null, null, "Opzione sconosciuta: " + nome + ".");
+            }
+            opzioniScelte.add(opzione);
+        }
+        List<Legend> legendScelti = new ArrayList<>();
+        for (String nome : legend) {
+            Legend scelto = legendDaNome(nome);
+            if (scelto == null) {
+                return new ScelteConvertite(null, null, null, "Legend sconosciuto: " + nome + ".");
+            }
+            legendScelti.add(scelto);
+        }
+        return new ScelteConvertite(modalitaScelta, opzioniScelte, legendScelti, null);
     }
 
     /** Il Legend con quel nome, oppure null se non esiste. */
@@ -179,7 +193,6 @@ public final class ImpostazioniPartita {
         return switch (errore) {
             case NUMERO_GIOCATORI_NON_VALIDO -> "Il numero di giocatori deve essere tra "
                     + ConfigurazionePartita.MIN_GIOCATORI + " e " + ConfigurazionePartita.MAX_GIOCATORI + ".";
-            case NOME_VUOTO -> "Il nome di un giocatore non puo essere vuoto.";
             case NOMI_DUPLICATI -> "Due giocatori non possono avere lo stesso nome.";
             case GIOCATORI_INSUFFICIENTI_PER_ENDLESS -> "La modalita Endless richiede almeno "
                     + ConfigurazionePartita.MIN_GIOCATORI_ENDLESS + " giocatori.";

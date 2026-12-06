@@ -1,5 +1,6 @@
 package unolegends.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -53,10 +54,15 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         opzioni = conOpzioniObbligatorie(modalita, opzioni);
         legend = List.copyOf(legend);
 
-        ErroreConfigurazione errore = verifica(modalita, nomiGiocatori, opzioni, legend);
+        ErroreConfigurazione errore = validaNormalizzati(nomiGiocatori, opzioni, legend);
         if (errore != null) {
             throw new IllegalArgumentException("Configurazione non valida: " + errore);
         }
+    }
+
+    /** Nome predefinito assegnato dal dominio quando un giocatore lascia il nome vuoto. */
+    public static String nomePredefinito(int numeroGiocatore) {
+        return "Giocatore" + numeroGiocatore;
     }
 
     /**
@@ -68,15 +74,16 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
                                                 Set<OpzionePartita> opzioni, List<Legend> legend) {
         List<String> nomi = normalizzaNomi(nomiGiocatori);
         Set<OpzionePartita> opzioniAttive = conOpzioniObbligatorie(modalita, opzioni);
+        return validaNormalizzati(nomi, opzioniAttive, legend);
+    }
 
+    private static ErroreConfigurazione validaNormalizzati(List<String> nomi, Set<OpzionePartita> opzioniAttive,
+                                                           List<Legend> legend) {
         if (nomi.size() < MIN_GIOCATORI || nomi.size() > MAX_GIOCATORI) {
             return ErroreConfigurazione.NUMERO_GIOCATORI_NON_VALIDO;
         }
         Set<String> nomiVisti = new HashSet<>();
         for (String nome : nomi) {
-            if (nome.isEmpty()) {
-                return ErroreConfigurazione.NOME_VUOTO;
-            }
             if (!nomiVisti.add(nome.toLowerCase())) {
                 return ErroreConfigurazione.NOMI_DUPLICATI;
             }
@@ -102,7 +109,12 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
     }
 
     private static List<String> normalizzaNomi(List<String> nomi) {
-        return nomi.stream().map(String::strip).toList();
+        List<String> risultato = new ArrayList<>(nomi.size());
+        for (int i = 0; i < nomi.size(); i++) {
+            String pulito = nomi.get(i).strip();
+            risultato.add(pulito.isEmpty() ? nomePredefinito(i + 1) : pulito);
+        }
+        return List.copyOf(risultato);
     }
 
     private static Set<OpzionePartita> conOpzioniObbligatorie(ModalitaDiGioco modalita, Set<OpzionePartita> opzioni) {
