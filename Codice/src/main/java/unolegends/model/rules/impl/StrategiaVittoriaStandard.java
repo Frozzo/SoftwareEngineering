@@ -1,6 +1,6 @@
-package unolegends.domain.rules.impl;
+package unolegends.model.rules.impl;
 
-import unolegends.domain.rules.IStrategiaCondizioneVittoria;
+import unolegends.model.rules.IStrategiaCondizioneVittoria;
 import unolegends.model.Giocatore;
 import unolegends.model.Partita;
 

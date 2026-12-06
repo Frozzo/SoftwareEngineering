@@ -33,7 +33,7 @@ import unolegends.model.effetti.EffettoPescataCarte;
  * passato al costruttore, quindi qui non servono classi di carta nuove.</p>
  */
 public class NoMercyMazzoFactory implements MazzoFactory {
-    private static final NoMercyMazzoFactory INSTANCE = new NoMercyMazzoFactory();
+    private static NoMercyMazzoFactory instance;
 
     /** Totale atteso, controllato a ogni creazione del mazzo. */
     public static final int NUMERO_CARTE = 168;
@@ -51,11 +51,14 @@ public class NoMercyMazzoFactory implements MazzoFactory {
     private static final int JOLLY_PIU_SEI = 4;
     private static final int JOLLY_PIU_DIECI = 4;
 
-    private NoMercyMazzoFactory() {
+    protected NoMercyMazzoFactory() {
     }
 
-    public static NoMercyMazzoFactory getInstance() {
-        return INSTANCE;
+    public static synchronized NoMercyMazzoFactory getInstance() {
+        if (instance == null) {
+            instance = new NoMercyMazzoFactory();
+        }
+        return instance;
     }
 
     @Override

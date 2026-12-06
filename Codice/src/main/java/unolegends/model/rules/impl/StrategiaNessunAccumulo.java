@@ -1,6 +1,6 @@
-package unolegends.domain.rules.impl;
+package unolegends.model.rules.impl;
 
-import unolegends.domain.rules.IStrategiaAccumuloPenalita;
+import unolegends.model.rules.IStrategiaAccumuloPenalita;
 import unolegends.model.Accumulo;
 import unolegends.model.Carta;
 

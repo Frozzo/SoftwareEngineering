@@ -1,4 +1,4 @@
-package unolegends.domain.rules;
+package unolegends.model.rules;
 
 import unolegends.model.Accumulo;
 import unolegends.model.Carta;

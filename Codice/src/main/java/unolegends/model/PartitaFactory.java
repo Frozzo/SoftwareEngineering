@@ -32,7 +32,7 @@ public class PartitaFactory {
     /** Crea la partita descritta dalla configurazione scelta nel menu. */
     public static Partita creaPartita(ConfigurazionePartita config) {
         return creaPartita(config.modalita().getMazzoFactory(), config.nomiGiocatori(), config.legend(),
-                creaRegole(config));
+                RegoleFactory.creaPer(config));
     }
 
     /**
@@ -70,18 +70,6 @@ public class PartitaFactory {
             carta = mazzo.prelevaCarta();
         }
         return carta;
-    }
-
-    /**
-     * Sceglie le regole della modalità passando le opzioni attive. Lo
-     * {@code switch} è esaustivo: una modalità nuova senza il suo caso qui non
-     * compila.
-     */
-    private static RegoleDiGioco creaRegole(ConfigurazionePartita config) {
-        return switch (config.modalita()) {
-            case NORMALE -> RegoleDiGioco.standard(config.opzioni());
-            case NO_MERCY -> RegoleDiGioco.noMercy(config.opzioni());
-        };
     }
 
     private static List<Giocatore> distribuisciCarteAiGiocatori(Mazzo mazzo, List<String> nomiGiocatori,

@@ -1,6 +1,6 @@
-package unolegends.domain.rules.impl;
+package unolegends.model.rules.impl;
 
-import unolegends.domain.rules.IStrategiaFinePartita;
+import unolegends.model.rules.IStrategiaFinePartita;
 import unolegends.model.Partita;
 
 /**

@@ -1,26 +1,14 @@
 package unolegends.model;
 
 import java.util.List;
-import java.util.Set;
 
-import unolegends.domain.rules.IStrategiaAccumuloPenalita;
-import unolegends.domain.rules.IStrategiaCompatibilitaCarte;
-import unolegends.domain.rules.IStrategiaCondizioneSconfitta;
-import unolegends.domain.rules.IStrategiaCondizioneVittoria;
-import unolegends.domain.rules.IStrategiaFinePartita;
-import unolegends.domain.rules.IStrategiaPenalitaUno;
-import unolegends.domain.rules.IStrategiaPesca;
-import unolegends.domain.rules.impl.StrategiaAccumuloValoreCrescente;
-import unolegends.domain.rules.impl.StrategiaCompatibilitaCarte;
-import unolegends.domain.rules.impl.StrategiaFinePartitaEndless;
-import unolegends.domain.rules.impl.StrategiaFinePartitaStandard;
-import unolegends.domain.rules.impl.StrategiaNessunAccumulo;
-import unolegends.domain.rules.impl.StrategiaPenalitaMancatoUno;
-import unolegends.domain.rules.impl.StrategiaPescaFinoAGiocabile;
-import unolegends.domain.rules.impl.StrategiaPescaSingola;
-import unolegends.domain.rules.impl.StrategiaSconfittaNoMercy;
-import unolegends.domain.rules.impl.StrategiaSconfittaStandard;
-import unolegends.domain.rules.impl.StrategiaVittoriaStandard;
+import unolegends.model.rules.IStrategiaAccumuloPenalita;
+import unolegends.model.rules.IStrategiaCompatibilitaCarte;
+import unolegends.model.rules.IStrategiaCondizioneSconfitta;
+import unolegends.model.rules.IStrategiaCondizioneVittoria;
+import unolegends.model.rules.IStrategiaFinePartita;
+import unolegends.model.rules.IStrategiaPenalitaUno;
+import unolegends.model.rules.IStrategiaPesca;
 import unolegends.model.legend.IPassiva;
 
 /**
@@ -34,17 +22,9 @@ import unolegends.model.legend.IPassiva;
  * </p>
  *
  * <p>
- * Si crea con un metodo statico per modalità ({@link #standard(Set)} e
- * {@link #noMercy(Set)}) che riceve le {@link OpzionePartita} attive e
- * sceglie le strategie concrete. Si è scelto di non introdurre un Builder: con
- * poche strategie {@code RegoleDiGioco.standard(opzioni)} è più leggibile di
- * {@code builder()...build()}, e il costruttore lungo lo chiamano solo questi
- * metodi. Con lo stacking (Step 5) le strategie sono diventate 7 e il team ha
- * confermato di restare senza Builder. Allo Step 6 le passive dei Legend
- * <b>non</b>
- * hanno aggiunto strategie: sono del singolo giocatore, non della partita,
- * quindi le
- * strategie restano 7 e il Builder continua a non servire.
+ * Si crea tramite la Simple Factory {@link RegoleFactory}, che sceglie e istanzia
+ * le strategie concrete lasciando questo Context accoppiato soltanto alle interfacce
+ * {@code IStrategia*}.
  * </p>
  *
  * <p>
@@ -193,61 +173,5 @@ public class RegoleDiGioco {
             return true;
         }
         return false;
-    }
-
-    /**
-     * Regole della partita normale, con le opzioni scelte nel menu.
-     * Ogni opzione sostituisce una sola strategia; le altre restano standard.
-     * Un'opzione nuova si aggiunge con una riga qui.
-     */
-    public static RegoleDiGioco standard(Set<OpzionePartita> opzioni) {
-        return new RegoleDiGioco(
-                new StrategiaVittoriaStandard(),
-                new StrategiaSconfittaStandard(),
-                new StrategiaCompatibilitaCarte(),
-                new StrategiaPescaSingola(),
-                new StrategiaPenalitaMancatoUno(),
-                finePartita(opzioni),
-                accumulo(opzioni));
-    }
-
-    /** Numero di carte che fa scattare l'eliminazione in No Mercy (Mercy rule). */
-    public static final int SOGLIA_ELIMINAZIONE_NO_MERCY = 25;
-
-    /**
-     * Regole della No Mercy, con le opzioni scelte nel menu. Rispetto alla partita
-     * normale cambiano la pesca volontaria (finché trovi una carta giocabile) e la
-     * sconfitta (eliminazione a 25 carte). Lo stacking è un'opzione obbligatoria
-     * della modalità ({@link ModalitaDiGioco#NO_MERCY}):
-     * {@link ConfigurazionePartita}
-     * la aggiunge da sola alle opzioni, quindi arriva qui come le altre.
-     */
-    public static RegoleDiGioco noMercy(Set<OpzionePartita> opzioni) {
-        return new RegoleDiGioco(
-                new StrategiaVittoriaStandard(),
-                new StrategiaSconfittaNoMercy(SOGLIA_ELIMINAZIONE_NO_MERCY),
-                new StrategiaCompatibilitaCarte(),
-                new StrategiaPescaFinoAGiocabile(),
-                new StrategiaPenalitaMancatoUno(),
-                finePartita(opzioni),
-                accumulo(opzioni));
-    }
-
-    /** Opzione Endless: comune alle due modalità. */
-    private static IStrategiaFinePartita finePartita(Set<OpzionePartita> opzioni) {
-        return opzioni.contains(OpzionePartita.ENDLESS)
-                ? new StrategiaFinePartitaEndless()
-                : new StrategiaFinePartitaStandard();
-    }
-
-    /**
-     * Opzione Stacking: comune alle due modalità, come Endless. Con il mazzo
-     * normale la stessa strategia dà "+2 ← +2/+4, +4 ← +4", con quello No Mercy la
-     * tabella ufficiale.
-     */
-    private static IStrategiaAccumuloPenalita accumulo(Set<OpzionePartita> opzioni) {
-        return opzioni.contains(OpzionePartita.STACKING)
-                ? new StrategiaAccumuloValoreCrescente()
-                : new StrategiaNessunAccumulo();
     }
 }

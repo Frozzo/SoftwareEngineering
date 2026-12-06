@@ -1,4 +1,4 @@
-package unolegends.domain.rules;
+package unolegends.model.rules;
 
 import java.util.List;
 import unolegends.model.Carta;

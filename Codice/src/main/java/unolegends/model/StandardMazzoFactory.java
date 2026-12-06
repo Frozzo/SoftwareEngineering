@@ -13,13 +13,16 @@ import unolegends.model.effetti.EffettoPescataCarte;
  * Concrete singleton factory per il mazzo standard.
  */
 public class StandardMazzoFactory implements MazzoFactory {
-    private static final StandardMazzoFactory INSTANCE = new StandardMazzoFactory();
+    private static StandardMazzoFactory instance;
 
-    private StandardMazzoFactory() {
+    protected StandardMazzoFactory() {
     }
 
-    public static StandardMazzoFactory getInstance() {
-        return INSTANCE;
+    public static synchronized StandardMazzoFactory getInstance() {
+        if (instance == null) {
+            instance = new StandardMazzoFactory();
+        }
+        return instance;
     }
 
     

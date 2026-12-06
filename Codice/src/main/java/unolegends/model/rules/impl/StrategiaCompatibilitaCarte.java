@@ -1,6 +1,6 @@
-package unolegends.domain.rules.impl;
+package unolegends.model.rules.impl;
 
-import unolegends.domain.rules.IStrategiaCompatibilitaCarte;
+import unolegends.model.rules.IStrategiaCompatibilitaCarte;
 import unolegends.model.Carta;
 import unolegends.model.Colore;
 

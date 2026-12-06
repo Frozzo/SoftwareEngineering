@@ -1,7 +1,7 @@
-package unolegends.domain.rules.impl;
+package unolegends.model.rules.impl;
 
 import java.util.List;
-import unolegends.domain.rules.IStrategiaPesca;
+import unolegends.model.rules.IStrategiaPesca;
 import unolegends.model.Carta;
 import unolegends.model.Giocatore;
 import unolegends.model.Partita;
