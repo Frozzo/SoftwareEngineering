@@ -1,90 +1,86 @@
 package unolegends.model;
 
-
 import unolegends.model.legend.Legend;
 
 /**
  * Fatto avvenuto durante la partita, registrato da {@link Partita} e letto dalla UI
  * tramite il controller (registro eventi "pull").
  *
- * <p>Alternativa più semplice all'Observer: la CLI è sincrona (dà un comando e
- * aspetta), quindi le basta leggere, dopo ogni comando, cosa è successo. Non
- * servono interfacce listener né callback, e non c'è il rischio che un callback
- * rientri in {@code Partita} mentre sta ancora eseguendo una giocata.</p>
- *
- * <p>Il model non produce testo: l'evento contiene solo dati (Pure Fabrication),
- * la frase la scrive il controller. I campi {@code origine} e {@code colore}
- * valgono solo per alcuni tipi e altrimenti sono {@code null}: per questo gli
- * eventi si creano con le factory statiche, che rendono esplicito quali campi
- * usa ciascun tipo. Se un giorno i tipi diventassero molti e con dati molto
- * diversi, si potrà passare a un record per evento (interfaccia sealed).</p>
- *
- * @param tipo          cosa è successo
- * @param nomeGiocatore il giocatore coinvolto ({@code null} per {@link TipoEvento#SENSO_INVERTITO}
- *                      e {@link TipoEvento#ACCUMULO_AUMENTATO})
- * @param quantita      numero di carte, per le pesche e per l'accumulo dello stacking;
- *                      posizione in classifica, per {@link TipoEvento#GIOCATORE_TERMINATO}; 0 altrimenti
- * @param origine       causa della pesca forzata, solo per {@link TipoEvento#PESCA_FORZATA}
- * @param colore        colore scelto ({@link TipoEvento#COLORE_SCELTO}) o scartato
- *                      ({@link TipoEvento#CARTE_SCARTATE})
- * @param altroGiocatore secondo giocatore coinvolto: {@link TipoEvento#MANI_SCAMBIATE},
- *                      {@link TipoEvento#GIOCATORE_CONGELATO}, {@link TipoEvento#CARTE_REGALATE}
- * @param legend        Legend del giocatore, per gli eventi delle abilità (Step 6):
- *                      {@link TipoEvento#ABILITA_USATA}, {@link TipoEvento#PESCA_RIDOTTA},
- *                      {@link TipoEvento#BLOCCO_EVITATO}; {@code null} altrimenti
+ * <p>Gerarchia chiusa ({@code sealed interface}): ciascun tipo di evento è un record
+ * dedicato che contiene <b>soltanto</b> i dati pertinenti, garantendo alta coesione
+ * dei dati, assenza di campi {@code null} e verifica statica di esaustività nello
+ * {@code switch} di {@code DescrittoreEventi}.</p>
  */
-public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
-                            OriginePesca origine, Colore colore, String altroGiocatore, Legend legend) {
+public sealed interface EventoPartita {
+
+    record PescaVolontaria(String nomeGiocatore, int cartePescate) implements EventoPartita {}
+    record PescaForzata(String nomeGiocatore, int cartePescate, OriginePesca origine) implements EventoPartita {}
+    record TurnoSaltato(String nomeGiocatore) implements EventoPartita {}
+    record SensoInvertito() implements EventoPartita {}
+    record ColoreScelto(String nomeGiocatore, Colore colore) implements EventoPartita {}
+    record UnoDichiarato(String nomeGiocatore) implements EventoPartita {}
+    record GiocatoreTerminato(String nomeGiocatore, int posizione) implements EventoPartita {}
+    record GiocatoreEliminato(String nomeGiocatore) implements EventoPartita {}
+    record ManiScambiate(String nomeGiocatore, String altroGiocatore) implements EventoPartita {}
+    record ManiPassate(String nomeGiocatore) implements EventoPartita {}
+    record CarteScartate(String nomeGiocatore, int carteScartate, Colore colore) implements EventoPartita {}
+    record TurnoExtra(String nomeGiocatore) implements EventoPartita {}
+    record AccumuloAumentato(int totaleCarte) implements EventoPartita {}
+    record PenalitaAccettata(String nomeGiocatore) implements EventoPartita {}
+    record AbilitaUsata(String nomeGiocatore, Legend legend) implements EventoPartita {}
+    record PescaRidotta(String nomeGiocatore, Legend legend, int carteEvitate) implements EventoPartita {}
+    record BloccoEvitato(String nomeGiocatore, Legend legend) implements EventoPartita {}
+    record GiocatoreCongelato(String nomeGiocatore, String bersaglioCongelato) implements EventoPartita {}
+    record TurnoCongelato(String nomeGiocatore) implements EventoPartita {}
+    record CarteRegalate(String nomeGiocatore, String destinatario, int carteRegalate) implements EventoPartita {}
+    record CartaScelta(String nomeGiocatore, int carteRimesseNelMazzo) implements EventoPartita {}
 
     static EventoPartita pescaVolontaria(Giocatore giocatore, int quantita) {
-        return new EventoPartita(TipoEvento.PESCA_VOLONTARIA, giocatore.getNome(), quantita, null, null, null, null);
+        return new PescaVolontaria(giocatore.getNome(), quantita);
     }
 
     static EventoPartita pescaForzata(Giocatore giocatore, int quantita, OriginePesca origine) {
-        return new EventoPartita(TipoEvento.PESCA_FORZATA, giocatore.getNome(), quantita,
-                origine, null, null, null);
+        return new PescaForzata(giocatore.getNome(), quantita, origine);
     }
 
     static EventoPartita turnoSaltato(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.TURNO_SALTATO, giocatore.getNome(), 0, null, null, null, null);
+        return new TurnoSaltato(giocatore.getNome());
     }
 
     static EventoPartita sensoInvertito() {
-        return new EventoPartita(TipoEvento.SENSO_INVERTITO, null, 0, null, null, null, null);
+        return new SensoInvertito();
     }
 
     static EventoPartita coloreScelto(Giocatore giocatore, Colore colore) {
-        return new EventoPartita(TipoEvento.COLORE_SCELTO, giocatore.getNome(), 0, null,
-                colore, null, null);
+        return new ColoreScelto(giocatore.getNome(), colore);
     }
 
     static EventoPartita unoDichiarato(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.UNO_DICHIARATO, giocatore.getNome(), 0, null, null, null, null);
+        return new UnoDichiarato(giocatore.getNome());
     }
 
     static EventoPartita giocatoreTerminato(Giocatore giocatore, int posizione) {
-        return new EventoPartita(TipoEvento.GIOCATORE_TERMINATO, giocatore.getNome(), posizione, null, null, null, null);
+        return new GiocatoreTerminato(giocatore.getNome(), posizione);
     }
 
     static EventoPartita giocatoreEliminato(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.GIOCATORE_ELIMINATO, giocatore.getNome(), 0, null, null, null, null);
+        return new GiocatoreEliminato(giocatore.getNome());
     }
 
     public static EventoPartita maniScambiate(Giocatore giocatore, Giocatore altro) {
-        return new EventoPartita(TipoEvento.MANI_SCAMBIATE, giocatore.getNome(), 0, null, null, altro.getNome(), null);
+        return new ManiScambiate(giocatore.getNome(), altro.getNome());
     }
 
     public static EventoPartita maniPassate(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.MANI_PASSATE, giocatore.getNome(), 0, null, null, null, null);
+        return new ManiPassate(giocatore.getNome());
     }
 
     public static EventoPartita carteScartate(Giocatore giocatore, int quantita, Colore colore) {
-        return new EventoPartita(TipoEvento.CARTE_SCARTATE, giocatore.getNome(), quantita, null,
-                colore, null, null);
+        return new CarteScartate(giocatore.getNome(), quantita, colore);
     }
 
     static EventoPartita turnoExtra(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.TURNO_EXTRA, giocatore.getNome(), 0, null, null, null, null);
+        return new TurnoExtra(giocatore.getNome());
     }
 
     /**
@@ -93,11 +89,11 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
      * la carta iniziale non c'è nessuno che l'abbia giocata.
      */
     static EventoPartita accumuloAumentato(int totale) {
-        return new EventoPartita(TipoEvento.ACCUMULO_AUMENTATO, null, totale, null, null, null, null);
+        return new AccumuloAumentato(totale);
     }
 
-    static EventoPartita penalitaAccettata(Giocatore giocatore, int totale) {
-        return new EventoPartita(TipoEvento.PENALITA_ACCETTATA, giocatore.getNome(), totale, null, null, null, null);
+    static EventoPartita penalitaAccettata(Giocatore giocatore) {
+        return new PenalitaAccettata(giocatore.getNome());
     }
 
     // ------------------------------------------------------------------
@@ -105,37 +101,32 @@ public record EventoPartita(TipoEvento tipo, String nomeGiocatore, int quantita,
     // ------------------------------------------------------------------
 
     static EventoPartita abilitaUsata(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.ABILITA_USATA, giocatore.getNome(), 0, null, null, null,
-                giocatore.getLegend());
+        return new AbilitaUsata(giocatore.getNome(), giocatore.getLegend());
     }
 
     /** La passiva del giocatore gli ha evitato {@code carteEvitate} carte di una pesca forzata. */
     static EventoPartita pescaRidotta(Giocatore giocatore, int carteEvitate) {
-        return new EventoPartita(TipoEvento.PESCA_RIDOTTA, giocatore.getNome(), carteEvitate, null, null, null,
-                giocatore.getLegend());
+        return new PescaRidotta(giocatore.getNome(), giocatore.getLegend(), carteEvitate);
     }
 
     static EventoPartita bloccoEvitato(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.BLOCCO_EVITATO, giocatore.getNome(), 0, null, null, null,
-                giocatore.getLegend());
+        return new BloccoEvitato(giocatore.getNome(), giocatore.getLegend());
     }
 
     public static EventoPartita giocatoreCongelato(Giocatore giocatore, Giocatore congelato) {
-        return new EventoPartita(TipoEvento.GIOCATORE_CONGELATO, giocatore.getNome(), 0, null, null,
-                congelato.getNome(), null);
+        return new GiocatoreCongelato(giocatore.getNome(), congelato.getNome());
     }
 
     static EventoPartita turnoCongelato(Giocatore giocatore) {
-        return new EventoPartita(TipoEvento.TURNO_CONGELATO, giocatore.getNome(), 0, null, null, null, null);
+        return new TurnoCongelato(giocatore.getNome());
     }
 
     public static EventoPartita carteRegalate(Giocatore giocatore, Giocatore destinatario, int quantita) {
-        return new EventoPartita(TipoEvento.CARTE_REGALATE, giocatore.getNome(), quantita, null, null,
-                destinatario.getNome(), null);
+        return new CarteRegalate(giocatore.getNome(), destinatario.getNome(), quantita);
     }
 
     /** Il giocatore ha tenuto una carta pescata e ne ha rimesse {@code rimesse} in fondo al mazzo. */
     public static EventoPartita cartaScelta(Giocatore giocatore, int rimesse) {
-        return new EventoPartita(TipoEvento.CARTA_SCELTA, giocatore.getNome(), rimesse, null, null, null, null);
+        return new CartaScelta(giocatore.getNome(), rimesse);
     }
 }

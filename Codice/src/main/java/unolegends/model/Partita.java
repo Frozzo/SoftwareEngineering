@@ -266,7 +266,7 @@ public class Partita {
         Giocatore giocatore = getGiocatoreAttivo();
         Accumulo accettato = accumulo;
         accumulo = null;
-        registraEvento(EventoPartita.penalitaAccettata(giocatore, accettato.totale()));
+        registraEvento(EventoPartita.penalitaAccettata(giocatore));
         boolean annullata = eseguiPenalitaSingola(giocatore, accettato.totale(), accettato.getOriginePenalita());
         verificaEliminazioni();
         if (annullata && fase != FaseTurno.TERMINATA && giocatore.isInGioco()) {
