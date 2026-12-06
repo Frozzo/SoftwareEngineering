@@ -1,92 +1,53 @@
-Configura Partita - Mappatura ruoli e pattern
+# UnoLegends — Mappatura Ruoli, Layer e Pattern
 
-Breve mappatura delle classi coinvolte nel processo di configurazione iniziale della partita.
+Mappatura aggiornata delle classi, dei layer architetturali e dei pattern adottati nel codice post-refactoring (`Step 1`–`6` di `docs/refactoring_slide/`).
 
-Classi e responsabilità
+---
 
-- PartitaFactory
-  - Pattern: Factory (GOF), Creator (GRASP)
-  - Responsabilità: orchestrare la creazione di `Partita` e degli oggetti necessari (Giocatore, Mazzo, PilaDegliScarti).
-  - Accetta un `RegoleDiGioco` esplicito per configurare le strategie usate dalla partita.
-  - Step reali del codice: invoca `StandardMazzoFactory.getInstance()` per creare un mazzo già mescolato, distribuisce 5 carte a testa tramite `prelevaCarta()`, inizializza gli scarti con la prima carta disponibile e crea `Partita` con `RegoleStandard`.
+## 1. Architettura a Layer (`14-Chap12-13-14.pdf`)
 
-- MazzoFactory
-  - Pattern: Abstract Factory (GOF)
-  - Responsabilità: creare un `Mazzo` completo della famiglia corrente tramite `creaMazzo()`.
+1. **Presentation / UI Layer (`unolegends.ui`, CLI target d'esame; `unolegends.ui.gui` alternativa Swing):**
+   - `UnoLegendsCli`: punto di ingresso (`main`), gestisce il menu iniziale.
+   - `SetupCli`: caso d'uso *Configura partita* (parla solo con `ImpostazioniPartita`).
+   - `PartitaCli`: caso d'uso *Gioca turno* (parla solo con `UnoLegendsGame` e legge `StatoPartitaDto`).
+   - `InputConsole` (*Pure Fabrication*): incapsula `BufferedReader` per input sincroni e attesa a tempo (`leggiRigaEntro`).
+   - `StileAnsiCli`: unico punto del progetto che applica i codici di escape ANSI per colorare carte e opzioni su console (*Model-View Separation*).
+   - `unolegends.ui.gui` (`UnoLegendsGui`, `PannelloSetup`, `PannelloTavolo`, `DisegnoCarte`, `Tema`, `Componenti`): vista grafica Swing alternativa che condivide esattamente lo stesso layer `unolegends.controller` senza importare il dominio.
+2. **Application / Mediation Layer (`unolegends.controller`):**
+   - `ImpostazioniPartita`: controller del caso d'uso *Configura partita*; espone solo stringhe verso la UI, converte le scelte una sola volta e delega la validazione a `ConfigurazionePartita.verifica(...)` e l'avvio a `PartitaFactory`.
+   - `UnoLegendsGame`: facciata/mediatore del caso d'uso *Gioca turno*; inoltra i comandi di sistema a `Partita` senza trattenere stato di business.
+   - `ConvertitoreStato` (*Pure Fabrication*): traduce `Partita` nello snapshot immutabile `StatoPartitaDto` (`Fase`, `Carta`, `Accumulo`, `Richiesta`, `Giocatore`).
+   - `DescrittoreEventi` (*Pure Fabrication*): traduce i record della gerarchia sigillata `EventoPartita` in frasi pure per la UI tramite `switch` esaustivo.
+3. **Domain Layer (`unolegends.model`, `.effetti`, `.legend`, `.rules`, `.rules.impl`):**
+   - `Partita`: **Domain Coordinator**; orchestra il turno delegando a `RegoleDiGioco`, `OrdineDiGioco`, `Classifica`, `Giocatore`, `Mazzo`, `PilaDegliScarti` e `IEffetto`. (I mutatori invocati dagli effetti restano `public` per convenzione come da Alternativa A in [`refactoring_package.md`](refactoring_package.md), avendo scelto di non introdurre interfacce di sola delega).
+   - `OrdineDiGioco`, `Classifica`, `Giocatore`, `Mazzo`, `PilaDegliScarti`, `FaseTurno` (*Information Expert*): ciascuno gestisce le proprie regole e invarianti (es. `FaseTurno.consenteGiocata()`, `Giocatore.scambiaManoCon`).
+   - `PartitaFactory` (*Creator / Factory*) e `RegoleFactory` (*Pure Fabrication / Simple Factory*): istanziano `Partita`, mazzo, giocatori e strategie concrete (`unolegends.model.rules.impl`).
+   - `MazzoFactory` (*Factory polimorfica*) + `StandardMazzoFactory` / `NoMercyMazzoFactory` (*Singleton* con *lazy initialization* `synchronized` e costruttore `protected`): costruiscono i mazzi Standard (108 carte) e No Mercy (168 carte).
+   - `RegoleDiGioco` (*Context* di 7 famiglie *Strategy* `IStrategia*`) + `IPassiva` / `Passiva*` (*Polymorphism / Protected Variations*): separano immunità completa (`annullaPenalitaPesca` de La Roccia) e sconto numerico (`modificaPescaForzata` di Salesman).
+   - `Carta` + `IEffetto` (*Strategy* + *Composite* `EffettoComposito` + *Null Object* `EffettoNullo` + *Template Method* `EffettoConBersaglio`): composizione al posto dell'ereditarietà sterile `CartaNumero`/`CartaSpeciale`.
+   - `Legend`, `AbilitaAttiva` (*Information Expert*) e `AzioneInAttesa` (*Command*).
+   - `EventoPartita` (`sealed interface` con 21 record coesi, senza campi `null` e senza `TipoEvento`) + `RegistroEventi` (*Pure Fabrication*).
 
-- StandardMazzoFactory
-  - Pattern: Concrete Factory, Singleton
-  - Responsabilità: generare le carte standard `0-9` per ogni colore e costruire il mazzo standard.
-  - Implementazione: `StandardMazzoFactory` è un singleton (campo `instance` e metodo `getInstance()`); `creaMazzo()` costruisce e mescola il `Mazzo`.
+---
 
+## 2. Allineamento Terminologico per l'Esame Orale
 
-- Giocatore
-  - Pattern: Information Expert
-  - Responsabilità: gestire la propria mano e operazioni correlate (aggiungi/estrai carta).
+### 2.1 Ruolo di `unolegends.controller` vs GRASP Controller (`14-Chap12-13-14.pdf` vs `17-Chap17-part2.pdf`)
+- Nelle slide GRASP (`17-Chap17-part2.pdf`), il Controller (`Register`) vive nel Domain Layer e non usa DTO.
+- Nell'architettura a 6 layer di **`14-Chap12-13-14.pdf`**, tra UI e Domain Layer è previsto l'**Application / Mediation Layer**, che *"handles presentation layer requests, workflow, session state, consolidation/transformation of disparate data for presentation"*.
+- Nel progetto: `unolegends.controller` (`ImpostazioniPartita`, `UnoLegendsGame`, `ConvertitoreStato`, `DescrittoreEventi`, `StatoPartitaDto`) realizza esattamente questo **Application / Mediation Layer**, mentre `Partita` svolge nel **Domain Layer** il ruolo di **Domain Coordinator**.
 
-- Mazzo
-  - Pattern: Information Expert
-  - Responsabilità: contenere il deck e prelevare carte (`prelevaCarta`).
+### 2.2 `RegistroEventi` ("pull") vs GoF *Observer* (`23-DesignPatternForPOS.pdf`) e `FaseTurno` vs GoF *State* (`25-OtherDesignPatterns.pdf`)
+- **Perché `RegistroEventi` pull anziché *Observer*:** la CLI (`PartitaCli`) è sincrona e sequenziale su un unico thread. Con il modello *pull* (`prelevaMessaggi()`), le dipendenze restano strettamente dall'alto verso il basso (`ui` $\rightarrow$ `controller` $\rightarrow$ `model`) senza callback asincroni né rischio di rientro in `Partita` a metà turno, pur mantenendo eventi strutturati (`sealed interface EventoPartita`) facilmente adattabili a *Observer*.
+- **Perché `FaseTurno` enum anziché *State*:** `FaseTurno` governa solo la guardia di ammissibilità dei comandi (`consenteGiocata()`, `ATTESA_INPUT`, `ATTESA_UNO`), mentre la variabilità di business è già delegata a `RegoleDiGioco`, `IEffetto` e `AzioneInAttesa`. Sei classi *State* avrebbero esposto i campi interni di `Partita` aumentando l'accoppiamento senza ridurre complessità reale.
 
-- PilaDegliScarti
-  - Pattern: Information Expert
-  - Responsabilità: contenere gli scarti e fornire `getCartaInCima` e `aggiungiCarta`.
+### 2.3 Pattern aggiuntivi rispetto alle slide monografiche (*Null Object*, *Template Method*, *Command*)
+- **`EffettoNullo` (e lista `passive` vuota):** idioma *Null Object* (estensione di **GRASP Polymorphism**, `20-Chap23-24-25.pdf`) per evitare controlli `if (effetto != null)` in `Carta` e `Partita`.
+- **`EffettoConBersaglio` (*Template Method*) e `AzioneInAttesa` (*Command*):** presenti nella tabella generale dei 23 pattern GoF (`22-DesignPatterns.pdf`, `23-DesignPatternForPOS.pdf`, `25-OtherDesignPatterns.pdf`); il primo fattorizza la scelta/validazione del bersaglio lasciando astratto `applicaAlBersaglio`, il secondo incapsula l'azione sospesa in `ATTESA_INPUT`.
 
-- Partita
-  - Pattern: Coordinator / Controller interno (GRASP)
-  - Responsabilità: orchestrare le azioni di gioco (`giocaCarta`, `pescaCarta`, `passaTurno`) delegando agli expert.
+---
 
-- RegoleStandard
-  - Pattern: Strategy / Policy di default
-  - Responsabilità: configurare le strategie delle regole standard; `StrategiaVittoriaStandard` dichiara vincitore chi rimane senza carte.
+## 3. Terminologia: Attore vs Oggetto di Dominio
 
-- StrategiaVittoriaStandard
-  - Pattern: Strategy (GOF)
-  - Responsabilità: valutare la condizione di vittoria in base alle regole configurate, senza coinvolgere la UI.
-
-- StrategiaPenalitaMancatoUno
-  - Pattern: Strategy (GOF)
-  - Responsabilità: applicare la penalità configurata quando una giocata valida lascia due carte in mano ridotte a una senza dichiarazione UNO.
-
-- UnoLegendsGame
-  - Pattern: Facade / Controller (GRASP)
-  - Responsabilità: esporre API semplici alla UI, tradurre stato e richieste in DTO del controller, tradurre gli eventi della partita in messaggi e coordinare i comandi di gioco con la `Partita`.
-  - Mantiene un riferimento persistente a `Partita` (associazione 1); le API UI-facing non espongono tipi del model.
-
-- StatoPartitaDto (record con i tipi interni Fase, Richiesta e Giocatore: dallo Step 3 è l'unico DTO)
-  - Responsabilità: trasferire alla UI snapshot (con la fase del turno) e richieste interattive usando solo dati immutabili indipendenti dal model.
-
-- FaseTurno, AzioneInAttesa, EventoPartita / TipoEvento (Step 2)
-  - FaseTurno: un solo campo descrive la fase del turno; ogni comando di `Partita` dichiara le fasi in cui è permesso.
-  - AzioneInAttesa (Command): azione sospesa in attesa di input, completata da `Partita.rispondiInput`.
-  - EventoPartita (Pure Fabrication): registro dei fatti accaduti, letto dalla UI tramite il controller.
-
-- CLI: UnoLegendsCli, SetupCli, PartitaCli, InputConsole — dettagli in `refactoring_cli.md`
-  - Pattern: View / UI, una classe per caso d'uso (come il controller e la GUI)
-  - Responsabilità: raccogliere input e presentare lo stato usando esclusivamente l'API e i DTO esposti dal controller; non importa classi del model.
-  - UnoLegendsCli: solo l'avvio. SetupCli: "Configura partita" (parla con `ImpostazioniPartita`). PartitaCli: "Gioca turno" (parla con `UnoLegendsGame`).
-  - InputConsole (Pure Fabrication): l'unica che conosce il `BufferedReader`; elenchi numerati, sì/no, numeri, attesa a tempo.
-
-- Legend (Step 6) — dettagli in `step6_sesta_iter.md`
-  - Legend (enum di soli dati): collega passiva, abilità attiva e cooldown di ogni personaggio.
-  - IPassiva + Passiva* (Strategy, Polymorphism, Protected Variations): ogni passiva ridefinisce un solo hook; le interrogano RegoleDiGioco e pochi punti di Partita, senza sapere quale passiva hanno davanti.
-  - AbilitaAttiva: un Ieffetto più la ricarica del singolo giocatore (le abilità riusano il meccanismo degli input delle carte).
-  - EffettoConBersaglio (Template Method): scelta del bersaglio fra `Partita.getBersagliSelezionabili()`; sottoclassi EffettoScambiaMano (carta 7), EffettoRubaMano (Scambia mazzo), EffettoPescaBersaglio, EffettoRegalaCarte, EffettoCongela.
-  - Giocatore (Information Expert): conosce passive, abilità e congelamento; risponde a `isBersagliabile()` e `partecipaAiTurni()`.
-
-Note architetturali
-
-- Il singleton presente oggi è `StandardMazzoFactory`.
-- Il design è pronto per estensioni:
-  - Supportare N giocatori modificando `PartitaFactory`
-  - House rules e regole di setup iniettando una `HouseRulesConfig` nella factory
-  - Altre famiglie di mazzi con ulteriori concrete factory
-
-Nota sulla terminologia — attore vs oggetto dominio
-
-- `Utente` (attore): rappresenta la persona che usa l'interfaccia (CLI). Nei diagrammi di sequenza l'attore è esterno al sistema e invia comandi.
-- `Giocatore` (oggetto dominio): è l'entità modellata nel dominio, creata dalla `PartitaFactory` e gestita internamente. L'attore esterno e l'oggetto dominio possono rappresentare la stessa persona nel mondo reale, ma sono ruoli distinti nella modellazione del sistema.
-
-Nota sull'interazione UI
-
-- L'interfaccia CLI (`SetupCli` e `PartitaCli`) espone un semplice menù indicizzato. L'attore `Utente` seleziona un indice; la CLI inoltra le operazioni esclusivamente a `UnoLegendsGame`, mantenendo la factory e il model fuori dalla view.
+- **`Utente` (attore):** persona esterna al sistema che interagisce con `SetupCli` / `PartitaCli` inviando comandi al controller.
+- **`Giocatore` (oggetto dominio):** entità interna del Domain Layer creata da `PartitaFactory` e gestita da `Partita` e `OrdineDiGioco`.

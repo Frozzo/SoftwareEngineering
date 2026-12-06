@@ -33,7 +33,7 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
 | **5** | [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md) | `[M4]` | Eliminazione della tripla validazione nel setup e spostamento della regola sui nomi predefiniti fuori da `SetupCli` | ✅ fatto |
 | **6** | [`step6_eventi_coesi_polimorfici.md`](step6_eventi_coesi_polimorfici.md) | `[M6]` | Sostituzione del record `EventoPartita` a 7 campi nullable + `TipoEvento` con `sealed interface EventoPartita` e piccoli record ad alta coesione | ✅ fatto |
 | **7** | [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md) | `[B3]` | Introduzione di `ContestoEffetto` **non applicata** per evitare classi/interfacce di sola delega su `Partita` (resta Alternativa A di `refactoring_package.md`) | ⏭️ saltato |
-| **8** | [`step8_uml_documentazione_e_note_esame.md`](step8_uml_documentazione_e_note_esame.md) | `[B4]` + Ambiguità 1–3 | Riallineamento di DCD PlantUML, diagrammi di sequenza, `roles_and_patterns.md`, `README.md` e note terminologiche per l'orale | ⏳ prossimo |
+| **8** | [`step8_uml_documentazione_e_note_esame.md`](step8_uml_documentazione_e_note_esame.md) | `[B4]` + Ambiguità 1–3 | Riallineamento di `roles_and_patterns.md`, `README.md` e note terminologiche per l'orale (`.puml` esclusi) | ✅ fatto |
 
 ---
 
@@ -47,7 +47,7 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
    - lo **Step 5** è completamente ortogonale e tocca solo il caso d'uso *Configura Partita* (`SetupCli`, `ImpostazioniPartita`, `ConfigurazionePartita`);
    - lo **Step 6** isola la trasformazione di `EventoPartita` e `DescrittoreEventi`.
 5. **Step 7 saltato intenzionalmente (`[B3]`):** si è scelto di **non** introdurre `ContestoEffetto` né la relativa classe interna di delega su `Partita` per non aggiungere complessità strutturale e un nuovo tipo che replicherebbe esattamente metodi già presenti su `Partita`. Resta quindi confermata l'**Alternativa A** già motivata in [`../refactoring_package.md`](../refactoring_package.md): i mutatori usati da `unolegends.model.effetti` restano `public` per convenzione e vengono chiamati esclusivamente dal dominio/effetti.
-6. **UML e documentazione per ultimi (Step 8):** rigenerare `domain_class_diagram.puml` e `roles_and_patterns.md` a codice congelato (Step 1–6) assicura una corrispondenza 1:1 tra diagrammi e sorgenti consegnati all'esame.
+6. **Documentazione finale per ultimi (Step 8):** aggiornare `roles_and_patterns.md` e `README.md` a codice congelato (Step 1–6) assicura una corrispondenza 1:1 tra documentazione e sorgenti consegnati all'esame (i vecchi `.puml` sono stati rimossi e verranno eventualmente rigenerati a parte).
 
 ---
 

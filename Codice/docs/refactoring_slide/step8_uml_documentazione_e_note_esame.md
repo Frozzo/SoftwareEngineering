@@ -1,8 +1,11 @@
-# Step 8 — Allineamento finale di UML, Documentazione e Note Terminologiche per l'Esame
+# Step 8 — Allineamento finale della Documentazione e Note Terminologiche per l'Esame
 
 **Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[B4]` + Ambiguità 1–3) · **Step precedente:** [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md)
 
-Una volta congelato il codice negli Step 1–7, questo ultimo step risolve **`[B4]`** riallineando tutti i diagrammi UML e i documenti architetturali allo stato effettivo del sistema rifattorizzato, e fissa il **vocabolario esatto delle dispense della professoressa** per rispondere con rigore alle domande teoriche/architetturali in sede di esame orale (Ambiguità 1–3 dell'audit).
+Una volta congelato il codice negli Step 1–6, questo ultimo step risolve **`[B4]`** riallineando la documentazione tecnica e architetturale (`docs/roles_and_patterns.md` e `Codice/README.md`) allo stato effettivo del sistema rifattorizzato, e fissa il **vocabolario esatto delle dispense della professoressa** per rispondere con rigore alle domande teoriche/architetturali in sede di esame orale (Ambiguità 1–3 dell'audit).
+
+> [!NOTE]
+> I vecchi file `.puml` sono stati rimossi dal progetto perché obsoleti; questo step si concentra quindi esclusivamente su `docs/roles_and_patterns.md` e `Codice/README.md` (gli eventuali nuovi diagrammi verranno rigenerati separatamente all'occorrenza).
 
 ---
 
@@ -14,27 +17,12 @@ Una volta congelato il codice negli Step 1–7, questo ultimo step risolve **`[B
 
 ---
 
-## 2. Dettaglio degli artefatti da aggiornare (`[B4]`)
+## 2. Dettaglio dei documenti da aggiornare (`[B4]`)
 
-### 2.1 `docs/domain_class_diagram.puml` (Design Class Diagram — DCD)
-Oggi il diagramma contiene ancora classi eliminate nelle iterazioni precedenti (`CartaNumero`, `CartaSpeciale`, `EsitoGiocata`, `EsitoGiocataDto`) e non mostra le strutture introdotte dagli Step 3–6 né i refactoring degli Step 1–7. Va aggiornato includendo:
-1. **Struttura a package unificata (Step 3):**
-   - `unolegends.ui` (`UnoLegendsCli`, `SetupCli`, `PartitaCli`, `InputConsole`, `StileAnsiCli`)
-   - `unolegends.controller` (`ImpostazioniPartita`, `UnoLegendsGame`, `ConvertitoreStato`, `DescrittoreEventi`, `StatoPartitaDto`)
-   - `unolegends.model` (`Partita`, `OrdineDiGioco`, `Classifica`, `RegistroEventi`, `EventoPartita` sealed, `Carta`, `Colore` puro senza ANSI, `ValoreCarta`, `Mazzo`, `PilaDegliScarti`, `Giocatore`, `ConfigurazionePartita`, `PartitaFactory`, `RegoleFactory`, `RegoleDiGioco`, `MazzoFactory`, `StandardMazzoFactory`, `NoMercyMazzoFactory`, `FaseTurno`, `Accumulo`, `AzioneInAttesa`, `RichiestaInput`)
-   - `unolegends.model.effetti` (`IEffetto`, `EffettoNullo`, `EffettoComposito`, `EffettoConBersaglio`, e gli effetti concreti in `PascalCase`)
-   - `unolegends.model.legend` (`Legend`, `AbilitaAttiva`, `IPassiva` con `annullaPenalitaPesca` e `modificaPescaForzata`, `Passiva*`)
-   - `unolegends.model.rules` e `unolegends.model.rules.impl` (le 7 interfacce `IStrategia*` e le 11 strategie concrete, collegate a `RegoleDiGioco` tramite le sole interfacce e istanziate da `RegoleFactory`).
-2. **Notazione UML conforme a `16-Chap16.pdf`:**
-   - frecce di navigabilità unidirezionali (mai `ui` $\leftarrow$ `controller` o `controller` $\leftarrow$ `model`);
-   - dipendenze tratteggiate (`..>`) per Factory e parametri;
-   - corretta visibilità `-` / `~` / `+` su `Partita` e nota sulla scelta (Alternativa A di `refactoring_package.md`, Step 7 saltato) di mantenere `public` i mutatori usati da `model.effetti` per evitare un'interfaccia di sola delega.
-
-### 2.2 `docs/GiocaTurno_Step2_SequenceDiagram.puml` (e flusso Setup)
-- Verificare e riallineare i nomi dei metodi e dei partecipanti: `PartitaCli` $\rightarrow$ `UnoLegendsGame.giocaCarta(indice)` $\rightarrow$ `Partita.giocaCarta(indice)` (`fase.consenteGiocata()`, `isCartaGiocabile(...)`, `IEffetto.attivaEffetto(partita)`, `RegistroEventi.registra(EventoPartita.*)`) e successivo ciclo `prelevaMessaggi()` + `richiediStato()`.
-
-### 2.3 `docs/roles_and_patterns.md` e `Codice/README.md`
-- Sostituire tutti i riferimenti obsoleti (`CartaNumero`/`CartaSpeciale`, `EsitoGiocataDto`, `Ieffetto`, `Effetto_*`, `unolegends.domain.rules`, `TipoEvento`, colori ANSI nel model).
+### 2.1 `docs/roles_and_patterns.md` e `Codice/README.md`
+- Sostituire tutti i riferimenti obsoleti (`CartaNumero`/`CartaSpeciale`, `EsitoGiocataDto`, `Ieffetto`, `Effetto_*`, `unolegends.domain.rules`, `TipoEvento`, `OriginePesca.VOLONTARIA`, colori ANSI nel model, `NOME_VUOTO`).
+- Aggiornare l'architettura descritta alla struttura effettiva post-refactoring: `unolegends.model.rules` / `.impl`, `RegoleFactory`, `EventoPartita` come `sealed interface`, `FaseTurno.consenteGiocata()`, `IPassiva.annullaPenalitaPesca(...)`, `ConfigurazionePartita.nomePredefinito(...)`, `StandardMazzoFactory`/`NoMercyMazzoFactory` con Singleton canonico lazy+`synchronized` e `MazzoFactory` come factory polimorfica.
+- Segnalare fedelmente la scelta (Alternativa A di `refactoring_package.md`, Step 7 saltato) di mantenere `public` i mutatori di `Partita` usati da `unolegends.model.effetti` per non introdurre interfacce di sola delega.
 - Focalizzare la descrizione dell'interfaccia utente sulla **CLI** (`unolegends.ui` + `StileAnsiCli`) che verrà dimostrata all'esame, lasciando comunque un cenno fedele al fatto che `unolegends.ui.gui` resta pienamente compilabile e funzionante sullo stesso `controller` (con `StatoPartitaDto.Carta` privo di `testo`).
 - Allineare i nomi dei ruoli architetturali alle definizioni esatte delle dispense (vedi §3 qui sotto).
 
@@ -66,13 +54,12 @@ Da inserire come sezione dedicata in `docs/roles_and_patterns.md` (utile anche c
 
 ## 4. Verifica finale pre-consegna
 
-1. **Rendering dei diagrammi PlantUML:** verificare che `domain_class_diagram.puml` e `GiocaTurno_Step2_SequenceDiagram.puml` vengano renderizzati senza errori di sintassi PlantUML e non contengano alcun nome di classe obsoleto.
-2. **Controllo coerenza globale:** verificare che tutti i link nei file `.md` di `docs/` e `README.md` puntino ai percorsi e ai nomi di package aggiornati (`unolegends.model.rules`, `IEffetto`, `RegoleFactory`, `StileAnsiCli`).
-3. **Compilazione finale e verifica sia CLI sia GUI:**
+1. **Controllo coerenza globale:** verificare che tutti i riferimenti in `docs/roles_and_patterns.md` e `Codice/README.md` puntino ai percorsi e ai nomi di package aggiornati (`unolegends.model.rules`, `IEffetto`, `RegoleFactory`, `StileAnsiCli`, `sealed interface EventoPartita`) e non citino file `.puml` rimossi o classi obsolete.
+2. **Compilazione finale e verifica sia CLI sia GUI:**
    ```powershell
    javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName
    java -cp out unolegends.ui.UnoLegendsCli
    java -cp out unolegends.ui.gui.UnoLegendsGui
    ```
-4. **Messaggio di commit suggerito:**
-   `docs: aggiorna diagrammi UML, README e roles_and_patterns al codice rifattorizzato`
+3. **Messaggio di commit suggerito:**
+   `docs: aggiorna README e roles_and_patterns al codice rifattorizzato`
