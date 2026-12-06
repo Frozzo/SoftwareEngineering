@@ -42,7 +42,12 @@ public enum OpzionePartita {
 
     LEGEND("Legend",
             "ogni giocatore sceglie un Legend diverso, con un'abilita passiva sempre attiva"
-                    + " e un'abilita attiva da usare a inizio turno (poi va ricaricata)");
+                    + " e un'abilita attiva da usare a inizio turno (poi va ricaricata)"),
+
+    /** Eliminazione immediata per chi raggiunge 25 o più carte in mano (Mercy rule). */
+    MERCY_RULE("Mercy Rule",
+            "chi raggiunge " + RegoleFactory.SOGLIA_ELIMINAZIONE_NO_MERCY
+                    + " o piu carte in mano viene eliminato (tipica di No Mercy, attivabile anche in Standard)");
 
     private final String nome;
     private final String descrizione;

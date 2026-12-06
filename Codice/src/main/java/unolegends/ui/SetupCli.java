@@ -65,14 +65,17 @@ final class SetupCli {
             System.out.println("Modalita: " + modalita.get(0));
             return modalita.get(0);
         }
-        return modalita.get(input.scegliDaElenco("Scegli la modalita:", modalita));
+        return modalita.get(input.scegliDaElenco(
+                "Scegli la modalita di gioco e il mazzo, potrai modificare alcune regole successivamente:", modalita));
     }
 
     private Set<String> scegliOpzioni(String modalita) throws IOException {
         Set<String> attive = new HashSet<>();
+        System.out.println();
+        System.out.println("--- Opzioni e regole (" + modalita + ") ---");
         for (String opzione : ImpostazioniPartita.getOpzioniConfigurabili(modalita)) {
-            System.out.println(opzione + ": " + ImpostazioniPartita.descriviOpzione(opzione) + ".");
-            if (input.chiediSiNo("Attivare " + opzione + "?")) {
+            System.out.println(avvolgi(" * " + opzione + ": ", ImpostazioniPartita.descriviOpzione(opzione) + ".", 78));
+            if (input.chiediSiNo("   Attivare " + opzione + "?")) {
                 attive.add(opzione);
             }
         }
