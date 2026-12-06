@@ -21,7 +21,10 @@ public class Partita {
     private AzioneInAttesa azioneInAttesa;
     private Carta cartaAppenaPescata;
     private boolean giocoIniziato;
-    /** Accumulo dello stacking in corso, oppure null. Se c'è, il turno nuovo è in RISPOSTA_STACKING. */
+    /**
+     * Accumulo dello stacking in corso, oppure null. Se c'è, il turno nuovo è in
+     * RISPOSTA_STACKING.
+     */
     private Accumulo accumulo;
     private Colore coloreAttuale;
 
@@ -41,8 +44,10 @@ public class Partita {
 
     /**
      * Applica l'effetto della carta iniziale (una volta sola). Se chiede un input
-     * risponde il primo giocatore, con lo stesso meccanismo delle carte giocate. Poi il
-     * turno si chiude con {@link #chiudiTurno()} come dopo qualunque carta: così una
+     * risponde il primo giocatore, con lo stesso meccanismo delle carte giocate.
+     * Poi il
+     * turno si chiude con {@link #chiudiTurno()} come dopo qualunque carta: così
+     * una
      * carta iniziale di pesca con lo stacking apre un accumulo senza casi speciali.
      */
     public void iniziaGioco() {
@@ -148,12 +153,18 @@ public class Partita {
         return ordine.getProssimo();
     }
 
-    /** Partecipanti ai turni a partire da quello di turno, nel senso di gioco (carta 0). */
+    /**
+     * Partecipanti ai turni a partire da quello di turno, nel senso di gioco (carta
+     * 0).
+     */
     public List<Giocatore> getGiocatoriPartecipantiNelSensoDiGioco() {
         return ordine.getPartecipantiNelSenso();
     }
 
-    /** true se il giocatore può giocare la carta adesso; serve anche alla pesca No Mercy. */
+    /**
+     * true se il giocatore può giocare la carta adesso; serve anche alla pesca No
+     * Mercy.
+     */
     public boolean isCartaGiocabile(Giocatore giocatore, Carta carta) {
         return regole.isGiocabile(giocatore, carta, pilaDegliScarti.getCartaInCima(), this);
     }
@@ -212,6 +223,7 @@ public class Partita {
         return true;
     }
 
+    // logica di pesca volontaria, da qui parte proprio il flusso
     public boolean pescaCarta() {
         if (fase != FaseTurno.NORMALE) {
             return false;
@@ -291,7 +303,10 @@ public class Partita {
         registraEvento(EventoPartita.accumuloAumentato(accumulo.totale()));
     }
 
-    /** true se le passive del bersaglio azzerano una penalità di pesca (La Roccia sul +2 singolo). */
+    /**
+     * true se le passive del bersaglio azzerano una penalità di pesca (La Roccia
+     * sul +2 singolo).
+     */
     private boolean isPenalitaAnnullata(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
         return numeroCarte > 0
                 && regole.calcolaCartePescaForzata(new ContestoPesca(bersaglio, numeroCarte, origine)) == 0;
@@ -321,8 +336,10 @@ public class Partita {
     }
 
     /**
-     * Applica l'abilità e avvia la ricarica, poi controlla la Mercy rule (il bersaglio
-     * del Castigatore o chi riceve una mano grande può superare il limite). Se chi l'ha
+     * Applica l'abilità e avvia la ricarica, poi controlla la Mercy rule (il
+     * bersaglio
+     * del Castigatore o chi riceve una mano grande può superare il limite). Se chi
+     * l'ha
      * usata è ancora in gioco torna in NORMALE e continua il suo turno.
      */
     private void completaAbilita(Giocatore giocatore, AbilitaAttiva abilita, String risposta) {
@@ -398,7 +415,7 @@ public class Partita {
     }
 
     public List<Carta> applicaPescaFinoA(Giocatore bersaglio, Predicate<Carta> condizioneDiArresto,
-                                         OriginePesca origine) {
+            OriginePesca origine) {
         List<Carta> cartePescate = new ArrayList<>();
         while (true) {
             Carta carta = pescaSingola(bersaglio);
@@ -448,7 +465,10 @@ public class Partita {
         ordine.concediTurnoExtra();
     }
 
-    /** Mette delle carte negli scarti sotto la cima, senza attivarne gli effetti (Scarta tutto). */
+    /**
+     * Mette delle carte negli scarti sotto la cima, senza attivarne gli effetti
+     * (Scarta tutto).
+     */
     public void scartaSottoLaCima(List<Carta> carte) {
         pilaDegliScarti.inserisciSottoLaCima(carte);
     }
@@ -457,15 +477,20 @@ public class Partita {
     // Svolgimento del turno
     // ------------------------------------------------------------------
 
-    /** Sospende un'azione in attesa di risposta: unico modo in cui si apre ATTESA_INPUT. */
+    /**
+     * Sospende un'azione in attesa di risposta: unico modo in cui si apre
+     * ATTESA_INPUT.
+     */
     private void mettiInAttesa(Ieffetto effetto, Consumer<String> completamento) {
         azioneInAttesa = new AzioneInAttesa(effetto, completamento);
         fase = FaseTurno.ATTESA_INPUT;
     }
 
     /**
-     * Parte finale di una giocata: sposta la carta negli scarti, applica l'effetto e
-     * decide come prosegue. L'ordine dei controlli conta: prima la Mercy rule (l'effetto
+     * Parte finale di una giocata: sposta la carta negli scarti, applica l'effetto
+     * e
+     * decide come prosegue. L'ordine dei controlli conta: prima la Mercy rule
+     * (l'effetto
      * può aver eliminato qualcuno, anche chi ha giocato), poi la vittoria, poi la
      * finestra UNO, altrimenti il turno passa.
      */
@@ -475,7 +500,8 @@ public class Partita {
         giocatoreAttivo.rimuoviCarta(carta);
         pilaDegliScarti.aggiungiCarta(carta);
 
-        // Una carta nera non cambia il colore da sola: lo imposta l'effetto con il colore scelto.
+        // Una carta nera non cambia il colore da sola: lo imposta l'effetto con il
+        // colore scelto.
         if (carta.getColore() != Colore.NERO) {
             coloreAttuale = carta.getColore();
         }
@@ -529,7 +555,10 @@ public class Partita {
         }
     }
 
-    /** Le carte dell'eliminato tornano subito nel mazzo, che viene rimescolato (decisione del progetto). */
+    /**
+     * Le carte dell'eliminato tornano subito nel mazzo, che viene rimescolato
+     * (decisione del progetto).
+     */
     private void eliminaGiocatore(Giocatore giocatore) {
         mazzo.aggiungiCarteERimescola(giocatore.svuotaMano());
         classifica.registraEliminato(giocatore);
@@ -555,10 +584,14 @@ public class Partita {
     }
 
     /**
-     * Chiude il turno del giocatore di turno e passa al successivo. È l'unico punto che
-     * decide la fase del turno nuovo: RISPOSTA_STACKING se c'è un accumulo, altrimenti
-     * NORMALE. Così l'accumulo "passa al successivo" qualunque sia il motivo per cui il
-     * turno si chiude. Qui finiscono anche le passive temporanee (Arcobaleno) di chi
+     * Chiude il turno del giocatore di turno e passa al successivo. È l'unico punto
+     * che
+     * decide la fase del turno nuovo: RISPOSTA_STACKING se c'è un accumulo,
+     * altrimenti
+     * NORMALE. Così l'accumulo "passa al successivo" qualunque sia il motivo per
+     * cui il
+     * turno si chiude. Qui finiscono anche le passive temporanee (Arcobaleno) di
+     * chi
      * chiude e scende la ricarica dell'abilità di chi comincia.
      */
     private void chiudiTurno() {

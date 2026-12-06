@@ -1,6 +1,5 @@
 package unolegends.model.legend;
 
-
 import unolegends.model.Colore;
 import unolegends.model.ModalitaDiGioco;
 import unolegends.model.OriginePesca;
@@ -17,25 +16,43 @@ import unolegends.model.effetti.Ieffetto;
  * Catalogo dei Legend (Step 6): ogni valore è una <b>coppia fissa</b> passiva +
  * attiva, con il cooldown dell'attiva.
  *
- * <p>È un enum di soli dati, come {@link ModalitaDiGioco}: una "tabella" con una riga
+ * <p>
+ * È un enum di soli dati, come {@link ModalitaDiGioco}: una "tabella" con una
+ * riga
  * per Legend. Il comportamento sta nelle classi che la tabella collega
- * ({@link IPassiva} e {@link Ieffetto}). I Legend sono un elenco deciso a tavolino (6,
- * quanti i giocatori massimi), quindi un enum basta e il menu li elenca da solo; una
- * factory o un registro di classi darebbe più struttura per un elenco piccolo e chiuso.</p>
+ * ({@link IPassiva} e {@link Ieffetto}). I Legend sono un elenco deciso a
+ * tavolino (6,
+ * quanti i giocatori massimi), quindi un enum basta e il menu li elenca da
+ * solo; una
+ * factory o un registro di classi darebbe più struttura per un elenco piccolo e
+ * chiuso.
+ * </p>
  *
- * <p><b>Nomi e descrizioni.</b> Il nome di un Legend, della sua passiva e della sua
- * abilità sono dati del Legend, che non cambiano: stanno qui come campi, come il nome
- * di un {@link Colore} o l'etichetta di un {@link ValoreCarta}. Il costruttore li
+ * <p>
+ * <b>Nomi e descrizioni.</b> Il nome di un Legend, della sua passiva e della
+ * sua
+ * abilità sono dati del Legend, che non cambiano: stanno qui come campi, come
+ * il nome
+ * di un {@link Colore} o l'etichetta di un {@link ValoreCarta}. Il costruttore
+ * li
  * chiede tutti, quindi aggiungendo un Legend il compilatore obbliga a scriverli
- * (la stessa garanzia che davano gli {@code switch} esaustivi del controller). Le
- * <b>frasi</b> composte (messaggi degli eventi, testo del menu) restano al controller.</p>
+ * (la stessa garanzia che davano gli {@code switch} esaustivi del controller).
+ * Le
+ * <b>frasi</b> composte (messaggi degli eventi, testo del menu) restano al
+ * controller.
+ * </p>
  *
- * <p>Passive ed effetti non hanno stato, quindi ogni valore ne tiene un'istanza
+ * <p>
+ * Passive ed effetti non hanno stato, quindi ogni valore ne tiene un'istanza
  * condivisa. Lo stato di un giocatore (la ricarica dell'abilità) sta in
- * {@link AbilitaAttiva}, creata per ogni giocatore da {@link #creaAbilitaAttiva()}.</p>
+ * {@link AbilitaAttiva}, creata per ogni giocatore da
+ * {@link #creaAbilitaAttiva()}.
+ * </p>
  *
- * <p>I cooldown sono un primo valore, da bilanciare giocando (Step 7): le abilità
- * più forti (Scambia mazzo, Congela) hanno il cooldown più lungo.</p>
+ * <p>
+ * I cooldown sono un primo valore, da bilanciare giocando (Step 7): le abilità
+ * più forti (Scambia mazzo, Congela) hanno il cooldown più lungo.
+ * </p>
  */
 public enum Legend {
     ROCCIA("La Roccia",
@@ -45,7 +62,7 @@ public enum Legend {
             new PassivaRoccia(), new EffettoPescaBersaglio(4, OriginePesca.CASTIGATORE), 4),
 
     MERCANTE("Il Mercante",
-            "Salesman", "a ogni penalita di pesca pesca una carta in meno, tranne che con la roulette",
+            "Salesman", "a ogni penalita di pesca, pesca una carta in meno, tranne che con la roulette",
             "Gifted card", "regala 2 carte a caso della propria mano a un giocatore a scelta; servono almeno 4 carte",
             new PassivaSalesman(), new EffettoRegalaCarte(2), 3),
 
@@ -65,7 +82,7 @@ public enum Legend {
             new PassivaPelleDiGhiaccio(), new EffettoCongela(1), 5),
 
     ACROBATA("L'Acrobata",
-            "Doppia pesca", "quando pesca pesca 2 carte, ne tiene una e rimette l'altra in fondo al mazzo;"
+            "Doppia pesca", "quando pesca, pesca 2 carte, ne tiene una e rimette l'altra in fondo al mazzo;"
                     + " solo nella partita Standard",
             "Double card", "dopo questo turno se ne gioca subito un altro",
             new PassivaDoppiaPesca(), new EffettoTurnoExtra(), 4);
@@ -80,8 +97,8 @@ public enum Legend {
     private final int cooldown;
 
     Legend(String nome, String nomePassiva, String descrizionePassiva, String nomeAbilita,
-           String descrizioneAbilita,
-           IPassiva passiva, Ieffetto effettoAttivo, int cooldown) {
+            String descrizioneAbilita,
+            IPassiva passiva, Ieffetto effettoAttivo, int cooldown) {
         this.nome = nome;
         this.nomePassiva = nomePassiva;
         this.descrizionePassiva = descrizionePassiva;
@@ -92,7 +109,10 @@ public enum Legend {
         this.cooldown = cooldown;
     }
 
-    /** Nome del Legend mostrato all'utente (es. "La Roccia"); il menu lo usa anche per riconoscere la scelta. */
+    /**
+     * Nome del Legend mostrato all'utente (es. "La Roccia"); il menu lo usa anche
+     * per riconoscere la scelta.
+     */
     public String getNome() {
         return nome;
     }
@@ -110,8 +130,10 @@ public enum Legend {
     }
 
     /**
-     * Cosa fa l'abilità, in forma impersonale: la stessa frase serve al menu (chi sceglie
-     * il Legend) e al messaggio dell'evento quando qualcuno la usa (tutti i giocatori).
+     * Cosa fa l'abilità, in forma impersonale: la stessa frase serve al menu (chi
+     * sceglie
+     * il Legend) e al messaggio dell'evento quando qualcuno la usa (tutti i
+     * giocatori).
      */
     public String getDescrizioneAbilita() {
         return descrizioneAbilita;
@@ -126,7 +148,9 @@ public enum Legend {
         return cooldown;
     }
 
-    /** Nuova abilità attiva, pronta, per un giocatore che ha scelto questo Legend. */
+    /**
+     * Nuova abilità attiva, pronta, per un giocatore che ha scelto questo Legend.
+     */
     public AbilitaAttiva creaAbilitaAttiva() {
         return new AbilitaAttiva(effettoAttivo, cooldown);
     }

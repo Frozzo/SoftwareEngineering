@@ -26,25 +26,36 @@ import unolegends.model.legend.IPassiva;
 /**
  * Contenitore unico delle regole di gioco e delle relative strategie.
  *
- * <p>È il punto di variazione protetto: {@link Partita} conosce soltanto
+ * <p>
+ * È il punto di variazione protetto: {@link Partita} conosce soltanto
  * questa astrazione concreta, mentre le singole regole restano sostituibili.
  * È anche il punto in cui verranno applicate le abilità passive dei Legend,
- * perché tutte le domande "si può fare?" e "quante carte?" passano da qui.</p>
+ * perché tutte le domande "si può fare?" e "quante carte?" passano da qui.
+ * </p>
  *
- * <p>Si crea con un metodo statico per modalità ({@link #standard(Set)} e
+ * <p>
+ * Si crea con un metodo statico per modalità ({@link #standard(Set)} e
  * {@link #noMercy(Set)}) che riceve le {@link OpzionePartita} attive e
  * sceglie le strategie concrete. Si è scelto di non introdurre un Builder: con
  * poche strategie {@code RegoleDiGioco.standard(opzioni)} è più leggibile di
  * {@code builder()...build()}, e il costruttore lungo lo chiamano solo questi
  * metodi. Con lo stacking (Step 5) le strategie sono diventate 7 e il team ha
- * confermato di restare senza Builder. Allo Step 6 le passive dei Legend <b>non</b>
- * hanno aggiunto strategie: sono del singolo giocatore, non della partita, quindi le
- * strategie restano 7 e il Builder continua a non servire.</p>
+ * confermato di restare senza Builder. Allo Step 6 le passive dei Legend
+ * <b>non</b>
+ * hanno aggiunto strategie: sono del singolo giocatore, non della partita,
+ * quindi le
+ * strategie restano 7 e il Builder continua a non servire.
+ * </p>
  *
- * <p><b>Passive dei Legend (Step 6).</b> Qui si combinano la regola della partita e
- * le passive del giocatore: prima si calcola il risultato "base" con la strategia,
- * poi lo si fa passare dagli hook di {@link IPassiva} del giocatore coinvolto. Le
- * regole non sanno quali passive esistono.</p>
+ * <p>
+ * <b>Passive dei Legend (Step 6).</b> Qui si combinano la regola della partita
+ * e
+ * le passive del giocatore: prima si calcola il risultato "base" con la
+ * strategia,
+ * poi lo si fa passare dagli hook di {@link IPassiva} del giocatore coinvolto.
+ * Le
+ * regole non sanno quali passive esistono.
+ * </p>
  */
 public class RegoleDiGioco {
     private final IStrategiaCondizioneVittoria strategiaVittoria;
@@ -56,12 +67,12 @@ public class RegoleDiGioco {
     private final IStrategiaAccumuloPenalita strategiaAccumulo;
 
     public RegoleDiGioco(IStrategiaCondizioneVittoria strategiaVittoria,
-                         IStrategiaCondizioneSconfitta strategiaSconfitta,
-                         IStrategiaCompatibilitaCarte strategiaCompatibilitaCarte,
-                         IStrategiaPesca strategiaPescaVolontaria,
-                         IStrategiaPenalitaUno strategiaPenalitaUno,
-                         IStrategiaFinePartita strategiaFinePartita,
-                         IStrategiaAccumuloPenalita strategiaAccumulo) {
+            IStrategiaCondizioneSconfitta strategiaSconfitta,
+            IStrategiaCompatibilitaCarte strategiaCompatibilitaCarte,
+            IStrategiaPesca strategiaPescaVolontaria,
+            IStrategiaPenalitaUno strategiaPenalitaUno,
+            IStrategiaFinePartita strategiaFinePartita,
+            IStrategiaAccumuloPenalita strategiaAccumulo) {
         this.strategiaVittoria = strategiaVittoria;
         this.strategiaSconfitta = strategiaSconfitta;
         this.strategiaCompatibilitaCarte = strategiaCompatibilitaCarte;
@@ -76,11 +87,14 @@ public class RegoleDiGioco {
      * passato anche se la regola standard non lo usa: servirà alle abilità
      * passive che modificano la compatibilità (es. Daltonico).
      *
-     * <p>Se c'è un accumulo dello stacking in corso (Step 5) la domanda cambia: non
+     * <p>
+     * Se c'è un accumulo dello stacking in corso (Step 5) la domanda cambia: non
      * conta più la compatibilità con la carta in cima, ma solo se la carta può
      * rispondere all'accumulo ({@link IStrategiaAccumuloPenalita}). Resta un unico
-     * metodo "si può giocare?", così {@link Partita} non deve sapere quale delle due
-     * regole vale in quel momento.</p>
+     * metodo "si può giocare?", così {@link Partita} non deve sapere quale delle
+     * due
+     * regole vale in quel momento.
+     * </p>
      */
     public boolean isGiocabile(Giocatore giocatore, Carta candidata, Carta inCima, Partita partita) {
         Accumulo accumulo = partita.getAccumulo();
@@ -99,7 +113,8 @@ public class RegoleDiGioco {
 
     /**
      * true se le carte di pesca si accumulano (stacking) invece di far pescare
-     * subito il giocatore successivo. Lo chiede {@link Partita} quando un effetto di
+     * subito il giocatore successivo. Lo chiede {@link Partita} quando un effetto
+     * di
      * pesca applica la sua penalità.
      */
     public boolean isAccumuloAttivo() {
@@ -138,7 +153,8 @@ public class RegoleDiGioco {
     /**
      * Calcola quante carte deve pescare davvero il bersaglio di una pesca forzata:
      * il numero richiesto, modificato una passiva dopo l'altra dalle passive del
-     * bersaglio (La Roccia: 0 su un +2 singolo; Salesman: una in meno). Il risultato
+     * bersaglio (La Roccia: 0 su un +2 singolo; Salesman: una in meno). Il
+     * risultato
      * non scende mai sotto 0.
      */
     public int calcolaCartePescaForzata(ContestoPesca contesto) {
@@ -152,7 +168,8 @@ public class RegoleDiGioco {
     /**
      * Fra quante carte sceglie il giocatore quando pesca volontariamente (1 = pesca
      * normale, senza scelta). Più di 1 solo se la strategia di pesca lo ammette
-     * (partita normale) e una passiva lo chiede (Doppia pesca dell'Acrobata).
+     * (partita normale) e una passiva lo chiede, il ramo if (Doppia pesca
+     * dell'Acrobata), o anche per personaggi nuovi.
      */
     public int getCarteTraCuiScegliereInPesca(Giocatore giocatore) {
         if (!strategiaPescaVolontaria.ammettePescaConScelta()) {
@@ -165,7 +182,8 @@ public class RegoleDiGioco {
     }
 
     /**
-     * Applica la penalità se il giocatore è rimasto con una carta senza dichiarare UNO.
+     * Applica la penalità se il giocatore è rimasto con una carta senza dichiarare
+     * UNO.
      *
      * @return true se la penalità è stata applicata
      */
@@ -205,7 +223,8 @@ public class RegoleDiGioco {
      * Regole della No Mercy, con le opzioni scelte nel menu. Rispetto alla partita
      * normale cambiano la pesca volontaria (finché trovi una carta giocabile) e la
      * sconfitta (eliminazione a 25 carte). Lo stacking è un'opzione obbligatoria
-     * della modalità ({@link ModalitaDiGioco#NO_MERCY}): {@link ConfigurazionePartita}
+     * della modalità ({@link ModalitaDiGioco#NO_MERCY}):
+     * {@link ConfigurazionePartita}
      * la aggiunge da sola alle opzioni, quindi arriva qui come le altre.
      */
     public static RegoleDiGioco noMercy(Set<OpzionePartita> opzioni) {
