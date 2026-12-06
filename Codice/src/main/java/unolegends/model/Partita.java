@@ -83,10 +83,6 @@ public class Partita {
         return getGiocatoreAttivo().getMano();
     }
 
-    public int getIndiceGiocatoreAttivo() {
-        return ordine.getIndiceAttivo();
-    }
-
     public int getNumeroCarteNelMazzo() {
         return mazzo.getNumeroCarte();
     }
@@ -187,8 +183,7 @@ public class Partita {
     // ------------------------------------------------------------------
 
     public boolean giocaCarta(int indiceCarta) {
-        if (fase != FaseTurno.NORMALE && fase != FaseTurno.POST_PESCA
-                && fase != FaseTurno.RISPOSTA_STACKING) {
+        if (!fase.consenteGiocata()) {
             return false;
         }
         Giocatore giocatoreAttivo = getGiocatoreAttivo();
@@ -196,7 +191,7 @@ public class Partita {
         if (cartaSelezionata == null) {
             return false;
         }
-        if (!regole.isGiocabile(giocatoreAttivo, cartaSelezionata, pilaDegliScarti.getCartaInCima(), this)) {
+        if (!isCartaGiocabile(giocatoreAttivo, cartaSelezionata)) {
             return false;
         }
 
@@ -236,14 +231,8 @@ public class Partita {
         }
         List<Carta> cartePescate = regole.pescaVolontaria(giocatore, this);
         registraEvento(EventoPartita.pescaVolontaria(giocatore, cartePescate.size()));
-        verificaEliminazioni();
-        // Mercy rule: se la pesca lo ha eliminato, il turno passa al successivo.
-        if (!giocatore.isInGioco()) {
-            chiudiTurno();
-            return true;
-        }
-        cartaAppenaPescata = cartePescate.isEmpty() ? null : cartePescate.get(cartePescate.size() - 1);
-        fase = FaseTurno.POST_PESCA;
+        Carta ultimaPescata = cartePescate.isEmpty() ? null : cartePescate.get(cartePescate.size() - 1);
+        concludiPescaVolontaria(giocatore, ultimaPescata);
         return true;
     }
 
@@ -278,8 +267,7 @@ public class Partita {
         Accumulo accettato = accumulo;
         accumulo = null;
         registraEvento(EventoPartita.penalitaAccettata(giocatore, accettato.totale()));
-        boolean annullata = isPenalitaAnnullata(giocatore, accettato.totale(), accettato.getOriginePenalita());
-        applicaPescaForzata(giocatore, accettato.totale(), accettato.getOriginePenalita());
+        boolean annullata = eseguiPenalitaSingola(giocatore, accettato.totale(), accettato.getOriginePenalita());
         verificaEliminazioni();
         if (annullata && fase != FaseTurno.TERMINATA && giocatore.isInGioco()) {
             fase = FaseTurno.NORMALE;
@@ -292,8 +280,7 @@ public class Partita {
     public void applicaPenalitaPesca(int numeroCarte, OriginePesca origine) {
         if (!regole.isAccumuloAttivo()) {
             Giocatore vittima = getProssimoGiocatore();
-            boolean annullata = isPenalitaAnnullata(vittima, numeroCarte, origine);
-            applicaPescaForzata(vittima, numeroCarte, origine);
+            boolean annullata = eseguiPenalitaSingola(vittima, numeroCarte, origine);
             if (!annullata) {
                 segnalaSaltoTurno();
             }
@@ -303,13 +290,11 @@ public class Partita {
         registraEvento(EventoPartita.accumuloAumentato(accumulo.totale()));
     }
 
-    /**
-     * true se le passive del bersaglio azzerano una penalità di pesca (La Roccia
-     * sul +2 singolo).
-     */
-    private boolean isPenalitaAnnullata(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
-        return numeroCarte > 0
-                && regole.calcolaCartePescaForzata(new ContestoPesca(bersaglio, numeroCarte, origine)) == 0;
+    private boolean eseguiPenalitaSingola(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
+        ContestoPesca contesto = new ContestoPesca(bersaglio, numeroCarte, origine);
+        boolean annullata = regole.isPenalitaAnnullata(contesto);
+        applicaPescaForzataInterna(contesto, annullata);
+        return annullata;
     }
 
     public boolean isAbilitaUsabile() {
@@ -372,16 +357,27 @@ public class Partita {
         }
         registraEvento(EventoPartita.pescaVolontaria(giocatore, cartePescate.size()));
         if (cartePescate.size() < 2) {
-            cartaAppenaPescata = cartePescate.isEmpty() ? null : cartePescate.get(0);
-            fase = FaseTurno.POST_PESCA;
+            concludiPescaVolontaria(giocatore, cartePescate.isEmpty() ? null : cartePescate.get(0));
             return;
         }
         EffettoSceltaCartaPescata scelta = new EffettoSceltaCartaPescata(cartePescate);
         mettiInAttesa(scelta, risposta -> {
             scelta.attivaEffetto(this, risposta);
-            cartaAppenaPescata = scelta.getCartaTenuta();
-            fase = FaseTurno.POST_PESCA;
+            concludiPescaVolontaria(giocatore, scelta.getCartaTenuta());
         });
+    }
+
+    private void concludiPescaVolontaria(Giocatore giocatore, Carta ultimaPescata) {
+        verificaEliminazioni();
+        if (fase == FaseTurno.TERMINATA) {
+            return;
+        }
+        if (!giocatore.isInGioco()) {
+            chiudiTurno();
+            return;
+        }
+        cartaAppenaPescata = ultimaPescata;
+        fase = FaseTurno.POST_PESCA;
     }
 
     public Carta pescaSingola(Giocatore giocatore) {
@@ -398,7 +394,14 @@ public class Partita {
 
     public List<Carta> applicaPescaForzata(Giocatore bersaglio, int numeroCarte, OriginePesca origine) {
         ContestoPesca contesto = new ContestoPesca(bersaglio, numeroCarte, origine);
-        int carteDaPescare = regole.calcolaCartePescaForzata(contesto);
+        return applicaPescaForzataInterna(contesto, regole.isPenalitaAnnullata(contesto));
+    }
+
+    private List<Carta> applicaPescaForzataInterna(ContestoPesca contesto, boolean annullata) {
+        Giocatore bersaglio = contesto.bersaglio();
+        int numeroCarte = contesto.numeroCarte();
+        OriginePesca origine = contesto.origine();
+        int carteDaPescare = annullata ? 0 : regole.calcolaCartePescaForzata(contesto);
         if (carteDaPescare < numeroCarte) {
             registraEvento(EventoPartita.pescaRidotta(bersaglio, numeroCarte - carteDaPescare));
         }
@@ -414,19 +417,29 @@ public class Partita {
         return cartePescate;
     }
 
-    public List<Carta> applicaPescaFinoA(Giocatore bersaglio, Predicate<Carta> condizioneDiArresto,
-            OriginePesca origine) {
+    /**
+     * Pesca carte una alla volta finché la condizione di arresto diventa vera,
+     * il giocatore raggiunge la soglia di eliminazione o le carte finiscono.
+     * Non registra eventi: il chiamante registra l'evento appropriato (volontaria o forzata).
+     */
+    public List<Carta> pescaFinoA(Giocatore giocatore, Predicate<Carta> condizioneDiArresto) {
         List<Carta> cartePescate = new ArrayList<>();
         while (true) {
-            Carta carta = pescaSingola(bersaglio);
+            Carta carta = pescaSingola(giocatore);
             if (carta == null) {
                 break;
             }
             cartePescate.add(carta);
-            if (condizioneDiArresto.test(carta) || isDaEliminare(bersaglio)) {
+            if (condizioneDiArresto.test(carta) || isDaEliminare(giocatore)) {
                 break;
             }
         }
+        return cartePescate;
+    }
+
+    public List<Carta> applicaPescaFinoA(Giocatore bersaglio, Predicate<Carta> condizioneDiArresto,
+            OriginePesca origine) {
+        List<Carta> cartePescate = pescaFinoA(bersaglio, condizioneDiArresto);
         registraEvento(EventoPartita.pescaForzata(bersaglio, cartePescate.size(), origine));
         return cartePescate;
     }

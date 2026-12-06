@@ -63,10 +63,8 @@ final class ConvertitoreStato {
      * le carte senza conoscere le regole.
      */
     private List<StatoPartitaDto.Carta> convertiMano() {
-        FaseTurno fase = partita.getFase();
-        boolean siPuoGiocare = fase == FaseTurno.NORMALE || fase == FaseTurno.POST_PESCA
-                || fase == FaseTurno.RISPOSTA_STACKING;
-        Giocatore attivo = partita.getGiocatori().get(partita.getIndiceGiocatoreAttivo());
+        boolean siPuoGiocare = partita.getFase().consenteGiocata();
+        Giocatore attivo = partita.getGiocatoreAttivo();
         return partita.getManoGiocatoreAttivo().stream()
                 .map(c -> convertiCarta(c, siPuoGiocare && partita.isCartaGiocabile(attivo, c)))
                 .collect(Collectors.toList());
@@ -77,7 +75,7 @@ final class ConvertitoreStato {
         if (!partita.isAbilitaUsabile()) {
             return null;
         }
-        return partita.getGiocatori().get(partita.getIndiceGiocatoreAttivo()).getLegend().getNomeAbilita();
+        return partita.getGiocatoreAttivo().getLegend().getNomeAbilita();
     }
 
     private static StatoPartitaDto.Accumulo convertiAccumulo(Accumulo accumulo) {

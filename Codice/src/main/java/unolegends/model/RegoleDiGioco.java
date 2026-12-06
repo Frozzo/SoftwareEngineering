@@ -22,8 +22,10 @@ import unolegends.model.legend.IPassiva;
  * </p>
  *
  * <p>
- * Si crea tramite la Simple Factory {@link RegoleFactory}, che sceglie e istanzia
- * le strategie concrete lasciando questo Context accoppiato soltanto alle interfacce
+ * Si crea tramite la Simple Factory {@link RegoleFactory}, che sceglie e
+ * istanzia
+ * le strategie concrete lasciando questo Context accoppiato soltanto alle
+ * interfacce
  * {@code IStrategia*}.
  * </p>
  *
@@ -131,13 +133,23 @@ public class RegoleDiGioco {
     }
 
     /**
+     * true se una passiva del bersaglio annulla completamente la penalità di pesca
+     * (0 carte pescate e nessun salto del turno, es. La Roccia sul +2 singolo).
+     */
+    public boolean isPenalitaAnnullata(ContestoPesca contesto) {
+        return contesto.numeroCarte() > 0
+                && contesto.bersaglio().getPassive().stream().anyMatch(p -> p.annullaPenalitaPesca(contesto));
+    }
+
+    /**
      * Calcola quante carte deve pescare davvero il bersaglio di una pesca forzata:
-     * il numero richiesto, modificato una passiva dopo l'altra dalle passive del
-     * bersaglio (La Roccia: 0 su un +2 singolo; Salesman: una in meno). Il
-     * risultato
-     * non scende mai sotto 0.
+     * se la penalità è annullata vale 0; altrimenti applica in sequenza gli sconti
+     * delle passive del bersaglio (es. Salesman: una in meno), senza scendere sotto 0.
      */
     public int calcolaCartePescaForzata(ContestoPesca contesto) {
+        if (isPenalitaAnnullata(contesto)) {
+            return 0;
+        }
         int carte = contesto.numeroCarte();
         for (IPassiva passiva : contesto.bersaglio().getPassive()) {
             carte = Math.max(0, passiva.modificaPescaForzata(contesto, carte));

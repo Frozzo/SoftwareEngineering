@@ -31,6 +31,7 @@ import unolegends.model.RegoleDiGioco;
  *
  * <p>Hook e chi li chiama:</p>
  * <ul>
+ *   <li>{@link #annullaPenalitaPesca} — {@link RegoleDiGioco#isPenalitaAnnullata};</li>
  *   <li>{@link #modificaPescaForzata} — {@link RegoleDiGioco#calcolaCartePescaForzata};</li>
  *   <li>{@link #consenteGiocata} — {@link RegoleDiGioco#isGiocabile};</li>
  *   <li>{@link #isBersagliabile} — {@link Giocatore#isBersagliabile()};</li>
@@ -39,6 +40,14 @@ import unolegends.model.RegoleDiGioco;
  * </ul>
  */
 public interface IPassiva {
+
+    /**
+     * true se la passiva annulla completamente la penalità di pesca (0 carte pescate
+     * e nessun salto del turno, es. La Roccia contro il +2 singolo).
+     */
+    default boolean annullaPenalitaPesca(ContestoPesca contesto) {
+        return false;
+    }
 
     /**
      * Quante carte pesca davvero il possessore di una pesca forzata. Riceve il

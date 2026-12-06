@@ -1,6 +1,5 @@
 package unolegends.model.rules.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import unolegends.model.rules.IStrategiaPesca;
@@ -24,17 +23,6 @@ import unolegends.model.Partita;
 public final class StrategiaPescaFinoAGiocabile implements IStrategiaPesca {
     @Override
     public List<Carta> pesca(Giocatore giocatore, Partita partita) {
-        List<Carta> cartePescate = new ArrayList<>();
-        while (true) {
-            Carta carta = partita.pescaSingola(giocatore);
-            if (carta == null) {
-                break;
-            }
-            cartePescate.add(carta);
-            if (partita.isCartaGiocabile(giocatore, carta) || partita.isDaEliminare(giocatore)) {
-                break;
-            }
-        }
-        return cartePescate;
+        return partita.pescaFinoA(giocatore, carta -> partita.isCartaGiocabile(giocatore, carta));
     }
 }

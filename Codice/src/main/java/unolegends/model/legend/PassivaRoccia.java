@@ -3,7 +3,6 @@ package unolegends.model.legend;
 import unolegends.model.Accumulo;
 import unolegends.model.ContestoPesca;
 import unolegends.model.OriginePesca;
-import unolegends.model.Partita;
 
 /**
  * Passiva de La Roccia: immune al <b>+2 singolo</b>.
@@ -14,13 +13,12 @@ import unolegends.model.Partita;
  * più carte ha origine {@link OriginePesca#ACCUMULO} e La Roccia lo subisce come
  * tutti (decisione presa).</p>
  *
- * <p>Quando la penalità viene annullata del tutto, il possessore non perde nemmeno il
- * turno: lo decide {@link Partita}, che guarda se le passive hanno portato la pesca a
- * 0 ({@code Partita.isPenalitaAnnullata}).</p>
+ * <p>Annulla completamente la penalità tramite {@link #annullaPenalitaPesca(ContestoPesca)}:
+ * non pesca carte e non salta il turno.</p>
  */
 final class PassivaRoccia implements IPassiva {
     @Override
-    public int modificaPescaForzata(ContestoPesca contesto, int carte) {
-        return contesto.origine() == OriginePesca.PIU_DUE ? 0 : carte;
+    public boolean annullaPenalitaPesca(ContestoPesca contesto) {
+        return contesto.origine() == OriginePesca.PIU_DUE;
     }
 }
