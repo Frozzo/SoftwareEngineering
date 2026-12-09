@@ -31,7 +31,7 @@ final class DescrittoreEventi {
                     : e.nomeGiocatore() + " pesca " + descriviNumeroCarte(e.cartePescate())
                             + descriviOrigine(e.origine()) + ".";
             case EventoPartita.TurnoSaltato e -> e.nomeGiocatore() + " salta il turno.";
-            case EventoPartita.SensoInvertito ignored -> "Il senso di gioco si inverte.";
+            case EventoPartita.SensoInvertito e  -> e.nomeGiocatore() + " inverte il senso di gioco.";
             case EventoPartita.ColoreScelto e -> e.nomeGiocatore() + " sceglie il colore "
                     + e.colore().getNome().toLowerCase(Locale.ROOT) + ".";
             case EventoPartita.UnoDichiarato e -> e.nomeGiocatore() + " dichiara UNO!";

@@ -9,39 +9,6 @@ import java.util.Set;
 
 import unolegends.model.legend.Legend;
 
-/**
- * Tutte le scelte fatte nel menu di setup: modalità, nomi dei giocatori (quindi
- * anche il loro numero) e opzioni attive. {@link PartitaFactory} la traduce in
- * mazzo, regole e giocatori.
- *
- * <p>È un {@code record} immutabile e non un Builder: i campi sono pochi e non
- * cresceranno, perché le opzioni nuove finiscono nel {@code Set} e non in campi
- * nuovi.</p>
- *
- * <p><b>Validazione senza eccezioni dedicate.</b> Chi raccoglie le scelte (il
- * controller) chiama prima {@link #verifica}, che restituisce il motivo
- * dell'errore come {@link ErroreConfigurazione}, oppure {@code null} se va tutto
- * bene. È lo stesso stile dei comandi di {@link Partita}, che restituiscono
- * {@code boolean} invece di lanciare eccezioni. Il costruttore ripete il
- * controllo come rete di sicurezza e, se qualcuno lo usa con dati non validi,
- * lancia una normale {@link IllegalArgumentException}: è un errore di
- * programmazione, non un caso da mostrare all'utente.</p>
- *
- * <p>Il costruttore aggiunge da solo le opzioni obbligatorie della modalità: chi
- * legge la configurazione non deve gestire casi speciali come "No Mercy ha
- * sempre lo stacking".</p>
- *
- * <p><b>Legend (Step 6).</b> Con l'opzione {@link OpzionePartita#LEGEND} ogni giocatore
- * ha un Legend, nello stesso ordine dei nomi, e due giocatori non possono avere lo
- * stesso Legend (decisione presa). Senza l'opzione la lista è vuota. È l'unico campo
- * aggiunto dallo Step 3: i Legend sono un dato <i>per giocatore</i>, quindi non possono
- * stare nel {@code Set} delle opzioni.</p>
- *
- * @param modalita      modalità di gioco
- * @param nomiGiocatori nomi in ordine di turno (gli spazi esterni vengono tolti)
- * @param opzioni       opzioni attive, comprese quelle obbligatorie della modalità
- * @param legend        Legend di ogni giocatore, nello stesso ordine dei nomi; vuota senza l'opzione Legend
- */
 public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiGiocatori,
                                     Set<OpzionePartita> opzioni, List<Legend> legend) {
 
@@ -49,6 +16,11 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
     public static final int MAX_GIOCATORI = 6;
     public static final int MIN_GIOCATORI_ENDLESS = 3;
 
+    /**
+     * Pulisce i dati e ripete i controlli di {@link #verifica}. Se le scelte non sono
+     * valide lancia {@link IllegalArgumentException}: chi crea la configurazione deve
+     * averle già controllate con {@code verifica}, quindi qui un errore è un bug.
+     */
     public ConfigurazionePartita {
         nomiGiocatori = normalizzaNomi(nomiGiocatori);
         opzioni = conOpzioniObbligatorie(modalita, opzioni);
@@ -64,11 +36,11 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
     public static String nomePredefinito(int numeroGiocatore) {
         return "Giocatore" + numeroGiocatore;
     }
-
     /**
-     * Controlla le scelte del menu prima di creare la configurazione.
+     * Controlla le scelte del menu prima di creare la configurazione: le pulisce come
+     * il costruttore e poi le valida. Non lancia eccezioni.
      *
-     * @return il motivo per cui le scelte non sono valide, oppure {@code null} se sono valide
+     * @return il primo errore trovato, oppure {@code null} se le scelte sono valide
      */
     public static ErroreConfigurazione verifica(ModalitaDiGioco modalita, List<String> nomiGiocatori,
                                                 Set<OpzionePartita> opzioni, List<Legend> legend) {
@@ -77,6 +49,11 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         return validaNormalizzati(nomi, opzioniAttive, legend);
     }
 
+    /**
+     * Controlli su dati già puliti, nell'ordine: numero di giocatori, nomi duplicati
+     * (senza distinguere maiuscole), minimo di giocatori per Endless, Legend.
+     * Restituisce il primo errore trovato, oppure {@code null}.
+     */
     private static ErroreConfigurazione validaNormalizzati(List<String> nomi, Set<OpzionePartita> opzioniAttive,
                                                            List<Legend> legend) {
         if (nomi.size() < MIN_GIOCATORI || nomi.size() > MAX_GIOCATORI) {
@@ -94,7 +71,10 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         return verificaLegend(opzioniAttive.contains(OpzionePartita.LEGEND), nomi.size(), legend);
     }
 
-    /** Un Legend a testa con l'opzione Legend, nessuno senza; mai lo stesso Legend due volte. */
+    /**
+     * Un Legend a testa con l'opzione Legend, nessuno senza; mai lo stesso Legend due volte.
+     * Restituisce l'errore sui Legend, oppure {@code null}.
+     */
     private static ErroreConfigurazione verificaLegend(boolean conLegend, int numeroGiocatori, List<Legend> legend) {
         if (!conLegend) {
             return legend.isEmpty() ? null : ErroreConfigurazione.LEGEND_SENZA_OPZIONE;
@@ -108,6 +88,10 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         return null;
     }
 
+    /**
+     * Toglie gli spazi esterni dai nomi; a chi lascia il nome vuoto dà il nome
+     * predefinito con la sua posizione (1 = primo giocatore).
+     */
     private static List<String> normalizzaNomi(List<String> nomi) {
         List<String> risultato = new ArrayList<>(nomi.size());
         for (int i = 0; i < nomi.size(); i++) {
@@ -117,6 +101,10 @@ public record ConfigurazionePartita(ModalitaDiGioco modalita, List<String> nomiG
         return List.copyOf(risultato);
     }
 
+    /**
+     * Opzioni scelte più quelle sempre attive nella modalità (es. lo stacking in No Mercy),
+     * così chi legge la configurazione non deve gestire quel caso a parte.
+     */
     private static Set<OpzionePartita> conOpzioniObbligatorie(ModalitaDiGioco modalita, Set<OpzionePartita> opzioni) {
         EnumSet<OpzionePartita> tutte = EnumSet.noneOf(OpzionePartita.class);
         tutte.addAll(opzioni);

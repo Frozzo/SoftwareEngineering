@@ -16,7 +16,7 @@ public sealed interface EventoPartita {
     record PescaVolontaria(String nomeGiocatore, int cartePescate) implements EventoPartita {}
     record PescaForzata(String nomeGiocatore, int cartePescate, OriginePesca origine) implements EventoPartita {}
     record TurnoSaltato(String nomeGiocatore) implements EventoPartita {}
-    record SensoInvertito() implements EventoPartita {}
+    record SensoInvertito(String nomeGiocatore) implements EventoPartita {}
     record ColoreScelto(String nomeGiocatore, Colore colore) implements EventoPartita {}
     record UnoDichiarato(String nomeGiocatore) implements EventoPartita {}
     record GiocatoreTerminato(String nomeGiocatore, int posizione) implements EventoPartita {}
@@ -47,8 +47,8 @@ public sealed interface EventoPartita {
         return new TurnoSaltato(giocatore.getNome());
     }
 
-    static EventoPartita sensoInvertito() {
-        return new SensoInvertito();
+    static EventoPartita sensoInvertito(Giocatore giocatore) {
+        return new SensoInvertito(giocatore.getNome());
     }
 
     static EventoPartita coloreScelto(Giocatore giocatore, Colore colore) {

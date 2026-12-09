@@ -85,7 +85,7 @@ final class OrdineDiGioco {
      */
     void invertiSenso() {
         sensoOrario = !sensoOrario;
-        registro.registra(EventoPartita.sensoInvertito());
+        registro.registra(EventoPartita.sensoInvertito(this.getAttivo()));
         if (getNumeroPartecipanti() == 2) {
             segnalaSalto();
         }

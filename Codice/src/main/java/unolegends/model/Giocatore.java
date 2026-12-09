@@ -9,28 +9,7 @@ import unolegends.model.legend.AbilitaAttiva;
 import unolegends.model.legend.IPassiva;
 import unolegends.model.legend.Legend;
 
-/**
- * GRASP Information Expert: gestisce e conosce la propria mano, il proprio
- * {@link StatoGiocatore} e, dallo Step 6, il proprio {@link Legend}.
- *
- * <p>Lo stato lo cambia solo {@link Partita} (metodi package-private), perché
- * l'uscita di un giocatore ha conseguenze sul turno e sulla classifica che solo
- * il Coordinator conosce.</p>
- *
- * <p><b>Legend (Step 6).</b> Il giocatore conosce le sue passive e la sua abilità
- * attiva, quindi è lui a rispondere alle domande che dipendono da quelle
- * ({@link #getPassive()}, {@link #isBersagliabile()}). Chi gioca senza Legend ha
- * una lista di passive vuota, che fa da Null Object: chi interroga le passive non
- * deve controllare se il Legend c'è. L'abilità attiva invece è {@code null}: "non ha
- * un'abilità" non è un comportamento da neutralizzare ma un comando da rifiutare,
- * e lo fa {@link Partita#usaAbilita()}.</p>
- *
- * <p><b>Congelamento.</b> {@link #turniCongelati} conta i turni che il giocatore
- * deve ancora saltare (abilità Congela del Freezer). Non è un valore di
- * {@link StatoGiocatore}: il congelato è ancora in gioco (conta per la fine della
- * partita e per la classifica) ed esce dai turni solo per un po', quindi serve un
- * contatore e non uno stato.</p>
- */
+
 public class Giocatore {
     private final String nome;
     private final List<Carta> mano;
@@ -45,35 +24,32 @@ public class Giocatore {
     private final AbilitaAttiva abilitaAttiva;
     private int turniCongelati;
 
+    /** Giocatore senza Legend: nessuna passiva e nessuna abilità attiva. */
     public Giocatore(String nome, List<Carta> manoIniziale) {
-        this(nome, manoIniziale, null);
+        this.nome = nome;
+        this.mano = new ArrayList<>(manoIniziale);
+        this.legend = null;
+        this.passive = List.of();
+        this.abilitaAttiva = null;
     }
 
-    /**
-     * @param legend Legend scelto, oppure {@code null} per giocare senza
-     */
+    /** Giocatore con il Legend scelto: ne riceve la passiva e una propria abilità attiva. */
     public Giocatore(String nome, List<Carta> manoIniziale, Legend legend) {
         this.nome = nome;
         this.mano = new ArrayList<>(manoIniziale);
         this.legend = legend;
-        this.passive = legend == null ? List.of() : List.of(legend.getPassiva());
-        this.abilitaAttiva = legend == null ? null : legend.creaAbilitaAttiva();
+        this.passive = List.of(legend.getPassiva());
+        this.abilitaAttiva = legend.creaAbilitaAttiva();
     }
 
-    /** Legend del giocatore, oppure {@code null} se la partita è senza Legend. */
     public Legend getLegend() {
         return legend;
     }
 
-    /** Abilità attiva con la sua ricarica, oppure {@code null} se il giocatore non ha un Legend. */
     public AbilitaAttiva getAbilitaAttiva() {
         return abilitaAttiva;
     }
 
-    /**
-     * Tutte le passive che valgono adesso: quella del Legend più quelle temporanee.
-     * Le regole le interrogano tutte, senza sapere quali sono.
-     */
     List<IPassiva> getPassive() {
         if (passiveTemporanee.isEmpty()) {
             return passive;

@@ -80,7 +80,8 @@ public class PartitaFactory {
             for (int j = 0; j < CARTE_PER_GIOCATORE; j++) {
                 mano.add(mazzo.prelevaCarta());
             }
-            giocatori.add(new Giocatore(nomiGiocatori.get(i), mano, legend.isEmpty() ? null : legend.get(i)));
+            String nome = nomiGiocatori.get(i);
+            giocatori.add(legend.isEmpty() ? new Giocatore(nome, mano) : new Giocatore(nome, mano, legend.get(i)));
         }
         return giocatori;
     }

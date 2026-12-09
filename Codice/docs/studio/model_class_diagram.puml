@@ -1,0 +1,733 @@
+@startuml model_class_diagram
+' Diagramma delle classi del package unolegends.model e dei suoi sottopackage
+' (rules, rules.impl, effetti, legend), allineato al codice del 2026-12-09.
+' Visibilita: + public, ~ package-private, - private, # protected.
+' Relazioni: *-- composizione (crea e possiede), o-- aggregazione (riceve gia pronto),
+' --> associazione, ..> dipendenza (usa come parametro), <|-- / <|.. ereditarieta / implementazione.
+
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor white
+  BorderColor #555555
+}
+hide empty members
+
+title Model di UnoLegends: classi, attributi, metodi e relazioni
+
+' =====================================================================
+package "unolegends.model" as model {
+
+  class Partita <<Controller / Coordinator>> {
+    - giocatori : List<Giocatore>
+    - mazzo : Mazzo
+    - pilaDegliScarti : PilaDegliScarti
+    - regole : RegoleDiGioco
+    - registro : RegistroEventi
+    - ordine : OrdineDiGioco
+    - classifica : Classifica
+    - fase : FaseTurno
+    - azioneInAttesa : AzioneInAttesa
+    - cartaAppenaPescata : Carta
+    - giocoIniziato : boolean
+    - accumulo : Accumulo
+    - coloreAttuale : Colore
+    __ comandi del turno __
+    + iniziaGioco() : void
+    + giocaCarta(indiceCarta : int) : boolean
+    + rispondiInput(risposta : String) : boolean
+    + pescaCarta() : boolean
+    + passaTurno() : boolean
+    + completaDichiarazioneUno(unoDichiarato : boolean) : boolean
+    + accettaPenalita() : boolean
+    + isAbilitaUsabile() : boolean
+    + usaAbilita() : boolean
+    __ interrogazioni __
+    + getGiocatoreAttivo() : Giocatore
+    + getNomeGiocatoreAttivo() : String
+    + getManoGiocatoreAttivo() : List<Carta>
+    + getNumeroCarteNelMazzo() : int
+    + getAccumulo() : Accumulo
+    + getFase() : FaseTurno
+    + getCartaAppenaPescata() : Carta
+    + getRichiestaInputInAttesa() : RichiestaInput
+    + getNomeVincitore() : String
+    + getGiocatori() : List<Giocatore>
+    + getBersagliSelezionabili() : List<Giocatore>
+    + getNumeroGiocatoriInGioco() : int
+    + getNumeroGiocatoriTerminati() : int
+    + getGiocatoriTerminati() : List<Giocatore>
+    + getClassifica() : List<Giocatore>
+    + isSensoOrario() : boolean
+    + getPilaDegliScarti() : PilaDegliScarti
+    + getColoreAttuale() : Colore
+    + getProssimoGiocatore() : Giocatore
+    + getGiocatoriPartecipantiNelSensoDiGioco() : List<Giocatore>
+    + isCartaGiocabile(g : Giocatore, c : Carta) : boolean
+    + isDaEliminare(g : Giocatore) : boolean
+    + prelevaEventi() : List<EventoPartita>
+    + registraEvento(e : EventoPartita) : void
+    __ pesca __
+    + pescaSingola(g : Giocatore) : Carta
+    + applicaPescaForzata(g : Giocatore, n : int, o : OriginePesca) : List<Carta>
+    + applicaPenalitaPesca(n : int, o : OriginePesca) : void
+    + pescaFinoA(g : Giocatore, stop : Predicate<Carta>) : List<Carta>
+    + applicaPescaFinoA(g : Giocatore, stop : Predicate<Carta>, o : OriginePesca) : List<Carta>
+    + rimettiInFondoAlMazzo(c : Carta) : void
+    - pescaConScelta(g : Giocatore, numero : int) : void
+    - concludiPescaVolontaria(g : Giocatore, ultima : Carta) : void
+    - eseguiPenalitaSingola(g : Giocatore, n : int, o : OriginePesca) : boolean
+    - applicaPescaForzataInterna(c : ContestoPesca, annullata : boolean) : List<Carta>
+    __ operazioni per gli effetti __
+    + applicaColoreScelto(c : Colore) : void
+    + segnalaSaltoTurno() : void
+    + bloccaProssimo() : void
+    + cambioGiro() : void
+    + concediTurnoExtra() : void
+    + scartaSottoLaCima(carte : List<Carta>) : void
+    __ svolgimento del turno __
+    - mettiInAttesa(e : IEffetto, completamento : Consumer<String>) : void
+    - completaGiocata(c : Carta, risposta : String) : void
+    - completaAbilita(g : Giocatore, a : AbilitaAttiva, risposta : String) : void
+    - {static} deveDichiarareUno(g : Giocatore, manoPrima : List<Carta>) : boolean
+    - verificaEliminazioni() : void
+    - eliminaGiocatore(g : Giocatore) : void
+    - registraTerminato(g : Giocatore) : void
+    - verificaFinePartita() : void
+    - chiudiTurno() : void
+  }
+
+  class OrdineDiGioco <<Information Expert / Pure Fabrication>> {
+    - giocatori : List<Giocatore>
+    - registro : RegistroEventi
+    - indiceAttivo : int
+    - sensoOrario : boolean
+    - saltaProssimo : boolean
+    - turniExtra : int
+    ~ OrdineDiGioco(giocatori : List<Giocatore>, registro : RegistroEventi)
+    ~ getAttivo() : Giocatore
+    ~ getIndiceAttivo() : int
+    ~ isSensoOrario() : boolean
+    ~ iniziaDalPrimo() : void
+    ~ getProssimo() : Giocatore
+    ~ getPartecipantiNelSenso() : List<Giocatore>
+    ~ getNumeroPartecipanti() : int
+    ~ invertiSenso() : void
+    ~ segnalaSalto() : void
+    ~ annullaSalto() : void
+    ~ concediTurnoExtra() : void
+    ~ avanza() : void
+    - avanzaDiUno() : void
+    - trovaProssimoIndice(da : int, criterio : Predicate<Giocatore>) : int
+  }
+
+  class Classifica <<Information Expert>> {
+    - terminati : List<Giocatore>
+    - eliminati : List<Giocatore>
+    - finale : List<Giocatore>
+    ~ registraTerminato(g : Giocatore) : int
+    ~ registraEliminato(g : Giocatore) : void
+    ~ stila(giocatori : List<Giocatore>) : void
+    ~ getTerminati() : List<Giocatore>
+    ~ getNumeroTerminati() : int
+    ~ getFinale() : List<Giocatore>
+    ~ getVincitore() : Giocatore
+  }
+
+  class RegistroEventi <<Pure Fabrication>> {
+    - eventi : List<EventoPartita>
+    ~ registra(e : EventoPartita) : void
+    ~ preleva() : List<EventoPartita>
+  }
+
+  enum FaseTurno {
+    NORMALE
+    POST_PESCA
+    ATTESA_INPUT
+    ATTESA_UNO
+    RISPOSTA_STACKING
+    TERMINATA
+    + consenteGiocata() : boolean
+  }
+
+  class AzioneInAttesa <<record, Command>> {
+    + effetto : IEffetto
+    + completamento : Consumer<String>
+  }
+
+  class Accumulo <<record>> {
+    + totale : int
+    + valoreUltimaCarta : int
+    + numeroCarte : int
+    + originePrimaCarta : OriginePesca
+    ~ {static} apri(valore : int, o : OriginePesca) : Accumulo
+    ~ aggiungi(valore : int) : Accumulo
+    + getOriginePenalita() : OriginePesca
+  }
+
+  class RichiestaInput {
+    - tipo : TipoRichiesta
+    - opzioni : List<String>
+    + RichiestaInput(tipo : TipoRichiesta, opzioni : List<String>)
+    + getTipo() : TipoRichiesta
+    + getOpzioni() : List<String>
+  }
+
+  enum TipoRichiesta {
+    SCELTA_COLORE
+    SCELTA_GIOCATORE
+    SCELTA_CARTA
+  }
+
+  class Giocatore <<Information Expert>> {
+    - nome : String
+    - mano : List<Carta>
+    - stato : StatoGiocatore
+    - legend : Legend
+    - passive : List<IPassiva>
+    - passiveTemporanee : List<IPassiva>
+    - abilitaAttiva : AbilitaAttiva
+    - turniCongelati : int
+    + Giocatore(nome : String, mano : List<Carta>)
+    + Giocatore(nome : String, mano : List<Carta>, legend : Legend)
+    + getLegend() : Legend
+    + getAbilitaAttiva() : AbilitaAttiva
+    ~ getPassive() : List<IPassiva>
+    + aggiungiPassivaTemporanea(p : IPassiva) : void
+    + isBersagliabile() : boolean
+    ~ isImmuneAlBlocca() : boolean
+    + isCongelato() : boolean
+    ~ partecipaAiTurni() : boolean
+    + congela(turni : int) : void
+    ~ consumaTurnoCongelato() : void
+    ~ iniziaTurno() : void
+    ~ terminaTurno() : void
+    + getNome() : String
+    + getStato() : StatoGiocatore
+    + isInGioco() : boolean
+    ~ segnaComeTerminato() : void
+    ~ segnaComeEliminato() : void
+    + svuotaMano() : List<Carta>
+    + riceviCarte(carte : List<Carta>) : void
+    + scambiaManoCon(altro : Giocatore) : void
+    + getMano() : List<Carta>
+    + getCartaInPosizione(i : int) : Carta
+    + rimuoviCarta(c : Carta) : boolean
+    + aggiungiCarta(c : Carta) : void
+  }
+
+  enum StatoGiocatore {
+    IN_GIOCO
+    TERMINATO
+    ELIMINATO
+  }
+
+  class Carta <<final>> {
+    - colore : Colore
+    - valore : ValoreCarta
+    - effetto : IEffetto
+    + Carta(colore : Colore, valore : ValoreCarta, effetto : IEffetto)
+    + Carta(colore : Colore, valore : ValoreCarta)
+    + getColore() : Colore
+    + getValoreCarta() : ValoreCarta
+    + getEffetto() : IEffetto
+    + toTestoBase() : String
+  }
+
+  enum Colore {
+    ROSSO
+    VERDE
+    BLU
+    GIALLO
+    NERO
+    - nome : String
+    + getNome() : String
+  }
+
+  enum ValoreCarta {
+    ZERO - NOVE (numeri)
+    PIU_DUE
+    BLOCCA_TURNO
+    CAMBIA_GIRO
+    CAMBIA_COLORE
+    PIU_QUATTRO
+    SCARTA_TUTTO
+    SALTA_TUTTI
+    CAMBIO_GIRO_PIU_QUATTRO
+    PIU_SEI
+    PIU_DIECI
+    ROULETTE
+    - valore : String
+    + getValore() : String
+    + {static} fromInt(n : int) : ValoreCarta
+  }
+
+  class Mazzo <<Information Expert>> {
+    - carte : Deque<Carta>
+    + Mazzo(carteIniziali : Collection<Carta>)
+    + prelevaCarta() : Carta
+    + isVuoto() : boolean
+    + getNumeroCarte() : int
+    + mischia() : void
+    + aggiungiCarteERimescola(carte : Collection<Carta>) : void
+    + aggiungiInFondo(c : Carta) : void
+    + rimescolaDaScarti(pila : PilaDegliScarti) : void
+  }
+
+  class PilaDegliScarti <<Information Expert>> {
+    - scarti : List<Carta>
+    + PilaDegliScarti(scartiIniziali : List<Carta>)
+    + getCartaInCima() : Carta
+    + aggiungiCarta(c : Carta) : void
+    + inserisciSottoLaCima(carte : List<Carta>) : void
+    + estraiCartePerRimescolamento() : List<Carta>
+  }
+
+  interface MazzoFactory <<Abstract Factory>> {
+    + creaMazzo() : Mazzo
+  }
+
+  class StandardMazzoFactory <<Singleton>> {
+    - {static} instance : StandardMazzoFactory
+    # StandardMazzoFactory()
+    + {static} getInstance() : StandardMazzoFactory
+    + creaMazzo() : Mazzo
+  }
+
+  class NoMercyMazzoFactory <<Singleton>> {
+    - {static} instance : NoMercyMazzoFactory
+    + {static} NUMERO_CARTE : int = 168
+    - {static} COPIE_PER_NUMERO, BLOCCA_TURNO_PER_COLORE, ... : int
+    # NoMercyMazzoFactory()
+    + {static} getInstance() : NoMercyMazzoFactory
+    + creaMazzo() : Mazzo
+    - {static} creaCartaNumero(c : Colore, n : int) : Carta
+    - {static} aggiungi(carte : List<Carta>, copie : int, crea : Supplier<Carta>) : void
+  }
+
+  class PartitaFactory <<Creator>> {
+    - {static} CARTE_PER_GIOCATORE : int = 7
+    + {static} creaPartita(config : ConfigurazionePartita) : Partita
+    + {static} creaPartita(mf : MazzoFactory, nomi : List<String>, legend : List<Legend>, regole : RegoleDiGioco) : Partita
+    - {static} scopriPrimaCarta(m : Mazzo) : Carta
+    - {static} distribuisciCarteAiGiocatori(m : Mazzo, nomi : List<String>, legend : List<Legend>) : List<Giocatore>
+  }
+
+  class RegoleFactory <<Simple Factory>> {
+    + {static} SOGLIA_ELIMINAZIONE_NO_MERCY : int = 25
+    + {static} creaPer(config : ConfigurazionePartita) : RegoleDiGioco
+    + {static} standard(opzioni : Set<OpzionePartita>) : RegoleDiGioco
+    + {static} noMercy(opzioni : Set<OpzionePartita>) : RegoleDiGioco
+    - {static} condizioneSconfitta(opzioni) : IStrategiaCondizioneSconfitta
+    - {static} finePartita(opzioni) : IStrategiaFinePartita
+    - {static} accumulo(opzioni) : IStrategiaAccumuloPenalita
+  }
+
+  class RegoleDiGioco <<Strategy: Context>> {
+    - strategiaVittoria : IStrategiaCondizioneVittoria
+    - strategiaSconfitta : IStrategiaCondizioneSconfitta
+    - strategiaCompatibilitaCarte : IStrategiaCompatibilitaCarte
+    - strategiaPescaVolontaria : IStrategiaPesca
+    - strategiaPenalitaUno : IStrategiaPenalitaUno
+    - strategiaFinePartita : IStrategiaFinePartita
+    - strategiaAccumulo : IStrategiaAccumuloPenalita
+    + isGiocabile(g : Giocatore, candidata : Carta, inCima : Carta, p : Partita) : boolean
+    + isAccumuloAttivo() : boolean
+    + isVincitore(g : Giocatore, p : Partita) : boolean
+    + isPartitaTerminata(p : Partita) : boolean
+    + isEliminato(g : Giocatore, p : Partita) : boolean
+    + pescaVolontaria(g : Giocatore, p : Partita) : List<Carta>
+    + isPenalitaAnnullata(c : ContestoPesca) : boolean
+    + calcolaCartePescaForzata(c : ContestoPesca) : int
+    + getCarteTraCuiScegliereInPesca(g : Giocatore) : int
+    + mancatoUno(g : Giocatore, dichiarato : boolean, p : Partita) : boolean
+  }
+
+  class ContestoPesca <<record, Parameter Object>> {
+    + bersaglio : Giocatore
+    + numeroCarte : int
+    + origine : OriginePesca
+  }
+
+  enum ModalitaDiGioco {
+    NORMALE
+    NO_MERCY
+    - nome : String
+    - mazzoFactory : MazzoFactory
+    - opzioniObbligatorie : Set<OpzionePartita>
+    + getNome() : String
+    + getMazzoFactory() : MazzoFactory
+    + getOpzioniObbligatorie() : Set<OpzionePartita>
+    + isConfigurabile(o : OpzionePartita) : boolean
+  }
+
+  enum OpzionePartita {
+    ENDLESS
+    STACKING
+    LEGEND
+    MERCY_RULE
+    - nome : String
+    - descrizione : String
+    + getNome() : String
+    + getDescrizione() : String
+  }
+
+  class ConfigurazionePartita <<record>> {
+    + modalita : ModalitaDiGioco
+    + nomiGiocatori : List<String>
+    + opzioni : Set<OpzionePartita>
+    + legend : List<Legend>
+    + {static} MIN_GIOCATORI : int = 2
+    + {static} MAX_GIOCATORI : int = 6
+    + {static} MIN_GIOCATORI_ENDLESS : int = 3
+    + {static} nomePredefinito(n : int) : String
+    + {static} verifica(m, nomi, opzioni, legend) : ErroreConfigurazione
+    - {static} validaNormalizzati(nomi, opzioni, legend) : ErroreConfigurazione
+    - {static} verificaLegend(conLegend, n, legend) : ErroreConfigurazione
+    - {static} normalizzaNomi(nomi) : List<String>
+    - {static} conOpzioniObbligatorie(m, opzioni) : Set<OpzionePartita>
+  }
+
+  enum ErroreConfigurazione {
+    NUMERO_GIOCATORI_NON_VALIDO
+    NOMI_DUPLICATI
+    GIOCATORI_INSUFFICIENTI_PER_ENDLESS
+    LEGEND_MANCANTI
+    LEGEND_SENZA_OPZIONE
+    LEGEND_DUPLICATI
+  }
+
+  interface EventoPartita <<sealed>> {
+    PescaVolontaria(nomeGiocatore, cartePescate)
+    PescaForzata(nomeGiocatore, cartePescate, origine)
+    PescaRidotta(nomeGiocatore, legend, carteEvitate)
+    CartaScelta(nomeGiocatore, carteRimesseNelMazzo)
+    TurnoSaltato(nomeGiocatore)
+    SensoInvertito(nomeGiocatore)
+    TurnoExtra(nomeGiocatore)
+    TurnoCongelato(nomeGiocatore)
+    ColoreScelto(nomeGiocatore, colore)
+    ManiScambiate(nomeGiocatore, altroGiocatore)
+    ManiPassate(nomeGiocatore)
+    CarteScartate(nomeGiocatore, carteScartate, colore)
+    UnoDichiarato(nomeGiocatore)
+    GiocatoreTerminato(nomeGiocatore, posizione)
+    GiocatoreEliminato(nomeGiocatore)
+    AccumuloAumentato(totaleCarte)
+    PenalitaAccettata(nomeGiocatore)
+    AbilitaUsata(nomeGiocatore, legend)
+    BloccoEvitato(nomeGiocatore, legend)
+    GiocatoreCongelato(nomeGiocatore, bersaglioCongelato)
+    CarteRegalate(nomeGiocatore, destinatario, carteRegalate)
+    --
+    21 record interni (sopra) + un metodo statico
+    di creazione per ognuno, es.:
+    ~ {static} pescaForzata(g, n, o) : EventoPartita
+    + {static} maniScambiate(g, altro) : EventoPartita
+  }
+
+  enum OriginePesca {
+    PIU_DUE
+    PIU_QUATTRO
+    PENALITA_UNO
+    PIU_SEI
+    PIU_DIECI
+    ROULETTE
+    ACCUMULO
+    CASTIGATORE
+  }
+}
+
+' =====================================================================
+package "unolegends.model.rules" as rules {
+  interface IStrategiaCondizioneVittoria {
+    + isVincitore(g : Giocatore, p : Partita) : boolean
+  }
+  interface IStrategiaCondizioneSconfitta {
+    + isEliminato(g : Giocatore, p : Partita) : boolean
+  }
+  interface IStrategiaCompatibilitaCarte {
+    + puoGiocare(giocata : Carta, inCima : Carta, coloreAttivo : Colore) : boolean
+  }
+  interface IStrategiaPesca {
+    + pesca(g : Giocatore, p : Partita) : List<Carta>
+    + ammettePescaConScelta() : boolean {default false}
+  }
+  interface IStrategiaPenalitaUno {
+    + applica(g : Giocatore, p : Partita) : void
+  }
+  interface IStrategiaFinePartita {
+    + isPartitaTerminata(p : Partita) : boolean
+  }
+  interface IStrategiaAccumuloPenalita {
+    + isAccumuloAttivo() : boolean
+    + puoRispondere(candidata : Carta, a : Accumulo) : boolean
+  }
+}
+
+package "unolegends.model.rules.impl" as impl {
+  class StrategiaVittoriaStandard
+  class StrategiaSconfittaStandard
+  class StrategiaSconfittaNoMercy {
+    - sogliaCarte : int
+  }
+  class StrategiaCompatibilitaCarte
+  class StrategiaPescaSingola {
+    + ammettePescaConScelta() : boolean {true}
+  }
+  class StrategiaPescaFinoAGiocabile
+  class StrategiaPenalitaMancatoUno {
+    + {static} CARTE_PENALITA_STANDARD : int = 2
+    - numeroCarte : int
+  }
+  class StrategiaFinePartitaStandard
+  class StrategiaFinePartitaEndless
+  class StrategiaNessunAccumulo
+  class StrategiaAccumuloValoreCrescente
+}
+
+' =====================================================================
+package "unolegends.model.effetti" as effetti {
+  interface IEffetto <<Strategy / Command>> {
+    + attivaEffetto(p : Partita) : void
+    + getRichiestaInput(p : Partita) : RichiestaInput {default null}
+    + richiedeInput(p : Partita) : boolean
+    + validaRispostaInput(r : String, p : Partita) : boolean
+    + isAmmessoComeCartaIniziale() : boolean {default true}
+    + getValorePenalita() : int {default 0}
+    + isAttivabile(p : Partita) : boolean {default true}
+    + attivaEffetto(p : Partita, risposta : String) : void
+  }
+
+  class EffettoNullo <<Null Object>>
+  class EffettoComposito <<Composite>> {
+    - effetti : List<IEffetto>
+    + attivaEffetto(p : Partita, risposta : String) : void
+    + getValorePenalita() : int
+    + isAmmessoComeCartaIniziale() : boolean
+  }
+  abstract class EffettoConBersaglio <<Template Method>> {
+    # {abstract} applicaAlBersaglio(p : Partita, chiGioca : Giocatore, bersaglio : Giocatore) : void
+    # ammetteBersaglio(bersaglio : Giocatore) : boolean
+    # getBersagli(p : Partita) : List<Giocatore>
+    + getRichiestaInput(p : Partita) : RichiestaInput
+    + validaRispostaInput(r : String, p : Partita) : boolean
+    + isAttivabile(p : Partita) : boolean
+    + attivaEffetto(p : Partita, risposta : String) : void
+    - trovaBersaglio(r : String, p : Partita) : Giocatore
+  }
+
+  class EffettoPescataCarte {
+    - numeroCarteDaPescare : int
+    - origine : OriginePesca
+    + getValorePenalita() : int
+  }
+  class EffettoBloccaTurno
+  class EffettoCambioGiro
+  class EffettoCambiaColore {
+    - {static} coloreDaRisposta(r : String) : Colore
+  }
+  class EffettoRoulette {
+    - sceltaColore : EffettoCambiaColore
+  }
+  class EffettoPassaMani
+  class EffettoScartaColore
+  class EffettoTurnoExtra
+  class EffettoArcobaleno
+  class EffettoSceltaCartaPescata {
+    - cartePescate : List<Carta>
+    - cartaTenuta : Carta
+    + getCartaTenuta() : Carta
+  }
+  class EffettoScambiaMano
+  class EffettoRubaMano
+  class EffettoPescaBersaglio {
+    - numeroCarte : int
+    - origine : OriginePesca
+  }
+  class EffettoRegalaCarte {
+    ~ {static} CARTE_MINIME_IN_MANO : int = 4
+    - numeroCarte : int
+  }
+  class EffettoCongela {
+    - turni : int
+  }
+}
+
+' =====================================================================
+package "unolegends.model.legend" as legend {
+  enum Legend {
+    ROCCIA
+    MERCANTE
+    FANTASMA
+    DALTONICO
+    FREEZER
+    ACROBATA
+    - nome : String
+    - nomePassiva : String
+    - descrizionePassiva : String
+    - nomeAbilita : String
+    - descrizioneAbilita : String
+    - passiva : IPassiva
+    - effettoAttivo : IEffetto
+    - cooldown : int
+    + getPassiva() : IPassiva
+    + getCooldown() : int
+    + creaAbilitaAttiva() : AbilitaAttiva
+    + getNome() / getNomePassiva() / ... : String
+  }
+
+  interface IPassiva <<hook default>> {
+    + annullaPenalitaPesca(c : ContestoPesca) : boolean
+    + modificaPescaForzata(c : ContestoPesca, carte : int) : int
+    + consenteGiocata(candidata : Carta, inCima : Carta, colore : Colore) : boolean
+    + isBersagliabile() : boolean
+    + isImmuneAlBlocca() : boolean
+    + getCarteTraCuiScegliereInPesca() : int
+  }
+
+  class PassivaRoccia
+  class PassivaSalesman
+  class PassivaGhost
+  class PassivaDaltonico
+  class PassivaPelleDiGhiaccio
+  class PassivaDoppiaPesca {
+    ~ {static} CARTE_PESCATE : int = 2
+  }
+  class PassivaColoreLibero <<temporanea>>
+
+  class AbilitaAttiva {
+    - effetto : IEffetto
+    - cooldown : int
+    - turniDiRicarica : int
+    ~ AbilitaAttiva(e : IEffetto, cooldown : int)
+    + getEffetto() : IEffetto
+    + getCooldown() : int
+    + getTurniDiRicarica() : int
+    + isPronta() : boolean
+    + avviaRicarica() : void
+    + scalaRicarica() : void
+  }
+}
+
+' =====================================================================
+' Relazioni di Partita
+Partita *-- "1" OrdineDiGioco : crea >
+Partita *-- "1" Classifica : crea >
+Partita *-- "1" RegistroEventi : crea >
+Partita o-- "2..6" Giocatore : giocatori
+Partita o-- "1" Mazzo
+Partita o-- "1" PilaDegliScarti
+Partita o-- "1" RegoleDiGioco
+Partita --> "0..1" AzioneInAttesa
+Partita --> "0..1" Accumulo
+Partita --> FaseTurno
+Partita --> Colore : coloreAttuale
+Partita ..> RichiestaInput : getRichiestaInputInAttesa
+Partita ..> ContestoPesca : crea
+
+OrdineDiGioco --> "2..6" Giocatore
+OrdineDiGioco --> RegistroEventi : registra eventi di turno
+Classifica --> "*" Giocatore
+RegistroEventi o-- "*" EventoPartita
+AzioneInAttesa --> IEffetto
+Accumulo --> OriginePesca
+RichiestaInput --> TipoRichiesta
+ContestoPesca --> Giocatore : bersaglio
+ContestoPesca --> OriginePesca
+EventoPartita ..> OriginePesca
+EventoPartita ..> Colore
+
+' Giocatore e carte
+Giocatore o-- "*" Carta : mano
+Giocatore --> StatoGiocatore
+Giocatore --> "0..1" Legend
+Giocatore *-- "0..1" AbilitaAttiva
+Giocatore --> "*" IPassiva : passive + temporanee
+Mazzo o-- "*" Carta
+PilaDegliScarti o-- "*" Carta
+Carta --> Colore
+Carta --> ValoreCarta
+Carta *-- "1" IEffetto
+
+' Factory e configurazione
+MazzoFactory <|.. StandardMazzoFactory
+MazzoFactory <|.. NoMercyMazzoFactory
+MazzoFactory ..> Mazzo : crea
+ModalitaDiGioco --> MazzoFactory
+ModalitaDiGioco --> "*" OpzionePartita : obbligatorie
+ConfigurazionePartita --> ModalitaDiGioco
+ConfigurazionePartita --> "*" OpzionePartita
+ConfigurazionePartita --> "*" Legend
+ConfigurazionePartita ..> ErroreConfigurazione : verifica
+PartitaFactory ..> ConfigurazionePartita
+PartitaFactory ..> Partita : crea
+PartitaFactory ..> RegoleFactory
+PartitaFactory ..> Giocatore : crea
+RegoleFactory ..> RegoleDiGioco : crea
+
+' Regole (Strategy)
+RegoleDiGioco o-- IStrategiaCondizioneVittoria
+RegoleDiGioco o-- IStrategiaCondizioneSconfitta
+RegoleDiGioco o-- IStrategiaCompatibilitaCarte
+RegoleDiGioco o-- IStrategiaPesca
+RegoleDiGioco o-- IStrategiaPenalitaUno
+RegoleDiGioco o-- IStrategiaFinePartita
+RegoleDiGioco o-- IStrategiaAccumuloPenalita
+RegoleDiGioco ..> IPassiva : interroga gli hook
+RegoleDiGioco ..> ContestoPesca
+
+IStrategiaCondizioneVittoria <|.. StrategiaVittoriaStandard
+IStrategiaCondizioneSconfitta <|.. StrategiaSconfittaStandard
+IStrategiaCondizioneSconfitta <|.. StrategiaSconfittaNoMercy
+IStrategiaCompatibilitaCarte <|.. StrategiaCompatibilitaCarte
+IStrategiaPesca <|.. StrategiaPescaSingola
+IStrategiaPesca <|.. StrategiaPescaFinoAGiocabile
+IStrategiaPenalitaUno <|.. StrategiaPenalitaMancatoUno
+IStrategiaFinePartita <|.. StrategiaFinePartitaStandard
+IStrategiaFinePartita <|.. StrategiaFinePartitaEndless
+IStrategiaAccumuloPenalita <|.. StrategiaNessunAccumulo
+IStrategiaAccumuloPenalita <|.. StrategiaAccumuloValoreCrescente
+
+' Effetti
+IEffetto <|.. EffettoNullo
+IEffetto <|.. EffettoComposito
+IEffetto <|.. EffettoConBersaglio
+IEffetto <|.. EffettoPescataCarte
+IEffetto <|.. EffettoBloccaTurno
+IEffetto <|.. EffettoCambioGiro
+IEffetto <|.. EffettoCambiaColore
+IEffetto <|.. EffettoRoulette
+IEffetto <|.. EffettoPassaMani
+IEffetto <|.. EffettoScartaColore
+IEffetto <|.. EffettoTurnoExtra
+IEffetto <|.. EffettoArcobaleno
+IEffetto <|.. EffettoSceltaCartaPescata
+EffettoComposito o-- "1..*" IEffetto : effetti
+EffettoRoulette *-- EffettoCambiaColore : riusa
+EffettoConBersaglio <|-- EffettoScambiaMano
+EffettoConBersaglio <|-- EffettoRubaMano
+EffettoConBersaglio <|-- EffettoPescaBersaglio
+EffettoConBersaglio <|-- EffettoRegalaCarte
+EffettoConBersaglio <|-- EffettoCongela
+IEffetto ..> Partita : agisce su
+EffettoArcobaleno ..> PassivaColoreLibero : crea
+Partita ..> EffettoSceltaCartaPescata : crea (Doppia pesca)
+
+' Legend
+Legend *-- "1" IPassiva
+Legend *-- "1" IEffetto : effetto attivo
+Legend ..> AbilitaAttiva : crea
+AbilitaAttiva --> "1" IEffetto
+IPassiva <|.. PassivaRoccia
+IPassiva <|.. PassivaSalesman
+IPassiva <|.. PassivaGhost
+IPassiva <|.. PassivaDaltonico
+IPassiva <|.. PassivaPelleDiGhiaccio
+IPassiva <|.. PassivaDoppiaPesca
+IPassiva <|.. PassivaColoreLibero
+
+@enduml
