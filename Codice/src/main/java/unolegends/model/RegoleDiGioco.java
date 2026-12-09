@@ -32,7 +32,7 @@ import unolegends.model.legend.IPassiva;
  * <p>
  * <b>Passive dei Legend (Step 6).</b> Qui si combinano la regola della partita
  * e
- * le passive del giocatore: prima si calcola il risultato "base" con la
+ * la passiva del giocatore: prima si calcola il risultato "base" con la
  * strategia,
  * poi lo si fa passare dagli hook di {@link IPassiva} del giocatore coinvolto.
  * Le
@@ -89,8 +89,8 @@ public class RegoleDiGioco {
         if (strategiaCompatibilitaCarte.puoGiocare(candidata, inCima, coloreAttivo)) {
             return true;
         }
-        // Le passive possono solo aggiungere giocate: "base OR passive".
-        return giocatore.getPassive().stream().anyMatch(p -> p.consenteGiocata(candidata, inCima, coloreAttivo));
+        // La passiva può solo aggiungere giocate: "base OR passiva".
+        return giocatore.getPassiva().consenteGiocata(candidata, inCima, coloreAttivo);
     }
 
     /**
@@ -133,44 +133,35 @@ public class RegoleDiGioco {
     }
 
     /**
-     * true se una passiva del bersaglio annulla completamente la penalità di pesca
+     * true se la passiva del bersaglio annulla completamente la penalità di pesca
      * (0 carte pescate e nessun salto del turno, es. La Roccia sul +2 singolo).
      */
     public boolean isPenalitaAnnullata(ContestoPesca contesto) {
-        return contesto.numeroCarte() > 0
-                && contesto.bersaglio().getPassive().stream().anyMatch(p -> p.annullaPenalitaPesca(contesto));
+        return contesto.numeroCarte() > 0 && contesto.bersaglio().getPassiva().annullaPenalitaPesca(contesto);
     }
 
     /**
      * Calcola quante carte deve pescare davvero il bersaglio di una pesca forzata:
-     * se la penalità è annullata vale 0; altrimenti applica in sequenza gli sconti
-     * delle passive del bersaglio (es. Salesman: una in meno), senza scendere sotto 0.
+     * se la penalità è annullata vale 0; altrimenti applica lo sconto della passiva
+     * del bersaglio (es. Salesman: una in meno), senza scendere sotto 0.
      */
     public int calcolaCartePescaForzata(ContestoPesca contesto) {
         if (isPenalitaAnnullata(contesto)) {
             return 0;
         }
-        int carte = contesto.numeroCarte();
-        for (IPassiva passiva : contesto.bersaglio().getPassive()) {
-            carte = Math.max(0, passiva.modificaPescaForzata(contesto, carte));
-        }
-        return carte;
+        return Math.max(0, contesto.bersaglio().getPassiva().modificaPescaForzata(contesto, contesto.numeroCarte()));
     }
 
     /**
      * Fra quante carte sceglie il giocatore quando pesca volontariamente (1 = pesca
      * normale, senza scelta). Più di 1 solo se la strategia di pesca lo ammette
-     * (partita normale) e una passiva lo chiede, il ramo if (Doppia pesca
-     * dell'Acrobata), o anche per personaggi nuovi.
+     * (partita normale) e la passiva lo chiede (Doppia pesca dell'Acrobata).
      */
     public int getCarteTraCuiScegliereInPesca(Giocatore giocatore) {
         if (!strategiaPescaVolontaria.ammettePescaConScelta()) {
             return 1;
         }
-        return giocatore.getPassive().stream()
-                .mapToInt(IPassiva::getCarteTraCuiScegliereInPesca)
-                .max()
-                .orElse(1);
+        return giocatore.getPassiva().getCarteTraCuiScegliereInPesca();
     }
 
     /**

@@ -187,16 +187,15 @@ package "unolegends.model" as model {
     - mano : List<Carta>
     - stato : StatoGiocatore
     - legend : Legend
-    - passive : List<IPassiva>
-    - passiveTemporanee : List<IPassiva>
+    - passiva : IPassiva
     - abilitaAttiva : AbilitaAttiva
     - turniCongelati : int
     + Giocatore(nome : String, mano : List<Carta>)
     + Giocatore(nome : String, mano : List<Carta>, legend : Legend)
     + getLegend() : Legend
     + getAbilitaAttiva() : AbilitaAttiva
-    ~ getPassive() : List<IPassiva>
-    + aggiungiPassivaTemporanea(p : IPassiva) : void
+    ~ getPassiva() : IPassiva
+    + sostituisciPassivaPerIlTurno(p : IPassiva) : void
     + isBersagliabile() : boolean
     ~ isImmuneAlBlocca() : boolean
     + isCongelato() : boolean
@@ -581,6 +580,7 @@ package "unolegends.model.legend" as legend {
   }
 
   interface IPassiva <<hook default>> {
+    + {static} NESSUNA : IPassiva
     + annullaPenalitaPesca(c : ContestoPesca) : boolean
     + modificaPescaForzata(c : ContestoPesca, carte : int) : int
     + consenteGiocata(candidata : Carta, inCima : Carta, colore : Colore) : boolean
@@ -646,7 +646,7 @@ Giocatore o-- "*" Carta : mano
 Giocatore --> StatoGiocatore
 Giocatore --> "0..1" Legend
 Giocatore *-- "0..1" AbilitaAttiva
-Giocatore --> "*" IPassiva : passive + temporanee
+Giocatore --> "1" IPassiva : passiva
 Mazzo o-- "*" Carta
 PilaDegliScarti o-- "*" Carta
 Carta --> Colore
@@ -714,7 +714,7 @@ EffettoConBersaglio <|-- EffettoPescaBersaglio
 EffettoConBersaglio <|-- EffettoRegalaCarte
 EffettoConBersaglio <|-- EffettoCongela
 IEffetto ..> Partita : agisce su
-EffettoArcobaleno ..> PassivaColoreLibero : crea
+EffettoArcobaleno ..> PassivaColoreLibero : sostituisce per il turno
 Partita ..> EffettoSceltaCartaPescata : crea (Doppia pesca)
 
 ' Legend

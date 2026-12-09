@@ -604,9 +604,8 @@ public class Partita {
      * altrimenti
      * NORMALE. Così l'accumulo "passa al successivo" qualunque sia il motivo per
      * cui il
-     * turno si chiude. Qui finiscono anche le passive temporanee (Arcobaleno) di
-     * chi
-     * chiude e scende la ricarica dell'abilità di chi comincia.
+     * turno si chiude. Qui chi chiude riprende la passiva del suo Legend (se
+     * Arcobaleno l'aveva sostituita) e scende la ricarica dell'abilità di chi comincia.
      */
     private void chiudiTurno() {
         if (fase == FaseTurno.TERMINATA) {

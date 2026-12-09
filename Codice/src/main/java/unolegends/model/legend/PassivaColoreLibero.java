@@ -13,8 +13,8 @@ import unolegends.model.effetti.EffettoArcobaleno;
  * compatibilità.
  *
  * <p>Non è un flag in {@link Partita}: riusa il meccanismo delle passive.
- * {@link EffettoArcobaleno} la aggiunge al giocatore e {@code Partita.chiudiTurno()} la
- * toglie ({@link Giocatore#terminaTurno()}). Non vale durante lo stacking, perché lì
+ * {@link EffettoArcobaleno} la mette al posto della passiva del Legend e
+ * {@code Partita.chiudiTurno()} rimette quella del Legend ({@link Giocatore#terminaTurno()}). Non vale durante lo stacking, perché lì
  * {@link RegoleDiGioco#isGiocabile} non guarda la compatibilità ma solo il valore di
  * pesca (decisione presa: "solo in giocata normale").</p>
  */

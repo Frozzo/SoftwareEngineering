@@ -16,10 +16,11 @@ public class Giocatore {
     private StatoGiocatore stato = StatoGiocatore.IN_GIOCO;
     /** Legend scelto nel menu, oppure {@code null} se la partita è senza Legend. */
     private final Legend legend;
-    /** Passiva del Legend (vuota senza Legend): non cambia per tutta la partita. */
-    private final List<IPassiva> passive;
-    /** Passive che valgono fino alla fine del turno (Arcobaleno). */
-    private final List<IPassiva> passiveTemporanee = new ArrayList<>();
+    /**
+     * Passiva che vale adesso: quella del Legend, {@link IPassiva#NESSUNA} senza Legend,
+     * oppure quella che la sostituisce fino a fine turno (Arcobaleno).
+     */
+    private IPassiva passiva;
     /** Abilità attiva del Legend con la sua ricarica, oppure {@code null} senza Legend. */
     private final AbilitaAttiva abilitaAttiva;
     private int turniCongelati;
@@ -29,7 +30,7 @@ public class Giocatore {
         this.nome = nome;
         this.mano = new ArrayList<>(manoIniziale);
         this.legend = null;
-        this.passive = List.of();
+        this.passiva = IPassiva.NESSUNA;
         this.abilitaAttiva = null;
     }
 
@@ -38,7 +39,7 @@ public class Giocatore {
         this.nome = nome;
         this.mano = new ArrayList<>(manoIniziale);
         this.legend = legend;
-        this.passive = List.of(legend.getPassiva());
+        this.passiva = legend.getPassiva();
         this.abilitaAttiva = legend.creaAbilitaAttiva();
     }
 
@@ -50,18 +51,17 @@ public class Giocatore {
         return abilitaAttiva;
     }
 
-    List<IPassiva> getPassive() {
-        if (passiveTemporanee.isEmpty()) {
-            return passive;
-        }
-        List<IPassiva> tutte = new ArrayList<>(passive);
-        tutte.addAll(passiveTemporanee);
-        return tutte;
+    IPassiva getPassiva() {
+        return passiva;
     }
 
-    /** Aggiunge una passiva che vale fino alla fine del turno (Arcobaleno). */
-    public void aggiungiPassivaTemporanea(IPassiva passiva) {
-        passiveTemporanee.add(Objects.requireNonNull(passiva, "passiva non puo essere null"));
+    /**
+     * Sostituisce la passiva del Legend fino a fine turno (Arcobaleno). La passiva del
+     * Legend per quel turno non vale: va usata solo con una passiva che la comprende
+     * (Colore libero comprende Daltonismo, perché permette qualsiasi carta).
+     */
+    public void sostituisciPassivaPerIlTurno(IPassiva passivaDelTurno) {
+        passiva = passivaDelTurno;
     }
 
     /**
@@ -70,12 +70,12 @@ public class Giocatore {
      * Che sia in gioco e che non sia chi sceglie lo controlla Partita.
      */
     public boolean isBersagliabile() {
-        return !isCongelato() && getPassive().stream().allMatch(IPassiva::isBersagliabile);
+        return !isCongelato() && passiva.isBersagliabile();
     }
 
     /** true se la carta Blocca giocata contro di lui non ha effetto (Pelle di ghiaccio). */
     boolean isImmuneAlBlocca() {
-        return getPassive().stream().anyMatch(IPassiva::isImmuneAlBlocca);
+        return passiva.isImmuneAlBlocca();
     }
 
     /** true se deve ancora saltare almeno un turno per il congelamento. */
@@ -107,9 +107,9 @@ public class Giocatore {
         }
     }
 
-    /** Fine del turno: le passive temporanee (Arcobaleno) smettono di valere. */
+    /** Fine del turno: torna la passiva del Legend, se Arcobaleno l'aveva sostituita. */
     void terminaTurno() {
-        passiveTemporanee.clear();
+        passiva = legend == null ? IPassiva.NESSUNA : legend.getPassiva();
     }
 
     public String getNome() {
@@ -133,11 +133,6 @@ public class Giocatore {
         stato = StatoGiocatore.ELIMINATO;
     }
 
-    /**
-     * Toglie tutte le carte dalla mano e le restituisce. Serve all'eliminazione
-     * (le carte dell'eliminato tornano subito nel mazzo) e alla rotazione delle mani
-     * della carta 0.
-     */
     public List<Carta> svuotaMano() {
         List<Carta> carte = new ArrayList<>(mano);
         mano.clear();
@@ -152,11 +147,6 @@ public class Giocatore {
         mano.addAll(carte);
     }
 
-    /**
-     * Scambia l'intera mano con quella di {@code altro} (carta 7 e Scambia mazzo).
-     * Sta qui e non in Partita perché riguarda solo le mani dei due giocatori
-     * (Information Expert, decisione 4.B).
-     */
     public void scambiaManoCon(Giocatore altro) {
         List<Carta> manoAltro = altro.svuotaMano();
         altro.riceviCarte(svuotaMano());
@@ -174,14 +164,6 @@ public class Giocatore {
         return mano.get(indiceCarta);
     }
 
-    /**
-     * Toglie dalla mano proprio la carta indicata (confronto per identità, non per
-     * valore: due "5 Rosso" sono carte diverse). Serve quando una giocata viene
-     * completata in un secondo momento, dopo una risposta del giocatore: si
-     * conserva il riferimento alla carta invece dell'indice.
-     *
-     * @return true se la carta era nella mano ed è stata tolta
-     */
     public boolean rimuoviCarta(Carta carta) {
         for (int i = 0; i < mano.size(); i++) {
             if (mano.get(i) == carta) {

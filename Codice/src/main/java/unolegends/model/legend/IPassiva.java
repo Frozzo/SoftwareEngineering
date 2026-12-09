@@ -42,6 +42,12 @@ import unolegends.model.RegoleDiGioco;
 public interface IPassiva {
 
     /**
+     * Passiva di chi gioca senza Legend (Null Object): non ridefinisce nessun hook,
+     * quindi non cambia nessuna regola.
+     */
+    IPassiva NESSUNA = new IPassiva() { };
+
+    /**
      * true se la passiva annulla completamente la penalità di pesca (0 carte pescate
      * e nessun salto del turno, es. La Roccia contro il +2 singolo).
      */
