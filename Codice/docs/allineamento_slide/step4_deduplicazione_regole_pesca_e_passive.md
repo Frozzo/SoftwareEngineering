@@ -1,6 +1,6 @@
 # Step 4 — Deduplicazione di fasi e pesca, `verificaEliminazioni` nella Doppia Pesca e coesione delle Passive
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[M1]`, `[M2]`, `[M3]`, `[M5]`) · **Step precedente:** [`step3_package_dominio_e_factory.md`](step3_package_dominio_e_factory.md) · **Step successivo:** [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[M1]`, `[M2]`, `[M3]`, `[M5]`) · **Step precedente:** [`step3_package_dominio_e_factory.md`](step3_package_dominio_e_factory.md) · **Step successivo:** [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md)
 
 Questo step raggruppa le quattro incongruenze di **Gravità MEDIA** che riguardano la meccanica del turno nel dominio (`Partita`, `FaseTurno`, `StrategiaPescaFinoAGiocabile`, `IPassiva`, `ConvertitoreStato`):
 - **`[M1]`** regola sulle fasi che ammettono `giocaCarta` duplicata tra `Partita` e `ConvertitoreStato`, più mancato riuso di `isCartaGiocabile` e `getGiocatoreAttivo()`;

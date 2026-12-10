@@ -10,61 +10,48 @@ import unolegends.model.effetti.EffettoCambioGiro;
 import unolegends.model.effetti.EffettoPescataCarte;
 
 /**
- * Concrete singleton factory per il mazzo standard.
+ * Concrete Factory del mazzo standard: 108 carte.
  */
 public class StandardMazzoFactory implements MazzoFactory {
-    private static StandardMazzoFactory instance;
 
-    protected StandardMazzoFactory() {
-    }
+    private static final int COPIE_DELLO_ZERO = 1;
+    private static final int COPIE_PER_NUMERO = 2;
+    private static final int BLOCCA_TURNO_PER_COLORE = 2;
+    private static final int CAMBIA_GIRO_PER_COLORE = 2;
+    private static final int PIU_DUE_PER_COLORE = 2;
 
-    public static synchronized StandardMazzoFactory getInstance() {
-        if (instance == null) {
-            instance = new StandardMazzoFactory();
-        }
-        return instance;
-    }
+    private static final int JOLLY_CAMBIA_COLORE = 4;
+    private static final int JOLLY_PIU_QUATTRO = 4;
 
-    
+    @Override
     public Mazzo creaMazzo() {
         List<Carta> carte = new ArrayList<>();
 
         for (Colore colore : List.of(Colore.ROSSO, Colore.GIALLO, Colore.VERDE, Colore.BLU)) {
             for (int numero = 0; numero <= 9; numero++) {
-                ValoreCarta numeroEnum = ValoreCarta.fromInt(numero);
-                carte.add(new Carta(colore, numeroEnum));
-                if (numero != 0) {
-                    carte.add(new Carta(colore, numeroEnum));
+                int copie = (numero == 0) ? COPIE_DELLO_ZERO : COPIE_PER_NUMERO;
+                for (int i = 0; i < copie; i++) {
+                    carte.add(new Carta(colore, ValoreCarta.fromInt(numero)));
                 }
             }
-
-            for (int copia = 0; copia < 2; copia++) {
-                carte.add(new Carta(
-                        colore,
-                        ValoreCarta.PIU_DUE,
-                        new EffettoPescataCarte(2, OriginePesca.PIU_DUE)));
-                carte.add(new Carta(
-                        colore,
-                        ValoreCarta.BLOCCA_TURNO,
-                        new EffettoBloccaTurno()));
-                carte.add(new Carta(
-                        colore,
-                        ValoreCarta.CAMBIA_GIRO,
-                        new EffettoCambioGiro()));
+            for (int i = 0; i < BLOCCA_TURNO_PER_COLORE; i++) {
+                carte.add(new Carta(colore, ValoreCarta.BLOCCA_TURNO, new EffettoBloccaTurno()));
+            }
+            for (int i = 0; i < CAMBIA_GIRO_PER_COLORE; i++) {
+                carte.add(new Carta(colore, ValoreCarta.CAMBIA_GIRO, new EffettoCambioGiro()));
+            }
+            for (int i = 0; i < PIU_DUE_PER_COLORE; i++) {
+                carte.add(new Carta(colore, ValoreCarta.PIU_DUE, new EffettoPescataCarte(2, OriginePesca.PIU_DUE)));
             }
         }
 
-        for (int i = 0; i < 4; i++) {
-            carte.add(new Carta(
-                    Colore.NERO,
-                    ValoreCarta.CAMBIA_COLORE,
-                    new EffettoCambiaColore()));
-            carte.add(new Carta(
-                    Colore.NERO,
-                    ValoreCarta.PIU_QUATTRO,
-                    new EffettoComposito(List.of(
-                        new EffettoCambiaColore(),
-                        new EffettoPescataCarte(4, OriginePesca.PIU_QUATTRO)))));
+        for (int i = 0; i < JOLLY_CAMBIA_COLORE; i++) {
+            carte.add(new Carta(Colore.NERO, ValoreCarta.CAMBIA_COLORE, new EffettoCambiaColore()));
+        }
+        for (int i = 0; i < JOLLY_PIU_QUATTRO; i++) {
+            carte.add(new Carta(Colore.NERO, ValoreCarta.PIU_QUATTRO, new EffettoComposito(List.of(
+                    new EffettoCambiaColore(),
+                    new EffettoPescataCarte(4, OriginePesca.PIU_QUATTRO)))));
         }
 
         Mazzo mazzo = new Mazzo(carte);

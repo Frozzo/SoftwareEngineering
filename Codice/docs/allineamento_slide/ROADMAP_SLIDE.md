@@ -1,6 +1,6 @@
 # UnoLegends — Roadmap di Allineamento alle Dispense del Corso (`refactoring_slide`)
 
-**Audit di riferimento:** [`../audit_architetturale.md`](../audit_architetturale.md) · **Roadmap funzionale:** [`../ROADMAP.md`](../ROADMAP.md) · **Target d'esame:** Interfaccia **CLI** (`unolegends.ui`), **Controller** (`unolegends.controller`) e **Dominio** (`unolegends.model.*`).
+**Audit di riferimento:** [`audit_architetturale.md`](audit_architetturale.md) · **Roadmap funzionale:** [`../pianificazione/ROADMAP.md`](../pianificazione/ROADMAP.md) · **Target d'esame:** Interfaccia **CLI** (`unolegends.ui`), **Controller** (`unolegends.controller`) e **Dominio** (`unolegends.model.*`).
 
 Questa cartella pianifica il refactoring completo del codice per eliminare tutte le **13 incongruenze** (`[A1]`–`[A2]`, `[M1]`–`[M7]`, `[B1]`–`[B4]`) e chiarire le **3 ambiguità terminologiche** emerse dall'audit rispetto alle **27 dispense ufficiali del corso** (*Software Process, Quality, and Layered Design*).
 
@@ -18,7 +18,7 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
 4. **Invarianti architetturali del progetto preservati e rafforzati:**
    - `unolegends.ui` parla **solo** con `unolegends.controller` (mai import dal dominio);
    - `Partita` resta priva di `instanceof` e `switch` sui tipi concreti di carte, modalità o Legend;
-   - i test di non-regressione restano programmi Java esterni compilati con `javac` (niente Maven/JUnit, decisione confermata in [`../ROADMAP.md`](../ROADMAP.md)).
+   - i test di non-regressione restano programmi Java esterni compilati con `javac` (niente Maven/JUnit, decisione confermata in [`../pianificazione/ROADMAP.md`](../pianificazione/ROADMAP.md)).
 
 ---
 
@@ -46,7 +46,7 @@ Il lavoro è suddiviso in **8 step atomici**, pensati in modo che **ogni singolo
    - lo **Step 4** concentra tutte le correzioni alla meccanica del turno (`Partita`, `FaseTurno`, `IPassiva`, pesca);
    - lo **Step 5** è completamente ortogonale e tocca solo il caso d'uso *Configura Partita* (`SetupCli`, `ImpostazioniPartita`, `ConfigurazionePartita`);
    - lo **Step 6** isola la trasformazione di `EventoPartita` e `DescrittoreEventi`.
-5. **Step 7 saltato intenzionalmente (`[B3]`):** si è scelto di **non** introdurre `ContestoEffetto` né la relativa classe interna di delega su `Partita` per non aggiungere complessità strutturale e un nuovo tipo che replicherebbe esattamente metodi già presenti su `Partita`. Resta quindi confermata l'**Alternativa A** già motivata in [`../refactoring_package.md`](../refactoring_package.md): i mutatori usati da `unolegends.model.effetti` restano `public` per convenzione e vengono chiamati esclusivamente dal dominio/effetti.
+5. **Step 7 saltato intenzionalmente (`[B3]`):** si è scelto di **non** introdurre `ContestoEffetto` né la relativa classe interna di delega su `Partita` per non aggiungere complessità strutturale e un nuovo tipo che replicherebbe esattamente metodi già presenti su `Partita`. Resta quindi confermata l'**Alternativa A** già motivata in [`../refactoring/refactoring_package.md`](../refactoring/refactoring_package.md): i mutatori usati da `unolegends.model.effetti` restano `public` per convenzione e vengono chiamati esclusivamente dal dominio/effetti.
 6. **Documentazione finale per ultimi (Step 8):** aggiornare `roles_and_patterns.md` e `README.md` a codice congelato (Step 1–6) assicura una corrispondenza 1:1 tra documentazione e sorgenti consegnati all'esame (i vecchi `.puml` sono stati rimossi e verranno eventualmente rigenerati a parte).
 
 ---

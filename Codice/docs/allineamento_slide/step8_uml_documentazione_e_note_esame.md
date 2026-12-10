@@ -1,11 +1,11 @@
 # Step 8 — Allineamento finale della Documentazione e Note Terminologiche per l'Esame
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[B4]` + Ambiguità 1–3) · **Step precedente:** [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[B4]` + Ambiguità 1–3) · **Step precedente:** [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md)
 
-Una volta congelato il codice negli Step 1–6, questo ultimo step risolve **`[B4]`** riallineando la documentazione tecnica e architetturale (`docs/roles_and_patterns.md` e `Codice/README.md`) allo stato effettivo del sistema rifattorizzato, e fissa il **vocabolario esatto delle dispense della professoressa** per rispondere con rigore alle domande teoriche/architetturali in sede di esame orale (Ambiguità 1–3 dell'audit).
+Una volta congelato il codice negli Step 1–6, questo ultimo step risolve **`[B4]`** riallineando la documentazione tecnica e architetturale (`docs/architettura/roles_and_patterns.md` e `Codice/README.md`) allo stato effettivo del sistema rifattorizzato, e fissa il **vocabolario esatto delle dispense della professoressa** per rispondere con rigore alle domande teoriche/architetturali in sede di esame orale (Ambiguità 1–3 dell'audit).
 
 > [!NOTE]
-> I vecchi file `.puml` sono stati rimossi dal progetto perché obsoleti; questo step si concentra quindi esclusivamente su `docs/roles_and_patterns.md` e `Codice/README.md` (gli eventuali nuovi diagrammi verranno rigenerati separatamente all'occorrenza).
+> I vecchi file `.puml` sono stati rimossi dal progetto perché obsoleti; questo step si concentra quindi esclusivamente su `docs/architettura/roles_and_patterns.md` e `Codice/README.md` (gli eventuali nuovi diagrammi verranno rigenerati separatamente all'occorrenza).
 
 ---
 
@@ -19,9 +19,9 @@ Una volta congelato il codice negli Step 1–6, questo ultimo step risolve **`[B
 
 ## 2. Dettaglio dei documenti da aggiornare (`[B4]`)
 
-### 2.1 `docs/roles_and_patterns.md` e `Codice/README.md`
+### 2.1 `docs/architettura/roles_and_patterns.md` e `Codice/README.md`
 - Sostituire tutti i riferimenti obsoleti (`CartaNumero`/`CartaSpeciale`, `EsitoGiocataDto`, `Ieffetto`, `Effetto_*`, `unolegends.domain.rules`, `TipoEvento`, `OriginePesca.VOLONTARIA`, colori ANSI nel model, `NOME_VUOTO`).
-- Aggiornare l'architettura descritta alla struttura effettiva post-refactoring: `unolegends.model.rules` / `.impl`, `RegoleFactory`, `EventoPartita` come `sealed interface`, `FaseTurno.consenteGiocata()`, `IPassiva.annullaPenalitaPesca(...)`, `ConfigurazionePartita.nomePredefinito(...)`, `StandardMazzoFactory`/`NoMercyMazzoFactory` con Singleton canonico lazy+`synchronized` e `MazzoFactory` come factory polimorfica.
+- Aggiornare l'architettura descritta alla struttura effettiva post-refactoring: `unolegends.model.rules` / `.impl`, `RegoleFactory`, `EventoPartita` come `sealed interface`, `FaseTurno.consenteGiocata()`, `IPassiva.annullaPenalitaPesca(...)`, `ConfigurazionePartita.nomePredefinito(...)`, `StandardMazzoFactory`/`NoMercyMazzoFactory` come Concrete Factory **senza** Singleton (tolto il 2026-12-10, vedi [`../refactoring/refactoring_singleton.md`](../refactoring/refactoring_singleton.md)) e `MazzoFactory` come factory polimorfica.
 - Segnalare fedelmente la scelta (Alternativa A di `refactoring_package.md`, Step 7 saltato) di mantenere `public` i mutatori di `Partita` usati da `unolegends.model.effetti` per non introdurre interfacce di sola delega.
 - Focalizzare la descrizione dell'interfaccia utente sulla **CLI** (`unolegends.ui` + `StileAnsiCli`) che verrà dimostrata all'esame, lasciando comunque un cenno fedele al fatto che `unolegends.ui.gui` resta pienamente compilabile e funzionante sullo stesso `controller` (con `StatoPartitaDto.Carta` privo di `testo`).
 - Allineare i nomi dei ruoli architetturali alle definizioni esatte delle dispense (vedi §3 qui sotto).
@@ -30,7 +30,7 @@ Una volta congelato il codice negli Step 1–6, questo ultimo step risolve **`[B
 
 ## 3. Allineamento terminologico per l'esame orale (Ambiguità 1–3)
 
-Da inserire come sezione dedicata in `docs/roles_and_patterns.md` (utile anche come traccia di esposizione all'orale):
+Da inserire come sezione dedicata in `docs/architettura/roles_and_patterns.md` (utile anche come traccia di esposizione all'orale):
 
 ### 3.1 Ruolo di `unolegends.controller` vs GRASP Controller (`14-Chap12-13-14.pdf` vs `17-Chap17-part2.pdf`)
 - **Possibile domanda della docente:** *"Nelle mie slide su GRASP (`17-Chap17-part2.pdf`), il Controller (`Register`) sta dentro il Domain Layer e non esistono DTO. Perché voi avete un package `controller` separato dal `model` con uno `StatoPartitaDto`?"*
@@ -54,7 +54,7 @@ Da inserire come sezione dedicata in `docs/roles_and_patterns.md` (utile anche c
 
 ## 4. Verifica finale pre-consegna
 
-1. **Controllo coerenza globale:** verificare che tutti i riferimenti in `docs/roles_and_patterns.md` e `Codice/README.md` puntino ai percorsi e ai nomi di package aggiornati (`unolegends.model.rules`, `IEffetto`, `RegoleFactory`, `StileAnsiCli`, `sealed interface EventoPartita`) e non citino file `.puml` rimossi o classi obsolete.
+1. **Controllo coerenza globale:** verificare che tutti i riferimenti in `docs/architettura/roles_and_patterns.md` e `Codice/README.md` puntino ai percorsi e ai nomi di package aggiornati (`unolegends.model.rules`, `IEffetto`, `RegoleFactory`, `StileAnsiCli`, `sealed interface EventoPartita`) e non citino file `.puml` rimossi o classi obsolete.
 2. **Compilazione finale e verifica sia CLI sia GUI:**
    ```powershell
    javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName

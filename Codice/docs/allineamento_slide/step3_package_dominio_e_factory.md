@@ -1,6 +1,6 @@
 # Step 3 — Unificazione dei package del Dominio, `RegoleFactory` e allineamento Pattern Creazionali
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[A2]`, `[M7]`) · **Step precedente:** [`step2_separazione_ansi_model_view.md`](step2_separazione_ansi_model_view.md) · **Step successivo:** [`step4_deduplicazione_regole_pesca_e_passive.md`](step4_deduplicazione_regole_pesca_e_passive.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[A2]`, `[M7]`) · **Step precedente:** [`step2_separazione_ansi_model_view.md`](step2_separazione_ansi_model_view.md) · **Step successivo:** [`step4_deduplicazione_regole_pesca_e_passive.md`](step4_deduplicazione_regole_pesca_e_passive.md)
 
 Questo step risolve l'incongruenza di **Gravità ALTA `[A2]`** e quella di **Gravità MEDIA `[M7]`**:
 1. riunisce tutto il Domain Layer sotto un unico prefisso coerente di package;
@@ -44,6 +44,8 @@ Questo step risolve l'incongruenza di **Gravità ALTA `[A2]`** e quella di **Gra
 | 3.B2 Lasciare i factory method statici su `RegoleDiGioco` | Nessuna modifica | Una classe in meno | Viola *Low Coupling* e *Open-Closed*: ogni nuova strategia concreta costringe a modificare e ricompilare `RegoleDiGioco` | ❌ Scartata |
 
 ### Scelta 3.C — Allineamento di `StandardMazzoFactory`, `NoMercyMazzoFactory` e `MazzoFactory` (`[M7]`)
+
+> **Rivista il 2026-12-10:** la parte sul *Singleton* è stata superata. Il Singleton è stato tolto dalle due factory perché ridondante: sono senza stato e l'enum `ModalitaDiGioco` ne crea già un'unica istanza. Motivazione e alternative in [`../refactoring/refactoring_singleton.md`](../refactoring/refactoring_singleton.md). Resta valida la parte su `MazzoFactory` come *Factory polimorfica*.
 
 | Aspetto | Scelta adottata | Motivazione rispetto alle slide |
 |---|---|---|

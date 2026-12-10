@@ -285,26 +285,19 @@ package "unolegends.model" as model {
     + estraiCartePerRimescolamento() : List<Carta>
   }
 
-  interface MazzoFactory <<Abstract Factory>> {
+  interface MazzoFactory <<Factory polimorfica>> {
     + creaMazzo() : Mazzo
   }
 
-  class StandardMazzoFactory <<Singleton>> {
-    - {static} instance : StandardMazzoFactory
-    # StandardMazzoFactory()
-    + {static} getInstance() : StandardMazzoFactory
+  class StandardMazzoFactory <<Concrete Factory>> {
+    - {static} COPIE_DELLO_ZERO, COPIE_PER_NUMERO, BLOCCA_TURNO_PER_COLORE, ... : int
     + creaMazzo() : Mazzo
   }
 
-  class NoMercyMazzoFactory <<Singleton>> {
-    - {static} instance : NoMercyMazzoFactory
-    + {static} NUMERO_CARTE : int = 168
+  class NoMercyMazzoFactory <<Concrete Factory>> {
     - {static} COPIE_PER_NUMERO, BLOCCA_TURNO_PER_COLORE, ... : int
-    # NoMercyMazzoFactory()
-    + {static} getInstance() : NoMercyMazzoFactory
     + creaMazzo() : Mazzo
-    - {static} creaCartaNumero(c : Colore, n : int) : Carta
-    - {static} aggiungi(carte : List<Carta>, copie : int, crea : Supplier<Carta>) : void
+    - {static} creaCartaNumero(c : Colore, v : ValoreCarta) : Carta
   }
 
   class PartitaFactory <<Creator>> {
@@ -658,6 +651,8 @@ MazzoFactory <|.. StandardMazzoFactory
 MazzoFactory <|.. NoMercyMazzoFactory
 MazzoFactory ..> Mazzo : crea
 ModalitaDiGioco --> MazzoFactory
+ModalitaDiGioco ..> StandardMazzoFactory : crea
+ModalitaDiGioco ..> NoMercyMazzoFactory : crea
 ModalitaDiGioco --> "*" OpzionePartita : obbligatorie
 ConfigurazionePartita --> ModalitaDiGioco
 ConfigurazionePartita --> "*" OpzionePartita

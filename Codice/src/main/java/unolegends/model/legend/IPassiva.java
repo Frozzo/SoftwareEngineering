@@ -25,7 +25,7 @@ import unolegends.model.RegoleDiGioco;
  * futura deve intervenire in un punto nuovo si aggiunge un hook qui: grazie al
  * {@code default} le passive esistenti non si toccano.</p>
  *
- * <p>Alternative scartate (vedi {@code docs/step6_sesta_iter.md}): enum di
+ * <p>Alternative scartate (vedi {@code docs/iterazioni/step6_sesta_iter.md}): enum di
  * "capacità" con {@code if} nelle regole, enum con un corpo per costante,
  * Decorator sulle strategie, Observer.</p>
  *

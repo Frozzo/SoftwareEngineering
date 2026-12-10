@@ -1,6 +1,6 @@
 # Step 6 — Alta coesione degli eventi di dominio: `sealed interface EventoPartita`
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[M6]`) · **Step precedente:** [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md) · **Step successivo:** [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[M6]`) · **Step precedente:** [`step5_validazione_setup_unica.md`](step5_validazione_setup_unica.md) · **Step successivo:** [`step7_incapsulamento_contesto_effetti.md`](step7_incapsulamento_contesto_effetti.md)
 
 Questo step risolve l'incongruenza di **Gravità MEDIA `[M6]`**: trasforma `EventoPartita` da un unico record generico a 7 campi (in cui 4–6 campi valgono `null` o `0` in ogni istanza) accompagnato dall'enum `TipoEvento` in una gerarchia chiusa e coesa basata su `sealed interface EventoPartita` e piccoli `record` dedicati, come peraltro già prefigurato dal commento originale in `EventoPartita.java` (righe 19–20).
 

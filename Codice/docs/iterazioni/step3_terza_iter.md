@@ -1,6 +1,6 @@
 # Step 3 (terza iterazione) — Cosa è stato fatto e perché
 
-**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](ROADMAP.md), Step 3 · **Diagramma:** [domain_class_diagram.puml](domain_class_diagram.puml)
+**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](../pianificazione/ROADMAP.md), Step 3 · **Diagramma:** [domain_class_diagram.puml](../domain_class_diagram.puml)
 
 Lo Step 3 porta la partita da **2 a N giocatori (2–6)** e aggiunge un **menu di setup**.
 Dal menu si sceglie la modalità e la si personalizza con delle **opzioni**; la prima è **Endless**.
@@ -91,7 +91,7 @@ Endless è stato reinserito tra gli obiettivi (prima era escluso). Definizione a
 
 ### 3.1 Stato del giocatore: `StatoGiocatore`
 
-Nuovo enum [`StatoGiocatore`](../src/main/java/unolegends/model/StatoGiocatore.java), con un campo `stato` in `Giocatore`:
+Nuovo enum [`StatoGiocatore`](../../src/main/java/unolegends/model/StatoGiocatore.java), con un campo `stato` in `Giocatore`:
 
 | Stato | Significato |
 |---|---|
@@ -105,7 +105,7 @@ Nuovo enum [`StatoGiocatore`](../src/main/java/unolegends/model/StatoGiocatore.j
 
 ### 3.2 Turni con N giocatori: `trovaProssimoIndiceInGioco`
 
-Un unico helper privato in [`Partita`](../src/main/java/unolegends/model/Partita.java) calcola "chi viene dopo": avanza di ±1 (con `Math.floorMod`) nel senso di gioco e **salta chi non è `IN_GIOCO`**.
+Un unico helper privato in [`Partita`](../../src/main/java/unolegends/model/Partita.java) calcola "chi viene dopo": avanza di ±1 (con `Math.floorMod`) nel senso di gioco e **salta chi non è `IN_GIOCO`**.
 
 - Lo usano sia `avanzaGiocatore()` sia `getProssimoGiocatore()`, che prima ripetevano la stessa aritmetica.
 - **Perché un solo punto:** se la regola su chi viene dopo cambia (eliminati, turni extra di "Salta tutti"), si modifica un metodo solo.
@@ -118,8 +118,8 @@ Nuova strategia in `domain.rules` con due implementazioni:
 
 | Strategia | La partita finisce quando… |
 |---|---|
-| [`StrategiaFinePartitaStandard`](../src/main/java/unolegends/domain/rules/impl/StrategiaFinePartitaStandard.java) | almeno uno ha finito le carte, oppure resta un solo giocatore in gioco |
-| [`StrategiaFinePartitaEndless`](../src/main/java/unolegends/domain/rules/impl/StrategiaFinePartitaEndless.java) | resta un solo giocatore in gioco |
+| [`StrategiaFinePartitaStandard`](../../src/main/java/unolegends/domain/rules/impl/StrategiaFinePartitaStandard.java) | almeno uno ha finito le carte, oppure resta un solo giocatore in gioco |
+| [`StrategiaFinePartitaEndless`](../../src/main/java/unolegends/domain/rules/impl/StrategiaFinePartitaEndless.java) | resta un solo giocatore in gioco |
 
 Il flusso in `Partita`:
 
@@ -157,10 +157,10 @@ Con le regole attuali **nessuno lo chiama**, perché `StrategiaSconfittaStandard
 
 | Classe | Cosa contiene |
 |---|---|
-| [`ModalitaDiGioco`](../src/main/java/unolegends/model/ModalitaDiGioco.java) | `NORMALE(StandardMazzoFactory, nessuna opzione obbligatoria)`; `getMazzoFactory()`, `getOpzioniObbligatorie()`, `isConfigurabile(opzione)` |
-| [`OpzionePartita`](../src/main/java/unolegends/model/OpzionePartita.java) | `ENDLESS` |
-| [`ConfigurazionePartita`](../src/main/java/unolegends/model/ConfigurazionePartita.java) | `record (modalita, nomiGiocatori, opzioni)` |
-| [`ErroreConfigurazione`](../src/main/java/unolegends/model/ErroreConfigurazione.java) | motivo per cui le scelte non sono valide |
+| [`ModalitaDiGioco`](../../src/main/java/unolegends/model/ModalitaDiGioco.java) | `NORMALE(StandardMazzoFactory, nessuna opzione obbligatoria)`; `getMazzoFactory()`, `getOpzioniObbligatorie()`, `isConfigurabile(opzione)` |
+| [`OpzionePartita`](../../src/main/java/unolegends/model/OpzionePartita.java) | `ENDLESS` |
+| [`ConfigurazionePartita`](../../src/main/java/unolegends/model/ConfigurazionePartita.java) | `record (modalita, nomiGiocatori, opzioni)` |
+| [`ErroreConfigurazione`](../../src/main/java/unolegends/model/ErroreConfigurazione.java) | motivo per cui le scelte non sono valide |
 
 Il costruttore del record:
 - toglie gli spazi esterni dai nomi;
@@ -197,7 +197,7 @@ public static RegoleDiGioco standard(Set<OpzionePartita> opzioni) {
 
 ### 3.8 Controller e DTO
 
-[`UnoLegendsGame`](../src/main/java/unolegends/controller/UnoLegendsGame.java) espone il menu di setup con metodi statici che usano **solo stringhe**:
+[`UnoLegendsGame`](../../src/main/java/unolegends/controller/UnoLegendsGame.java) espone il menu di setup con metodi statici che usano **solo stringhe**:
 
 | Metodo | A cosa serve |
 |---|---|
@@ -210,7 +210,7 @@ public static RegoleDiGioco standard(Set<OpzionePartita> opzioni) {
 
 Sostituisce `avviaPartitaStandard()`.
 
-[`StatoPartitaDto`](../src/main/java/unolegends/controller/StatoPartitaDto.java) è un `record` ed è l'**unico DTO**. Oltre ai campi di prima contiene `giocatori`, `sensoOrario` (con 3 o più giocatori cambia davvero chi viene dopo) e `classifica`. I pezzi dello stato sono tipi interni:
+[`StatoPartitaDto`](../../src/main/java/unolegends/controller/StatoPartitaDto.java) è un `record` ed è l'**unico DTO**. Oltre ai campi di prima contiene `giocatori`, `sensoOrario` (con 3 o più giocatori cambia davvero chi viene dopo) e `classifica`. I pezzi dello stato sono tipi interni:
 - `StatoPartitaDto.Fase` (prima `FaseTurnoDto`);
 - `StatoPartitaDto.Richiesta(messaggio, opzioni)` (prima `RichiestaInputDto`);
 - `StatoPartitaDto.Giocatore(nome, numeroCarte, stato, diTurno)`, con lo stato già tradotto ("in gioco", "terminato al posto n. 2", "eliminato").
@@ -221,7 +221,7 @@ Nuovi eventi, con le relative frasi in `descriviEvento`:
 
 ### 3.9 CLI
 
-[`UnoLegendsCli`](../src/main/java/unolegends/ui/UnoLegendsCli.java):
+[`UnoLegendsCli`](../../src/main/java/unolegends/ui/UnoLegendsCli.java):
 
 - **`configuraPartita`** pone le domande del setup:
   - la modalità (se ce n'è una sola la sceglie e la mostra);
@@ -332,7 +332,7 @@ Le due sottoclassi erano **identiche**: stessi campi, stessi metodi, stessa desc
 
 ### La soluzione
 
-Un'unica classe concreta e `final`, [`Carta`](../src/main/java/unolegends/model/Carta.java):
+Un'unica classe concreta e `final`, [`Carta`](../../src/main/java/unolegends/model/Carta.java):
 
 ```java
 public final class Carta {

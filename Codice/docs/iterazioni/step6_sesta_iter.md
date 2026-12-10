@@ -1,6 +1,6 @@
 # Step 6 (sesta iterazione) — Legend: cosa è stato fatto e perché
 
-**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](ROADMAP.md), Step 6 · **Diagramma:** [domain_class_diagram.puml](domain_class_diagram.puml) · **Step precedente:** [step5_quinta_iter.md](step5_quinta_iter.md)
+**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](../pianificazione/ROADMAP.md), Step 6 · **Diagramma:** [domain_class_diagram.puml](../domain_class_diagram.puml) · **Step precedente:** [step5_quinta_iter.md](step5_quinta_iter.md)
 
 Lo Step 6 aggiunge i **Legend**. Ogni giocatore sceglie un personaggio, con:
 

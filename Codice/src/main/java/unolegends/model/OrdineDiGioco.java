@@ -4,19 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/**
- * Ordine dei turni: di chi è il turno, in che senso si gira e chi viene dopo.
- *
- * <p>GRASP <b>Information Expert</b>: ha tutti i dati dell'ordine (giocatori, indice
- * del giocatore di turno, senso, salto e turni extra in sospeso), quindi è l'unico a
- * calcolarlo. In particolare "chi viene dopo" lo calcola solo
- * {@link #trovaProssimoIndice}: nessun altro scrive {@code (i ± 1) % n}. Lo crea e lo
- * possiede {@link Partita} (Creator), che decide <i>quando</i> il turno passa; questa
- * classe decide <i>a chi</i>.</p>
- *
- * <p>Il giocatore congelato è "come se non ci fosse": non è il prossimo, non conta
- * fra i partecipanti e il suo turno viene consumato in {@link #avanzaDiUno()}.</p>
- */
 final class OrdineDiGioco {
     private final List<Giocatore> giocatori;
     private final RegistroEventi registro;
@@ -27,9 +14,13 @@ final class OrdineDiGioco {
     /** Turni in più del giocatore di turno (Salta tutti, Double card); contatore perché si sommano. */
     private int turniExtra;
 
+
+
     /**
-     * L'indice parte dall'ultimo giocatore, così il primo avanzamento (alla chiusura del
-     * turno della carta iniziale) porta il turno al primo.
+     * Ordine dei turni della partita: chi è di turno, senso di gioco, salti e turni extra.
+     *
+     * <p>È package-private di proposito: la usa solo {@link Partita}, che la crea e le delega.
+     * Gli effetti (in {@code model.effetti}) non la vedono e devono passare da {@code Partita}.</p>
      */
     OrdineDiGioco(List<Giocatore> giocatori, RegistroEventi registro) {
         this.giocatori = List.copyOf(giocatori);
@@ -54,11 +45,6 @@ final class OrdineDiGioco {
         indiceAttivo = 0;
     }
 
-    /**
-     * Chi giocherà davvero dopo il giocatore di turno, senza avanzare: lo usano gli
-     * effetti sul "successivo" (+2, Blocca). Salta i congelati, quindi con 2 giocatori e
-     * l'avversario congelato il prossimo è chi gioca.
-     */
     Giocatore getProssimo() {
         return giocatori.get(trovaProssimoIndice(indiceAttivo, Giocatore::partecipaAiTurni));
     }
@@ -79,10 +65,6 @@ final class OrdineDiGioco {
         return (int) giocatori.stream().filter(Giocatore::partecipaAiTurni).count();
     }
 
-    /**
-     * Inverte il senso di gioco. Con due soli partecipanti invertire il senso equivale a
-     * far saltare il turno all'altro (regola ufficiale, vale in tutte le modalità).
-     */
     void invertiSenso() {
         sensoOrario = !sensoOrario;
         registro.registra(EventoPartita.sensoInvertito(this.getAttivo()));
@@ -142,16 +124,6 @@ final class OrdineDiGioco {
         }
     }
 
-    /**
-     * Unico punto che calcola "chi viene dopo": da {@code daIndice} avanza nel senso di
-     * gioco fino al primo giocatore che soddisfa il criterio. Il criterio è
-     * {@link Giocatore#isInGioco()} per l'avanzamento vero (che poi consuma i turni dei
-     * congelati) e {@link Giocatore#partecipaAiTurni()} per sapere chi giocherà davvero.
-     *
-     * <p>Il giro arriva fino a {@code daIndice} compreso: se nessun altro soddisfa il
-     * criterio il prossimo è lui stesso; se nessuno lo soddisfa restituisce
-     * {@code daIndice} (succede solo a partita finita).</p>
-     */
     private int trovaProssimoIndice(int daIndice, Predicate<Giocatore> criterio) {
         int numeroGiocatori = giocatori.size();
         int passo = sensoOrario ? 1 : -1;

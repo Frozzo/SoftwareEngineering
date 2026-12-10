@@ -150,6 +150,7 @@ Attore (Utente)
   2. `MazzoFactory` restituisce un solo tipo **concreto** (`Mazzo`), mentre nelle slide *Abstract Factory* restituisce una *famiglia di prodotti astratti* tipizzati a interfacce.
 - **Riferimento alle fonti:** **Singleton** (`23-DesignPatternForPOS.pdf`, `24-Chap26.pdf`) e **Abstract Factory** (`22-DesignPatterns.pdf`).
 - **Soluzione consigliata:** Scelta valida in Java moderno, ma in sede d'esame va **giustificata esplicitamente** (eager init thread-safe garantita dal classloader JVM; `MazzoFactory` come Factory polimorfica di configurazioni di `Mazzo`), oppure allineata allo schema delle slide se la docente richiede aderenza letterale.
+- **Esito (2026-12-10):** il Singleton, prima allineato alle slide (Step 3 delle slide, scelta 3.C), è stato **tolto**: le factory sono senza stato e l'enum `ModalitaDiGioco` ne crea già un'istanza sola, quindi il pattern era ridondante. Motivazione completa in [`refactoring_singleton.md`](../refactoring/refactoring_singleton.md). Il punto 2 resta risolto chiamando `MazzoFactory` *Factory polimorfica*.
 
 ---
 

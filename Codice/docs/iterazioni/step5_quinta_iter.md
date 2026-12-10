@@ -1,6 +1,6 @@
 # Step 5 (quinta iterazione) — Stacking: cosa è stato fatto e perché
 
-**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](ROADMAP.md), Step 5 · **Diagramma:** [domain_class_diagram.puml](domain_class_diagram.puml) · **Step precedente:** [step4_quarta_iter.md](step4_quarta_iter.md)
+**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](../pianificazione/ROADMAP.md), Step 5 · **Diagramma:** [domain_class_diagram.puml](../domain_class_diagram.puml) · **Step precedente:** [step4_quarta_iter.md](step4_quarta_iter.md)
 
 Lo Step 5 aggiunge lo **stacking**: chi riceve una carta di pesca può rispondere con una carta di pesca di valore uguale o superiore. Le carte si accumulano e chi non risponde le pesca tutte, perdendo il turno.
 

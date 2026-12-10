@@ -11,7 +11,7 @@
 
 Questo documento riassume **cosa** implementare, in **che ordine**, **come**, quali **alternative** sono state considerate e quale è **consigliata**.
 I dettagli di design più approfonditi sono in [`refactoring_e_update_soluzioni.md`](refactoring_e_update_soluzioni.md).
-Le regole di gioco e le decisioni prese sono in [`CLAUDE.md`](../../CLAUDE.md), alla sezione "Funzionalità future".
+Le regole di gioco e le decisioni prese sono in [`CLAUDE.md`](../../../CLAUDE.md), alla sezione "Funzionalità future".
 
 ---
 
@@ -24,7 +24,7 @@ Le regole di gioco e le decisioni prese sono in [`CLAUDE.md`](../../CLAUDE.md), 
    - `Ieffetto`, per gli effetti delle carte e delle abilità;
    - le abilità passive.
 4. **Tutte le pesche forzate passano da un solo punto,** `Partita.applicaPescaForzata(...)`. Già fatto nello Step 1.
-5. **A ogni step si aggiornano** il README tecnico, il diagramma delle classi e [`CLAUDE.md`](../../CLAUDE.md).
+5. **A ogni step si aggiornano** il README tecnico, il diagramma delle classi e [`CLAUDE.md`](../../../CLAUDE.md).
 
 ## Panoramica
 
@@ -60,7 +60,7 @@ Scelte approvate: **A1** (gli effetti ricevono `Partita`), **B1** (`OriginePesca
 
 ## Step 2 — Fasi del turno, input unificato, eventi verso la UI ✅
 
-Fatto. Resoconto completo (cosa è stato fatto e perché): [`step2_seconda_iter.md`](step2_seconda_iter.md).
+Fatto. Resoconto completo (cosa è stato fatto e perché): [`step2_seconda_iter.md`](../iterazioni/step2_seconda_iter.md).
 
 Scelte approvate: **2.A2** (enum `FaseTurno`), **2.B4** (registro eventi tipizzato al posto dell'Observer). La frase delle richieste di input la scrive il controller (non la CLI), come per gli eventi.
 
@@ -118,7 +118,7 @@ C'era anche un difetto: `pescaCarta()` non controllava `effettoInizialeInAttesa`
 
 ## Step 3 — N giocatori, giocatori eliminati, configurazione e menu ✅
 
-Fatto. Resoconto completo (cosa è stato fatto e perché): [`step3_terza_iter.md`](step3_terza_iter.md).
+Fatto. Resoconto completo (cosa è stato fatto e perché): [`step3_terza_iter.md`](../iterazioni/step3_terza_iter.md).
 
 Scelte approvate:
 - **3.A rivista: "modalità + opzioni".** Le modalità sono due e lo resteranno; ciò che crescerà sono le regole. Quindi:
@@ -175,7 +175,7 @@ Il piano originale, per confronto:
 
 ## Step 4 — Modalità No Mercy: regole e carte ✅
 
-Fatto. Resoconto completo (cosa è stato fatto, perché, e tutte le scelte prese con il team): [`step4_quarta_iter.md`](step4_quarta_iter.md).
+Fatto. Resoconto completo (cosa è stato fatto, perché, e tutte le scelte prese con il team): [`step4_quarta_iter.md`](../iterazioni/step4_quarta_iter.md).
 
 Scelte approvate, in sintesi:
 - **4.A — mazzo:** composizione ufficiale scritta in `NoMercyMazzoFactory`, in un unico punto (non cambierà). Sono 168 carte:
@@ -221,7 +221,7 @@ Il piano originale, per confronto:
 | **Jolly roulette colore** | `EffettoRoulette`: chi gioca sceglie il colore (decisione presa); il successivo pesca una carta alla volta finché esce quel colore, tiene tutto e salta il turno; `OriginePesca.ROULETTE`; il controllo dei 25 carte avviene **durante** la pesca |
 
 Modifiche necessarie al modello delle carte:
-- ~~`CartaNumero` oggi crea `Effetto_Nullo` da sola. Va aggiunto un costruttore che riceve l'effetto.~~ **Già risolto:** `CartaNumero` e `CartaSpeciale` sono state unificate in un'unica classe `Carta` (vedi [`step3_terza_iter.md`](step3_terza_iter.md), §8). La factory No Mercy crea lo 0 e il 7 con `new Carta(colore, valore, effetto)`.
+- ~~`CartaNumero` oggi crea `Effetto_Nullo` da sola. Va aggiunto un costruttore che riceve l'effetto.~~ **Già risolto:** `CartaNumero` e `CartaSpeciale` sono state unificate in un'unica classe `Carta` (vedi [`step3_terza_iter.md`](../iterazioni/step3_terza_iter.md), §8). La factory No Mercy crea lo 0 e il 7 con `new Carta(colore, valore, effetto)`.
 - Nuovi valori in `ValoreCarta`: `SCARTA_TUTTO`, `SALTA_TUTTI`, `CAMBIO_GIRO_PIU_QUATTRO`, `PIU_SEI`, `PIU_DIECI`, `ROULETTE`.
 
 ### Casi limite da gestire
@@ -254,7 +254,7 @@ Il mazzo ufficiale ha 168 carte, ma le quantità per tipo non le abbiamo trovate
 
 ## Step 5 — Stacking (+2 / +4 / +6 / +10) ✅
 
-Fatto. Resoconto completo (cosa è stato fatto, perché, e tutte le scelte prese con il team): [`step5_quinta_iter.md`](step5_quinta_iter.md).
+Fatto. Resoconto completo (cosa è stato fatto, perché, e tutte le scelte prese con il team): [`step5_quinta_iter.md`](../iterazioni/step5_quinta_iter.md).
 
 Scelte approvate, in sintesi:
 - **5.A — valore di pesca:** metodo `default int getValorePenalita()` in `Ieffetto` (0 di default; `EffettoComposito` somma), **non** un attributo di `ValoreCarta` come proposto sotto: il numero di carte è già scritto nell'effetto, così non sta in due punti.
@@ -317,7 +317,7 @@ Se a questo punto gli `if` sulle fasi in `Partita` sono troppi, questo è il mom
 
 ## Step 6 — Legend ✅
 
-Fatto. Resoconto completo (cosa è stato fatto, perché, alternative scartate e tutte le scelte prese con il team): [`step6_sesta_iter.md`](step6_sesta_iter.md).
+Fatto. Resoconto completo (cosa è stato fatto, perché, alternative scartate e tutte le scelte prese con il team): [`step6_sesta_iter.md`](../iterazioni/step6_sesta_iter.md).
 
 Scelte approvate, in sintesi:
 - **Sei Legend con coppie fisse** passiva + attiva: La Roccia (immune al +2 singolo / Il Castigatore), Il Mercante (Salesman / Gifted card), Il Fantasma (Ghost / Scambia mazzo), Il Daltonico (rosso ↔ verde / Arcobaleno), Il Freezer (Pelle di ghiaccio / Congela), L'Acrobata (Doppia pesca / Double card).
@@ -413,7 +413,7 @@ Durante la partita la CLI mostra il Legend di ogni giocatore e il cooldown, e ag
 - **Bilanciamento** dei cooldown.
 - **Documentazione:**
   - diagrammi aggiornati (classi e sequenza);
-  - [`roles_and_patterns.md`](roles_and_patterns.md) riallineato al codice;
+  - [`roles_and_patterns.md`](../architettura/roles_and_patterns.md) riallineato al codice;
   - artefatti UP (Use Case, Glossario) aggiornati con Legend e No Mercy.
 
 ---
@@ -443,7 +443,7 @@ Durante la partita la CLI mostra il Legend di ogni giocatore e il cooldown, e ag
 | Strategy | `RegoleDiGioco` (vittoria, sconfitta, compatibilità, pesca, penalità UNO, fine partita normale/Endless, accumulo), `Ieffetto` |
 | Composite | `EffettoComposito` (+4, Jolly +6/+10, cambio giro +4) |
 | Null Object | `Effetto_Nullo`, `PassivaNulla` |
-| Abstract Factory + Singleton | `MazzoFactory`, `StandardMazzoFactory`, `NoMercyMazzoFactory` |
+| Factory polimorfica (Singleton tolto il 2026-12-10, vedi `refactoring_singleton.md`) | `MazzoFactory`, `StandardMazzoFactory`, `NoMercyMazzoFactory` |
 | Builder | non usato per ora (vedi scelta 3.B, confermata allo Step 5); candidato `RegoleDiGioco` allo Step 6 |
 | State (opzionale) | fasi del turno di `Partita`: allo Step 5 si è restati all'enum `FaseTurno`; da rivalutare allo Step 6 |
 | Protected Variations / Information Expert / Coordinator (GRASP) | `RegoleDiGioco`, effetti, `Partita` |

@@ -1,6 +1,6 @@
 # Step 5 — Razionalizzazione della validazione del Setup e separazione dalla CLI
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[M4]`) · **Step precedente:** [`step4_deduplicazione_regole_pesca_e_passive.md`](step4_deduplicazione_regole_pesca_e_passive.md) · **Step successivo:** [`step6_eventi_coesi_polimorfici.md`](step6_eventi_coesi_polimorfici.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[M4]`) · **Step precedente:** [`step4_deduplicazione_regole_pesca_e_passive.md`](step4_deduplicazione_regole_pesca_e_passive.md) · **Step successivo:** [`step6_eventi_coesi_polimorfici.md`](step6_eventi_coesi_polimorfici.md)
 
 Questo step risolve l'incongruenza di **Gravità MEDIA `[M4]`** nel caso d'uso *Configura Partita*, eliminando:
 1. la regola di default sui nomi giocatori (`"Giocatore" + i`) oggi cablata dentro la vista `SetupCli` (che rende irraggiungibile `ErroreConfigurazione.NOME_VUOTO`);

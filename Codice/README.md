@@ -13,7 +13,7 @@ javac -d out (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName
 java -cp out unolegends.ui.UnoLegendsCli
 ```
 
-La CLI apre un **menu di setup** (modalità, opzioni come Endless, numero di giocatori da 2 a 6 e nomi) e poi avvia una partita hotseat con mazzo standard (108 carte). Dallo Step 3; dettagli e motivazioni in [`docs/step3_terza_iter.md`](docs/step3_terza_iter.md).
+La CLI apre un **menu di setup** (modalità, opzioni come Endless, numero di giocatori da 2 a 6 e nomi) e poi avvia una partita hotseat con mazzo standard (108 carte). Dallo Step 3; dettagli e motivazioni in [`docs/iterazioni/step3_terza_iter.md`](docs/iterazioni/step3_terza_iter.md).
 
 ---
 
@@ -66,7 +66,7 @@ Il sistema è organizzato in **4 macro-strati / 5 package** con separazione nett
 
 ### 3.1 Package `unolegends.ui`
 
-La CLI è divisa come il controller e la GUI: una classe per caso d'uso più una per l'input (dettagli e motivazioni in `docs/refactoring_cli.md`). Solo `UnoLegendsCli` è pubblica; le altre sono package-private.
+La CLI è divisa come il controller e la GUI: una classe per caso d'uso più una per l'input (dettagli e motivazioni in `docs/refactoring/refactoring_cli.md`). Solo `UnoLegendsCli` è pubblica; le altre sono package-private.
 
 - **`UnoLegendsCli`** (`final class`, costruttore privato, entrypoint `main`): menu iniziale (`0` nuova partita, `1` esce), poi `new SetupCli(input).configura()` e `new PartitaCli(controller, input).gioca()`.
 - **`SetupCli`** (caso d'uso *Configura partita*, gemello di `PannelloSetup`): `configura()` chiede modalità, una domanda sì/no per ogni opzione configurabile, numero e nomi dei giocatori e, se servono, i Legend; se `ImpostazioniPartita.verificaImpostazioni` rifiuta le scelte mostra il motivo e ripete. Restituisce l'`UnoLegendsGame` creato da `avviaPartita`.
@@ -90,7 +90,7 @@ Per la GUI e per la CLI il DTO espone le carte come tipo interno `StatoPartitaDt
 
 ### 3.2 Package `unolegends.controller`
 
-Dal refactoring del 2026-11-30 il package ha **un controller per caso d'uso** più due classi di supporto (dettagli e motivazioni in `docs/refactoring_controller.md`).
+Dal refactoring del 2026-11-30 il package ha **un controller per caso d'uso** più due classi di supporto (dettagli e motivazioni in `docs/refactoring/refactoring_controller.md`).
 
 - **`ImpostazioniPartita`** *(GRASP Controller del caso d'uso "Configura partita")*: classe `final` con soli metodi statici, solo stringhe verso la UI.
   - `getModalitaDisponibili() : List<String>`, `getOpzioniConfigurabili(String modalita) : List<String>` (le opzioni obbligatorie della modalità non compaiono) e `descriviOpzione(String) : String`;
@@ -157,7 +157,7 @@ Dal refactoring del 2026-11-30 il package ha **un controller per caso d'uso** pi
 
 ### 3.4 Package `unolegends.model.effetti` e `unolegends.model.legend` — Effetti, Legend e Interazione
 
-Dal 2026-12-02 gli effetti (`IEffetto`, `EffettoConBersaglio` e tutte le classi `Effetto*` in `PascalCase`) stanno nel sottopackage `unolegends.model.effetti`, mentre `Legend`, `AbilitaAttiva`, `IPassiva` e le classi `Passiva*` stanno in `unolegends.model.legend`. `RichiestaInput`, `TipoRichiesta`, `AzioneInAttesa` ed `EventoPartita` restano in `unolegends.model`. Poiché in Java un sottopackage è un package distinto, i metodi di `Partita` (e di `Giocatore`, `EventoPartita`, `AbilitaAttiva`) usati dagli effetti e dalle passive sono `public`; per convenzione li chiamano solo il model, gli effetti e le passive, mai il controller (motivazioni in `docs/refactoring_package.md` e `docs/refactoring_slide/step7_incapsulamento_contesto_effetti.md`).
+Dal 2026-12-02 gli effetti (`IEffetto`, `EffettoConBersaglio` e tutte le classi `Effetto*` in `PascalCase`) stanno nel sottopackage `unolegends.model.effetti`, mentre `Legend`, `AbilitaAttiva`, `IPassiva` e le classi `Passiva*` stanno in `unolegends.model.legend`. `RichiestaInput`, `TipoRichiesta`, `AzioneInAttesa` ed `EventoPartita` restano in `unolegends.model`. Poiché in Java un sottopackage è un package distinto, i metodi di `Partita` (e di `Giocatore`, `EventoPartita`, `AbilitaAttiva`) usati dagli effetti e dalle passive sono `public`; per convenzione li chiamano solo il model, gli effetti e le passive, mai il controller (motivazioni in `docs/refactoring/refactoring_package.md` e `docs/refactoring_slide/step7_incapsulamento_contesto_effetti.md`).
 
 - **`IEffetto`** *(interfaccia Strategy / Command per gli effetti delle carte)*:
   - `void attivaEffetto(Partita partita)` (astratto).
@@ -205,8 +205,8 @@ Dal 2026-12-02 gli effetti (`IEffetto`, `EffettoConBersaglio` e tutte le classi 
 ### 3.5 Package `unolegends.model` — Factory e Contenitore Regole
 
 - **`MazzoFactory`** *(Factory polimorfica)*: interfaccia con `Mazzo creaMazzo()`.
-- **`StandardMazzoFactory`** *(Concrete Factory + Singleton)*:
-  - Singleton canonico con *lazy initialization* (`private static StandardMazzoFactory instance;`, costruttore `protected`, `public static synchronized getInstance()`).
+- **`StandardMazzoFactory`** *(Concrete Factory)*:
+  - Non è un Singleton (scelta del 2026-12-10, motivata in [`docs/refactoring/refactoring_singleton.md`](docs/refactoring/refactoring_singleton.md)): la factory è senza stato e l'unica istanza la crea l'enum `ModalitaDiGioco` (`new StandardMazzoFactory()`).
   - `creaMazzo()` costruisce **108 carte** e chiama `mazzo.mischia()`:
     - Per ciascuno dei 4 colori (`ROSSO`, `GIALLO`, `VERDE`, `BLU`):
       - 1 copia di `0` (`Carta` senza effetto)
@@ -219,7 +219,7 @@ Dal 2026-12-02 gli effetti (`IEffetto`, `EffettoConBersaglio` e tutte le classi 
       - 4 copie di `CAMBIA_COLORE` (`EffettoCambiaColore`)
       - 4 copie di `PIU_QUATTRO` (`EffettoComposito([EffettoCambiaColore, EffettoPescataCarte(4, PIU_QUATTRO)])`)
     - Totale complessivo: **108 carte**.
-- **`NoMercyMazzoFactory`** *(Concrete Factory + Singleton, Step 4)*: **168 carte**, Singleton canonico lazy `synchronized`; composizione scritta in un unico punto con costanti con nome; `creaMazzo()` controlla il totale.
+- **`NoMercyMazzoFactory`** *(Concrete Factory, Step 4)*: **168 carte**, creata come la Standard dall'enum `ModalitaDiGioco`; composizione scritta in un unico punto con costanti con nome, con la stessa struttura della Standard (un ciclo `for` per gruppo di carte, una `new Carta(...)` a ogni giro).
     - Per ciascuno dei 4 colori: 2 copie di ogni numero 0–9 (lo 0 con `EffettoPassaMani`, il 7 con `EffettoScambiaMano`, gli altri senza effetto) → 80 numeriche;
       3 blocca turno, 3 cambia giro, 3 `+2`, 2 `+4` colorati, 3 scarta tutto, 2 salta tutti → 64 azioni colorate.
     - Jolly: 8 `+4 cambio giro`, 8 roulette colore, 4 `+6`, 4 `+10` → 24.
@@ -274,7 +274,7 @@ Dal 2026-12-02 gli effetti (`IEffetto`, `EffettoConBersaglio` e tutte le classi 
 
 ### 3.7 Legend (Step 6)
 
-Resoconto completo e scelte: [`docs/step6_sesta_iter.md`](docs/step6_sesta_iter.md).
+Resoconto completo e scelte: [`docs/iterazioni/step6_sesta_iter.md`](docs/iterazioni/step6_sesta_iter.md).
 
 - **`Legend`** *(enum di soli dati)*: `ROCCIA`, `MERCANTE`, `FANTASMA`, `DALTONICO`, `FREEZER`, `ACROBATA`. Ogni valore collega una passiva (`IPassiva`), l'effetto dell'abilità attiva (`IEffetto`) e il cooldown. Nomi e descrizioni li scrive il controller.
 - **`IPassiva`** *(interfaccia con metodi `default`)*: gli hook `annullaPenalitaPesca`, `modificaPescaForzata`, `consenteGiocata`, `isBersagliabile`, `isImmuneAlBlocca`, `getCarteTraCuiScegliereInPesca`. Il default non cambia nulla; ogni passiva ridefinisce solo il suo: `PassivaRoccia`, `PassivaSalesman`, `PassivaGhost`, `PassivaDaltonico`, `PassivaPelleDiGhiaccio`, `PassivaDoppiaPesca`, più la temporanea `PassivaColoreLibero` (Arcobaleno).
@@ -458,7 +458,7 @@ La CLI non deduce più la fase combinando flag: la legge dal model.
    - Chiama `pescaSingola(bersaglio)` quel numero di volte, fermandosi se mazzo e scarti sono esauriti.
    - Registra **un** evento `PESCA_FORZATA` con le carte effettivamente pescate e l'origine.
 2. **Avanzamento turno**:
-   - Lo gestisce `OrdineDiGioco` (dal 2026-11-30; dettagli in `docs/refactoring_partita.md`). L'unico metodo che calcola "chi viene dopo" è il privato `trovaProssimoIndice(daIndice, criterio)`: avanza di ±1 (modulo `n`) nel senso di gioco fino al primo giocatore che soddisfa il criterio (`isInGioco` per l'avanzamento vero, `partecipaAiTurni` per `getProssimo()` e la carta 0).
+   - Lo gestisce `OrdineDiGioco` (dal 2026-11-30; dettagli in `docs/refactoring/refactoring_partita.md`). L'unico metodo che calcola "chi viene dopo" è il privato `trovaProssimoIndice(daIndice, criterio)`: avanza di ±1 (modulo `n`) nel senso di gioco fino al primo giocatore che soddisfa il criterio (`isInGioco` per l'avanzamento vero, `partecipaAiTurni` per `getProssimo()` e la carta 0).
    - `avanza()`: se il giocatore di turno ha un turno extra (ed è in gioco) rigioca lui (evento `TURNO_EXTRA`); altrimenti `avanzaDiUno()` e, se c'è un salto in sospeso, registra `TURNO_SALTATO` e avanza una **seconda volta**. `avanzaDiUno()` consuma i turni dei congelati (evento `TURNO_CONGELATO`).
    - `Partita.cambioGiro()` delega a `invertiSenso()`, che registra `SENSO_INVERTITO` e con **2 partecipanti** segnala anche il salto (regola ufficiale, in entrambe le modalità).
    - Penalità delle carte di pesca (Step 5): `applicaPenalitaPesca(n, origine)` (`public`, per gli effetti) chiede `regole.isAccumuloAttivo()`. Se no, `applicaPescaForzata(getProssimoGiocatore(), n, origine)` + `segnalaSaltoTurno()`; se sì, `accumulo = Accumulo.apri(...)` oppure `accumulo.aggiungi(n)` ed evento `ACCUMULO_AUMENTATO`, senza pescare né saltare.
@@ -477,7 +477,7 @@ La CLI non deduce più la fase combinando flag: la legge dal model.
 | **Information Expert** | GRASP | `Giocatore`, `Mazzo`, `PilaDegliScarti`, `FaseTurno`, `EffettoCambiaColore` | Ogni classe gestisce i dati di cui è esperta (mano, deck, scarti, fasi valide, validazione colore). |
 | **Creator / Simple Factory** | GRASP / GoF | `PartitaFactory`, `RegoleFactory` | Centralizza la costruzione di `Partita` e delle strategie concrete (`unolegends.model.rules.impl`), isolando `RegoleDiGioco`. |
 | **Factory polimorfica** | GoF | `MazzoFactory`, `StandardMazzoFactory`, `NoMercyMazzoFactory` | Astrae la creazione del `Mazzo` configurato per la modalità scelta. |
-| **Singleton** | GoF | `StandardMazzoFactory`, `NoMercyMazzoFactory` | Garantisce un'unica istanza per ciascuna factory di mazzo (lazy initialization `synchronized`, costruttore `protected`). |
+| ~~Singleton~~ (scartato) | GoF | — | Valutato per `StandardMazzoFactory` / `NoMercyMazzoFactory` e tolto il 2026-12-10: le factory sono senza stato e l'enum `ModalitaDiGioco` ne crea già un'istanza sola (vedi [`docs/refactoring/refactoring_singleton.md`](docs/refactoring/refactoring_singleton.md)). |
 | **Strategy / Protected Variations** | GoF / GRASP | `RegoleDiGioco`, `IStrategia*`, `IEffetto` | Rende intercambiabili compatibilità carte, pesca, vittoria, sconfitta, penalità UNO, fine partita (normale/Endless), stacking (Step 5) ed effetti delle carte. |
 | **Composite** | GoF | `EffettoComposito` | Compone più `IEffetto` in sequenza trattandoli come un unico `IEffetto` (`+4`, `+4 cambio giro`, `+6`, `+10`). |
 | **Null Object** | Design Pattern | `EffettoNullo` | Evita controlli `if (effetto != null)` sulle carte numeriche e permette di avere una sola classe `Carta`. |

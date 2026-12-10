@@ -36,27 +36,17 @@ public class Mazzo {
         carte.addAll(listaTemporanea);
     }
     /**
-     * Aggiunge delle carte al mazzo e lo rimescola. Serve quando un giocatore
-     * viene eliminato: le sue carte tornano subito in circolo, così il mazzo non
-     * si esaurisce (decisione del progetto, diversa dalla regola ufficiale).
+     * usato quando un giocatore viene eliminato e le sue carte tornano nel mazzo
      */
     public void aggiungiCarteERimescola(Collection<Carta> nuoveCarte) {
         carte.addAll(nuoveCarte);
         mischia();
     }
 
-    /**
-     * Mette una carta in fondo al mazzo, senza rimescolare: sarà l'ultima a essere
-     * pescata. Serve alla passiva Doppia pesca (Step 6): la carta non tenuta torna in
-     * fondo, così non si ripesca subito (decisione presa).
-     */
     public void aggiungiInFondo(Carta carta) {
         carte.addLast(carta);
     }
 
-    /**
-     * Ricostituisce e mescola il mazzo usando gli scarti, preservando la carta in cima.
-     */
     public void rimescolaDaScarti(PilaDegliScarti pilaDegliScarti) {
         List<Carta> carteDaRimescolare = pilaDegliScarti.estraiCartePerRimescolamento();
         carte.addAll(carteDaRimescolare);

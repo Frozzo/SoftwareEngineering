@@ -4,14 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Registro "pull" degli {@link EventoPartita}: chi si accorge che è successo qualcosa
- * lo registra, il controller li preleva dopo ogni comando.
- *
- * <p>È separato da {@link Partita} perché non è solo lei a registrare eventi: anche
- * {@link OrdineDiGioco} lo fa (turno saltato, turno extra, congelato). Con un registro
- * condiviso nessuno ha bisogno di un riferimento all'indietro a {@code Partita}.</p>
- */
+
 final class RegistroEventi {
     private final List<EventoPartita> eventi = new ArrayList<>();
 

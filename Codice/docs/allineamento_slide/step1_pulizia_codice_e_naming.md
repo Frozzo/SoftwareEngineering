@@ -1,6 +1,6 @@
 # Step 1 — Pulizia del codice morto e uniformazione delle Naming Convention
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[B1]`, `[B2]`) · **Step successivo:** [`step2_separazione_ansi_model_view.md`](step2_separazione_ansi_model_view.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[B1]`, `[B2]`) · **Step successivo:** [`step2_separazione_ansi_model_view.md`](step2_separazione_ansi_model_view.md)
 
 Questo primo step prepara la base di codice per tutti i refactoring successivi senza alterare alcuna regola di business: elimina metodi, costanti enum, overload e commenti obsoleti non più referenziati (`[B1]`) e uniforma i nomi delle classi e interfacce degli effetti che ancora usavano `snake_case` o capitalizzazione incoerente (`[B2]`).
 

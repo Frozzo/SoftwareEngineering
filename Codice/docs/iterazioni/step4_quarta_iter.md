@@ -1,6 +1,6 @@
 # Step 4 (quarta iterazione) — Modalità No Mercy: cosa è stato fatto e perché
 
-**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](ROADMAP.md), Step 4 · **Diagramma:** [domain_class_diagram.puml](domain_class_diagram.puml) · **Step precedente:** [step3_terza_iter.md](step3_terza_iter.md)
+**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](../pianificazione/ROADMAP.md), Step 4 · **Diagramma:** [domain_class_diagram.puml](../domain_class_diagram.puml) · **Step precedente:** [step3_terza_iter.md](step3_terza_iter.md)
 
 Lo Step 4 aggiunge la seconda modalità di gioco, **No Mercy**, che dal menu di setup si sceglie accanto a Standard e si combina con l'opzione Endless. Comprende:
 - un mazzo da 168 carte con sei tipi di carta nuovi;
@@ -82,17 +82,17 @@ Gli effetti nuovi non devono ricordarsi niente, e `Partita` non conosce gli effe
 
 | Enum | Valori nuovi |
 |---|---|
-| [`ValoreCarta`](../src/main/java/unolegends/model/ValoreCarta.java) | `SCARTA_TUTTO`, `SALTA_TUTTI`, `CAMBIO_GIRO_PIU_QUATTRO` ("+4 cambio giro"), `PIU_SEI`, `PIU_DIECI`, `ROULETTE` ("roulette colore"). Il +4 colorato usa il `PIU_QUATTRO` esistente |
-| [`OriginePesca`](../src/main/java/unolegends/model/OriginePesca.java) | `PIU_SEI`, `PIU_DIECI`, `ROULETTE` |
-| [`TipoEvento`](../src/main/java/unolegends/model/TipoEvento.java) | `MANI_SCAMBIATE`, `MANI_PASSATE`, `CARTE_SCARTATE`, `TURNO_EXTRA` |
+| [`ValoreCarta`](../../src/main/java/unolegends/model/ValoreCarta.java) | `SCARTA_TUTTO`, `SALTA_TUTTI`, `CAMBIO_GIRO_PIU_QUATTRO` ("+4 cambio giro"), `PIU_SEI`, `PIU_DIECI`, `ROULETTE` ("roulette colore"). Il +4 colorato usa il `PIU_QUATTRO` esistente |
+| [`OriginePesca`](../../src/main/java/unolegends/model/OriginePesca.java) | `PIU_SEI`, `PIU_DIECI`, `ROULETTE` |
+| [`TipoEvento`](../../src/main/java/unolegends/model/TipoEvento.java) | `MANI_SCAMBIATE`, `MANI_PASSATE`, `CARTE_SCARTATE`, `TURNO_EXTRA` |
 
-[`EventoPartita`](../src/main/java/unolegends/model/EventoPartita.java) ha un campo in più, `altroGiocatore`, per lo scambio di mani ("Anna scambia la mano con Luca"). Gli eventi si creano sempre con le factory statiche, quindi nessun chiamante è cambiato.
+[`EventoPartita`](../../src/main/java/unolegends/model/EventoPartita.java) ha un campo in più, `altroGiocatore`, per lo scambio di mani ("Anna scambia la mano con Luca"). Gli eventi si creano sempre con le factory statiche, quindi nessun chiamante è cambiato.
 
 **Il compilatore ha fatto da guardia:** aggiunti i valori, la compilazione si è fermata sui tre `switch` esaustivi del controller (nome della modalità, frasi degli eventi, cause di pesca) finché non sono stati scritti i testi relativi. È proprio il motivo per cui quegli `switch` sono esaustivi.
 
 ### 2.2 Il mazzo: `NoMercyMazzoFactory`
 
-[`NoMercyMazzoFactory`](../src/main/java/unolegends/model/NoMercyMazzoFactory.java) è una nuova Concrete Factory dell'Abstract Factory `MazzoFactory`, e un Singleton come `StandardMazzoFactory`.
+[`NoMercyMazzoFactory`](../../src/main/java/unolegends/model/NoMercyMazzoFactory.java) è una nuova Concrete Factory dell'Abstract Factory `MazzoFactory`, e un Singleton come `StandardMazzoFactory`.
 - Le quantità sono costanti con nome: `BLOCCA_TURNO_PER_COLORE = 3`, `JOLLY_ROULETTE = 8`, ecc.
 - `creaMazzo()` lancia un errore se il totale non è 168.
 - Lo 0 e il 7 sono normali `Carta` con un effetto. È il vantaggio del refactoring della carta unica fatto nello Step 3 (§8 di [step3_terza_iter.md](step3_terza_iter.md)): non è servita nessuna classe di carta nuova né un costruttore speciale.
@@ -103,7 +103,7 @@ Gli effetti nuovi non devono ricordarsi niente, e `Partita` non conosce gli effe
 | +4 cambio giro | `[Effetto_Cambia_colore, Effetto_cambio_giro, Effetto_pescata_carte(4, PIU_QUATTRO)]`: l'ordine conta, perché si pesca dopo il cambio di senso |
 | +6 / +10 | `[Effetto_Cambia_colore, Effetto_pescata_carte(6/10, PIU_SEI/PIU_DIECI)]` |
 
-[`ModalitaDiGioco`](../src/main/java/unolegends/model/ModalitaDiGioco.java) ha il nuovo valore `NO_MERCY(NoMercyMazzoFactory.getInstance(), ...)`. Il menu lo mostra da solo, perché elenca le modalità chiedendole al controller.
+[`ModalitaDiGioco`](../../src/main/java/unolegends/model/ModalitaDiGioco.java) ha il nuovo valore `NO_MERCY(NoMercyMazzoFactory.getInstance(), ...)`. Il menu lo mostra da solo, perché elenca le modalità chiedendole al controller.
 
 ### 2.3 Gli effetti nuovi
 
@@ -111,11 +111,11 @@ Tutti nel package `model`, tutti `Ieffetto`. Hanno nomi coerenti (`EffettoXxx`, 
 
 | Effetto | Carta | Cosa fa |
 |---|---|---|
-| [`EffettoScambiaMano`](../src/main/java/unolegends/model/EffettoScambiaMano.java) | 7 | Chiede `SCELTA_GIOCATORE` fra gli avversari in gioco, poi scambia le due mani. Se la 7 è l'unica carta in mano non chiede nulla e non scambia (decisione 9) |
-| [`EffettoPassaMani`](../src/main/java/unolegends/model/EffettoPassaMani.java) | 0 | Ogni giocatore in gioco passa la mano al successivo nel senso di gioco. L'ordine glielo dà `Partita.getGiocatoriInGiocoNelSensoDiGioco()`. Chi è terminato o eliminato non partecipa |
-| [`EffettoScartaColore`](../src/main/java/unolegends/model/EffettoScartaColore.java) | Scarta tutto | Toglie dalla mano tutte le carte del colore attivo e le mette negli scarti sotto la cima (`Partita.scartaSottoLaCima` → `PilaDegliScarti.inserisciSottoLaCima`) |
-| [`EffettoTurnoExtra`](../src/main/java/unolegends/model/EffettoTurnoExtra.java) | Salta tutti | Chiede a `Partita` un turno extra (`concediTurnoExtra`) |
-| [`EffettoRoulette`](../src/main/java/unolegends/model/EffettoRoulette.java) | Roulette | Riusa `Effetto_Cambia_colore` per scegliere e applicare il colore, poi fa pescare la vittima con `applicaPescaFinoA` e le fa saltare il turno |
+| [`EffettoScambiaMano`](../../src/main/java/unolegends/model/EffettoScambiaMano.java) | 7 | Chiede `SCELTA_GIOCATORE` fra gli avversari in gioco, poi scambia le due mani. Se la 7 è l'unica carta in mano non chiede nulla e non scambia (decisione 9) |
+| [`EffettoPassaMani`](../../src/main/java/unolegends/model/EffettoPassaMani.java) | 0 | Ogni giocatore in gioco passa la mano al successivo nel senso di gioco. L'ordine glielo dà `Partita.getGiocatoriInGiocoNelSensoDiGioco()`. Chi è terminato o eliminato non partecipa |
+| [`EffettoScartaColore`](../../src/main/java/unolegends/model/EffettoScartaColore.java) | Scarta tutto | Toglie dalla mano tutte le carte del colore attivo e le mette negli scarti sotto la cima (`Partita.scartaSottoLaCima` → `PilaDegliScarti.inserisciSottoLaCima`) |
+| [`EffettoTurnoExtra`](../../src/main/java/unolegends/model/EffettoTurnoExtra.java) | Salta tutti | Chiede a `Partita` un turno extra (`concediTurnoExtra`) |
+| [`EffettoRoulette`](../../src/main/java/unolegends/model/EffettoRoulette.java) | Roulette | Riusa `Effetto_Cambia_colore` per scegliere e applicare il colore, poi fa pescare la vittima con `applicaPescaFinoA` e le fa saltare il turno |
 
 Tre dettagli di design:
 
@@ -125,12 +125,12 @@ Tre dettagli di design:
 
 ### 2.4 Le regole: `RegoleDiGioco.noMercy(opzioni)`
 
-[`RegoleDiGioco`](../src/main/java/unolegends/model/RegoleDiGioco.java) ha il nuovo metodo statico `noMercy(Set<OpzionePartita>)`, accanto a `standard(...)`, come deciso allo Step 3: niente Builder, un metodo per modalità. Rispetto alla partita normale cambiano due strategie:
+[`RegoleDiGioco`](../../src/main/java/unolegends/model/RegoleDiGioco.java) ha il nuovo metodo statico `noMercy(Set<OpzionePartita>)`, accanto a `standard(...)`, come deciso allo Step 3: niente Builder, un metodo per modalità. Rispetto alla partita normale cambiano due strategie:
 
 | Strategia | Partita normale | No Mercy |
 |---|---|---|
-| Pesca volontaria (`IStrategiaPesca`) | `StrategiaPescaSingola` | [`StrategiaPescaFinoAGiocabile`](../src/main/java/unolegends/domain/rules/impl/StrategiaPescaFinoAGiocabile.java): pesca finché la carta è giocabile, o finché il mazzo è esaurito, o finché si arriva a 25 carte |
-| Sconfitta (`IStrategiaCondizioneSconfitta`) | `StrategiaSconfittaStandard` (mai) | [`StrategiaSconfittaNoMercy(25)`](../src/main/java/unolegends/domain/rules/impl/StrategiaSconfittaNoMercy.java): la soglia è un parametro |
+| Pesca volontaria (`IStrategiaPesca`) | `StrategiaPescaSingola` | [`StrategiaPescaFinoAGiocabile`](../../src/main/java/unolegends/domain/rules/impl/StrategiaPescaFinoAGiocabile.java): pesca finché la carta è giocabile, o finché il mazzo è esaurito, o finché si arriva a 25 carte |
+| Sconfitta (`IStrategiaCondizioneSconfitta`) | `StrategiaSconfittaStandard` (mai) | [`StrategiaSconfittaNoMercy(25)`](../../src/main/java/unolegends/domain/rules/impl/StrategiaSconfittaNoMercy.java): la soglia è un parametro |
 
 L'opzione Endless vale per entrambe le modalità: la scelta della strategia di fine partita è un metodo privato comune ai due metodi statici. `PartitaFactory.creaRegole` ha il caso `NO_MERCY -> RegoleDiGioco.noMercy(...)`.
 
@@ -138,7 +138,7 @@ Le strategie sono nuove implementazioni di interfacce che esistevano dallo Step 
 
 ### 2.5 Cosa è cambiato in `Partita`
 
-[`Partita`](../src/main/java/unolegends/model/Partita.java) non contiene nessun riferimento ai nuovi effetti o alla No Mercy. Le modifiche sono **regole generali**, valide per qualunque effetto.
+[`Partita`](../../src/main/java/unolegends/model/Partita.java) non contiene nessun riferimento ai nuovi effetti o alla No Mercy. Le modifiche sono **regole generali**, valide per qualunque effetto.
 
 **a) Mercy rule: `verificaEliminazioni()`.** Elimina chi ha raggiunto la soglia di eliminazione. Si chiama **solo in punti sicuri**, dopo che un effetto o una pesca sono stati applicati per intero:
 - dopo l'effetto in `completaGiocata`;
@@ -187,7 +187,7 @@ In No Mercy la prima carta scoperta potrebbe essere una 7, uno 0, una Scarta tut
 
 ### 2.7 Controller e CLI
 
-- [`UnoLegendsGame`](../src/main/java/unolegends/controller/UnoLegendsGame.java):
+- [`UnoLegendsGame`](../../src/main/java/unolegends/controller/UnoLegendsGame.java):
   - nome della modalità "No Mercy";
   - frasi dei nuovi eventi, per esempio "Sara scambia la mano con Luca.", "Anna scarta 3 carte di colore verde.", "Tutti saltano il turno: Marco gioca ancora.";
   - cause di pesca "per un +6", "per un +10", "con la roulette".

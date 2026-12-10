@@ -1,6 +1,6 @@
 # UnoLegends — Mappatura Ruoli, Layer e Pattern
 
-Mappatura aggiornata delle classi, dei layer architetturali e dei pattern adottati nel codice post-refactoring (`Step 1`–`6` di `docs/refactoring_slide/`).
+Mappatura aggiornata delle classi, dei layer architetturali e dei pattern adottati nel codice post-refactoring (`Step 1`–`6` di `docs/allineamento_slide/`).
 
 ---
 
@@ -19,10 +19,10 @@ Mappatura aggiornata delle classi, dei layer architetturali e dei pattern adotta
    - `ConvertitoreStato` (*Pure Fabrication*): traduce `Partita` nello snapshot immutabile `StatoPartitaDto` (`Fase`, `Carta`, `Accumulo`, `Richiesta`, `Giocatore`).
    - `DescrittoreEventi` (*Pure Fabrication*): traduce i record della gerarchia sigillata `EventoPartita` in frasi pure per la UI tramite `switch` esaustivo.
 3. **Domain Layer (`unolegends.model`, `.effetti`, `.legend`, `.rules`, `.rules.impl`):**
-   - `Partita`: **Domain Coordinator**; orchestra il turno delegando a `RegoleDiGioco`, `OrdineDiGioco`, `Classifica`, `Giocatore`, `Mazzo`, `PilaDegliScarti` e `IEffetto`. (I mutatori invocati dagli effetti restano `public` per convenzione come da Alternativa A in [`refactoring_package.md`](refactoring_package.md), avendo scelto di non introdurre interfacce di sola delega).
+   - `Partita`: **Domain Coordinator**; orchestra il turno delegando a `RegoleDiGioco`, `OrdineDiGioco`, `Classifica`, `Giocatore`, `Mazzo`, `PilaDegliScarti` e `IEffetto`. (I mutatori invocati dagli effetti restano `public` per convenzione come da Alternativa A in [`refactoring_package.md`](../refactoring/refactoring_package.md), avendo scelto di non introdurre interfacce di sola delega).
    - `OrdineDiGioco`, `Classifica`, `Giocatore`, `Mazzo`, `PilaDegliScarti`, `FaseTurno` (*Information Expert*): ciascuno gestisce le proprie regole e invarianti (es. `FaseTurno.consenteGiocata()`, `Giocatore.scambiaManoCon`).
    - `PartitaFactory` (*Creator / Factory*) e `RegoleFactory` (*Pure Fabrication / Simple Factory*): istanziano `Partita`, mazzo, giocatori e strategie concrete (`unolegends.model.rules.impl`).
-   - `MazzoFactory` (*Factory polimorfica*) + `StandardMazzoFactory` / `NoMercyMazzoFactory` (*Singleton* con *lazy initialization* `synchronized` e costruttore `protected`): costruiscono i mazzi Standard (108 carte) e No Mercy (168 carte).
+   - `MazzoFactory` (*Factory polimorfica*) + `StandardMazzoFactory` / `NoMercyMazzoFactory` (*Concrete Factory*, senza stato; **non** Singleton: l'unica istanza la crea l'enum `ModalitaDiGioco`, vedi [`refactoring_singleton.md`](../refactoring/refactoring_singleton.md)): costruiscono i mazzi Standard (108 carte) e No Mercy (168 carte).
    - `RegoleDiGioco` (*Context* di 7 famiglie *Strategy* `IStrategia*`) + `IPassiva` / `Passiva*` (*Polymorphism / Protected Variations*): separano immunità completa (`annullaPenalitaPesca` de La Roccia) e sconto numerico (`modificaPescaForzata` di Salesman).
    - `Carta` + `IEffetto` (*Strategy* + *Composite* `EffettoComposito` + *Null Object* `EffettoNullo` + *Template Method* `EffettoConBersaglio`): composizione al posto dell'ereditarietà sterile `CartaNumero`/`CartaSpeciale`.
    - `Legend`, `AbilitaAttiva` (*Information Expert*) e `AzioneInAttesa` (*Command*).

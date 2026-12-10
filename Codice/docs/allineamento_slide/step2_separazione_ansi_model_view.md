@@ -1,6 +1,6 @@
 # Step 2 — Separazione Model-View: rimozione dei codici ANSI dal Dominio e dal Controller
 
-**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`../audit_architetturale.md`](../audit_architetturale.md) (`[A1]`) · **Step precedente:** [`step1_pulizia_codice_e_naming.md`](step1_pulizia_codice_e_naming.md) · **Step successivo:** [`step3_package_dominio_e_factory.md`](step3_package_dominio_e_factory.md)
+**Roadmap:** [`ROADMAP_SLIDE.md`](ROADMAP_SLIDE.md) · **Audit:** [`audit_architetturale.md`](audit_architetturale.md) (`[A1]`) · **Step precedente:** [`step1_pulizia_codice_e_naming.md`](step1_pulizia_codice_e_naming.md) · **Step successivo:** [`step3_package_dominio_e_factory.md`](step3_package_dominio_e_factory.md)
 
 Questo step risolve l'incongruenza di **Gravità ALTA `[A1]`**: elimina ogni sequenza di escape ANSI (`\u001B[31m`, `\u001B[0m`, ecc.) da `unolegends.model` e da `unolegends.controller`, spostando la responsabilità della colorazione da terminale esclusivamente nel package della vista testuale (`unolegends.ui`).
 

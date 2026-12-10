@@ -1,6 +1,6 @@
 # Step 2 (seconda iterazione) — Cosa è stato fatto e perché
 
-**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](ROADMAP.md), Step 2 · **Diagramma:** [GiocaTurno_Step2_SequenceDiagram.puml](GiocaTurno_Step2_SequenceDiagram.puml)
+**Branch:** `ci-aiuta-claudio` · **Roadmap:** [ROADMAP.md](../pianificazione/ROADMAP.md), Step 2 · **Diagramma:** [GiocaTurno_Step2_SequenceDiagram.puml](../GiocaTurno_Step2_SequenceDiagram.puml)
 
 Lo Step 2 non aggiunge regole di gioco: la partita si gioca esattamente come prima.
 Cambia **come `Partita` sa in che punto del turno si trova**, **come chiede un input al giocatore**
@@ -25,7 +25,7 @@ che porteranno molte nuove fasi, richieste e messaggi.
 
 ### 2.1 Fase del turno esplicita: `FaseTurno`
 
-Nuovo enum [`FaseTurno`](../src/main/java/unolegends/model/FaseTurno.java), con un solo campo `fase` in `Partita`:
+Nuovo enum [`FaseTurno`](../../src/main/java/unolegends/model/FaseTurno.java), con un solo campo `fase` in `Partita`:
 
 | Fase             | Comandi accettati                                           |
 | ---------------- | ----------------------------------------------------------- |
@@ -66,7 +66,7 @@ public boolean passaTurno() { if (fase != FaseTurno.POST_PESCA) return false; ..
 
 ### 2.2 Input unificato: `AzioneInAttesa` + `rispondiInput`
 
-- [`AzioneInAttesa`](../src/main/java/unolegends/model/AzioneInAttesa.java) è un record package-private `(Ieffetto effetto, Consumer<String> completamento)`. È il pattern **Command**:
+- [`AzioneInAttesa`](../../src/main/java/unolegends/model/AzioneInAttesa.java) è un record package-private `(Ieffetto effetto, Consumer<String> completamento)`. È il pattern **Command**:
   - `effetto` sa cosa chiedere (`getRichiestaInput`) e se la risposta è valida (`validaRispostaInput`): Information Expert, come prima;
   - `completamento` è ciò che `Partita` deve fare quando la risposta arriva.
 - `Partita.mettiInAttesa(effetto, completamento)` è l'unico modo in cui si apre una richiesta; porta la fase in `ATTESA_INPUT`.
@@ -90,7 +90,7 @@ public boolean passaTurno() { if (fase != FaseTurno.POST_PESCA) return false; ..
 ### 2.3 Richieste tipizzate: `TipoRichiesta`
 
 - `RichiestaInput` passa da `(String messaggio, List<String> opzioni)` a `(TipoRichiesta tipo, List<String> opzioni)`.
-- [`TipoRichiesta`](../src/main/java/unolegends/model/TipoRichiesta.java) ha due valori:
+- [`TipoRichiesta`](../../src/main/java/unolegends/model/TipoRichiesta.java) ha due valori:
   - `SCELTA_COLORE`;
   - `SCELTA_GIOCATORE`, già predisposto per la carta 7 e per Castigatore, Gifted card e Scambia mazzo.
 - La frase la scrive il controller (`UnoLegendsGame.messaggioPer`).
@@ -99,8 +99,8 @@ public boolean passaTurno() { if (fase != FaseTurno.POST_PESCA) return false; ..
 
 ### 2.4 Eventi verso la UI: registro "pull" invece dell'Observer
 
-- [`TipoEvento`](../src/main/java/unolegends/model/TipoEvento.java) ha questi valori: `PESCA_VOLONTARIA`, `PESCA_FORZATA`, `TURNO_SALTATO`, `SENSO_INVERTITO`, `COLORE_SCELTO`, `UNO_DICHIARATO`.
-- [`EventoPartita`](../src/main/java/unolegends/model/EventoPartita.java) è un record `(tipo, nomeGiocatore, quantita, origine, colore)` con factory statiche (`pescaForzata(...)`, `turnoSaltato(...)`…).
+- [`TipoEvento`](../../src/main/java/unolegends/model/TipoEvento.java) ha questi valori: `PESCA_VOLONTARIA`, `PESCA_FORZATA`, `TURNO_SALTATO`, `SENSO_INVERTITO`, `COLORE_SCELTO`, `UNO_DICHIARATO`.
+- [`EventoPartita`](../../src/main/java/unolegends/model/EventoPartita.java) è un record `(tipo, nomeGiocatore, quantita, origine, colore)` con factory statiche (`pescaForzata(...)`, `turnoSaltato(...)`…).
 - `Partita` ha:
   - una lista `eventi`;
   - `registraEvento(...)` (package-private);
@@ -142,7 +142,7 @@ Cambia il significato di un valore di ritorno: `completaDichiarazioneUno` restit
 
 - `FaseTurnoDto` (dallo Step 3 è il tipo interno `StatoPartitaDto.Fase`) è una copia dell'enum per la UI, che non può importare il model. La conversione `convertiFase` è uno `switch` esaustivo: una fase nuova nel model che non viene aggiunta anche qui fa fallire la compilazione.
 - `StatoPartitaDto` ha `getFase()` al posto di `isDeveGiocareCartaPescata()` e `isPartitaTerminata()`.
-- [`UnoLegendsCli`](../src/main/java/unolegends/ui/UnoLegendsCli.java), a ogni giro:
+- [`UnoLegendsCli`](../../src/main/java/unolegends/ui/UnoLegendsCli.java), a ogni giro:
 
   1. stampa i messaggi;
   2. legge lo stato;
