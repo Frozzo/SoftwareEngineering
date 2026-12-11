@@ -406,7 +406,7 @@ final class PannelloTavolo extends JPanel {
                 case ATTESA_INPUT -> disegnaRichiesta(g);
                 case ATTESA_UNO -> disegnaFinestraUno(g);
                 case TERMINATA -> disegnaClassifica(g);
-                case NORMALE, POST_PESCA, RISPOSTA_STACKING -> {
+                case INIZIO_TURNO, POST_PESCA, RISPOSTA_STACKING -> {
                     // si gioca direttamente sul tavolo
                 }
             }
@@ -483,7 +483,7 @@ final class PannelloTavolo extends JPanel {
         Point2D mazzo = centroMazzo();
         double mw = cw * 1.08;
         double mh = mw * DisegnoCarte.PROPORZIONE;
-        boolean puoPescare = stato.fase() == StatoPartitaDto.Fase.NORMALE && !isCoperto();
+        boolean puoPescare = stato.fase() == StatoPartitaDto.Fase.INIZIO_TURNO && !isCoperto();
         double alza = puoPescare ? sollevamento("mazzo") * 8 : 0;
         int spessore = Math.max(1, Math.min(6, stato.carteNelMazzo() / 15 + 1));
         for (int i = spessore; i >= 0; i--) {
@@ -734,7 +734,7 @@ final class PannelloTavolo extends JPanel {
         }
         List<Object[]> pulsanti = new ArrayList<>();
         switch (stato.fase()) {
-            case NORMALE -> {
+            case INIZIO_TURNO -> {
                 if (stato.abilitaDisponibile() != null) {
                     pulsanti.add(new Object[] {"Usa: " + stato.abilitaDisponibile(), new Color(0x7E, 0x57, 0xC2),
                         "abilita", (Runnable) () -> esegui(controller.usaAbilita(), "Abilità non utilizzabile ora.")});
@@ -772,7 +772,7 @@ final class PannelloTavolo extends JPanel {
             return;
         }
         boolean coperta = isCoperto();
-        boolean faseDiGioco = !coperta && (stato.fase() == StatoPartitaDto.Fase.NORMALE
+        boolean faseDiGioco = !coperta && (stato.fase() == StatoPartitaDto.Fase.INIZIO_TURNO
                 || stato.fase() == StatoPartitaDto.Fase.POST_PESCA
                 || stato.fase() == StatoPartitaDto.Fase.RISPOSTA_STACKING);
         double sinistra = 18 + Math.min(230, getWidth() * 0.2) + 24;
@@ -906,7 +906,7 @@ final class PannelloTavolo extends JPanel {
             return;
         }
         String testo = switch (stato.fase()) {
-            case NORMALE -> stato.mano().stream().anyMatch(StatoPartitaDto.Carta::giocabile)
+            case INIZIO_TURNO -> stato.mano().stream().anyMatch(StatoPartitaDto.Carta::giocabile)
                     ? "Clicca una carta illuminata per giocarla, oppure pesca dal mazzo"
                     : "Nessuna carta giocabile: pesca dal mazzo";
             case POST_PESCA -> "Gioca una carta illuminata oppure passa il turno";

@@ -55,7 +55,7 @@ final class PartitaCli {
                 }
                 case RISPOSTA_STACKING -> turnoRispostaStacking(stato);
                 case POST_PESCA -> turnoDopoPesca(stato);
-                case NORMALE -> turnoNormale(stato);
+                case INIZIO_TURNO -> turnoInizio(stato);
             };
         }
     }
@@ -69,7 +69,7 @@ final class PartitaCli {
      * Inizio del turno: giocare, pescare, uscire o usare l'abilità del Legend. La voce
      * dell'abilità compare solo se il DTO dice che adesso è usabile.
      */
-    private boolean turnoNormale(StatoPartitaDto stato) throws IOException {
+    private boolean turnoInizio(StatoPartitaDto stato) throws IOException {
         mostraStato(stato);
         String abilita = stato.abilitaDisponibile();
         System.out.println("Scegli:\n 0) gioca carta\n 1) pesca carta\n 2) esci"

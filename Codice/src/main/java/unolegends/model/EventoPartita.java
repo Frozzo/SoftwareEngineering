@@ -35,7 +35,7 @@ public sealed interface EventoPartita {
     record CarteRegalate(String nomeGiocatore, String destinatario, int carteRegalate) implements EventoPartita {}
     record CartaScelta(String nomeGiocatore, int carteRimesseNelMazzo) implements EventoPartita {}
 
-    static EventoPartita pescaVolontaria(Giocatore giocatore, int quantita) {
+    public static EventoPartita pescaVolontaria(Giocatore giocatore, int quantita) {
         return new PescaVolontaria(giocatore.getNome(), quantita);
     }
 
@@ -55,7 +55,7 @@ public sealed interface EventoPartita {
         return new ColoreScelto(giocatore.getNome(), colore);
     }
 
-    static EventoPartita unoDichiarato(Giocatore giocatore) {
+    public static EventoPartita unoDichiarato(Giocatore giocatore) {
         return new UnoDichiarato(giocatore.getNome());
     }
 
@@ -100,7 +100,7 @@ public sealed interface EventoPartita {
     // Legend (Step 6)
     // ------------------------------------------------------------------
 
-    static EventoPartita abilitaUsata(Giocatore giocatore) {
+    public static EventoPartita abilitaUsata(Giocatore giocatore) {
         return new AbilitaUsata(giocatore.getNome(), giocatore.getLegend());
     }
 

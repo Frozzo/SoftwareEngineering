@@ -40,7 +40,7 @@ public record StatoPartitaDto(Fase fase, String nomeGiocatoreAttivo, List<Carta>
     }
 
     public enum Fase {
-        NORMALE,
+        INIZIO_TURNO,
         POST_PESCA,
         ATTESA_INPUT,
         ATTESA_UNO,

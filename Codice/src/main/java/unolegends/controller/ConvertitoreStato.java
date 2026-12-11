@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 import unolegends.model.Accumulo;
 import unolegends.model.Carta;
 import unolegends.model.Colore;
-import unolegends.model.FaseTurno;
+import unolegends.model.FasePartita;
 import unolegends.model.Giocatore;
 import unolegends.model.Partita;
 import unolegends.model.RichiestaInput;
@@ -86,7 +86,7 @@ final class ConvertitoreStato {
 
     private List<StatoPartitaDto.Giocatore> convertiGiocatori() {
         String nomeAttivo = partita.getNomeGiocatoreAttivo();
-        boolean partitaInCorso = partita.getFase() != FaseTurno.TERMINATA;
+        boolean partitaInCorso = partita.getFase() != FasePartita.TERMINATA;
         return partita.getGiocatori().stream()
                 .map(g -> new StatoPartitaDto.Giocatore(g.getNome(), g.getMano().size(), descriviStato(g),
                         partitaInCorso && g.getNome().equals(nomeAttivo),
@@ -107,9 +107,9 @@ final class ConvertitoreStato {
         };
     }
 
-    private static StatoPartitaDto.Fase convertiFase(FaseTurno fase) {
+    private static StatoPartitaDto.Fase convertiFase(FasePartita fase) {
         return switch (fase) {
-            case NORMALE -> StatoPartitaDto.Fase.NORMALE;
+            case INIZIO_TURNO -> StatoPartitaDto.Fase.INIZIO_TURNO;
             case POST_PESCA -> StatoPartitaDto.Fase.POST_PESCA;
             case ATTESA_INPUT -> StatoPartitaDto.Fase.ATTESA_INPUT;
             case ATTESA_UNO -> StatoPartitaDto.Fase.ATTESA_UNO;
