@@ -17,7 +17,6 @@ public enum FasePartita {
     /** La partita è conclusa: nessun comando è accettato. */
     TERMINATA;
 
-    /** true se in questa fase il giocatore di turno può giocare una carta dalla mano. */
     public boolean consenteGiocata() {
         return this == INIZIO_TURNO || this == POST_PESCA || this == RISPOSTA_STACKING;
     }

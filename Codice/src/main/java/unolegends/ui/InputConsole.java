@@ -4,15 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Lettura dell'input da tastiera per la CLI: righe, sì/no, numeri e scelte da un
- * elenco numerato.
- *
- * <p>È l'unica classe della CLI che conosce il {@link BufferedReader}: le altre chiedono
- * una risposta e la ricevono già controllata. Così il modo di leggere e di ripetere
- * una domanda sbagliata è scritto una volta sola, sia per il setup ({@link SetupCli})
- * sia per la partita ({@link PartitaCli}). Non sa nulla del gioco.</p>
- */
+
 final class InputConsole {
     private static final String PROMPT = "> ";
 
@@ -55,7 +47,7 @@ final class InputConsole {
     int chiediNumero(String domanda, int minimo, int massimo) throws IOException {
         while (true) {
             System.out.print(domanda);
-            Integer letto = comeIndice(leggiRiga());
+            Integer letto = convertiInNumeroPositivo(leggiRiga());
             if (letto != null && letto >= minimo && letto <= massimo) {
                 return letto;
             }
@@ -79,7 +71,7 @@ final class InputConsole {
             for (int i = 0; i < opzioni.size(); i++) {
                 System.out.println(i + ") " + opzioni.get(i));
             }
-            Integer indice = comeIndice(leggiScelta());
+            Integer indice = convertiInNumeroPositivo(leggiScelta());
             if (indice != null && indice < opzioni.size()) {
                 return indice;
             }
@@ -87,13 +79,6 @@ final class InputConsole {
         }
     }
 
-    /**
-     * Aspetta una riga per al massimo il numero di secondi indicato, stampando un punto
-     * a ogni secondo che passa. Usa {@code ready()} e non {@code readLine()}, che
-     * bloccherebbe l'attesa finché l'utente non preme invio.
-     *
-     * @return la riga letta, oppure null se il tempo è scaduto
-     */
     String leggiRigaEntro(int secondi) throws IOException {
         for (int secondo = 1; secondo <= secondi; secondo++) {
             long fineAttesa = System.currentTimeMillis() + 1000;
@@ -114,7 +99,7 @@ final class InputConsole {
     }
 
     /** Il testo come indice non negativo, oppure null se non è un intero o è negativo. */
-    static Integer comeIndice(String testo) {
+    static Integer convertiInNumeroPositivo(String testo) {
         try {
             int indice = Integer.parseInt(testo);
             return indice >= 0 ? indice : null;

@@ -1,9 +1,6 @@
 package unolegends.model.legend;
 
-import unolegends.model.Colore;
-import unolegends.model.ModalitaDiGioco;
 import unolegends.model.OriginePesca;
-import unolegends.model.ValoreCarta;
 import unolegends.model.effetti.EffettoArcobaleno;
 import unolegends.model.effetti.EffettoCongela;
 import unolegends.model.effetti.EffettoPescaBersaglio;
@@ -12,48 +9,6 @@ import unolegends.model.effetti.EffettoRubaMano;
 import unolegends.model.effetti.EffettoTurnoExtra;
 import unolegends.model.effetti.IEffetto;
 
-/**
- * Catalogo dei Legend (Step 6): ogni valore è una <b>coppia fissa</b> passiva +
- * attiva, con il cooldown dell'attiva.
- *
- * <p>
- * È un enum di soli dati, come {@link ModalitaDiGioco}: una "tabella" con una
- * riga
- * per Legend. Il comportamento sta nelle classi che la tabella collega
- * ({@link IPassiva} e {@link IEffetto}). I Legend sono un elenco deciso a
- * tavolino (6,
- * quanti i giocatori massimi), quindi un enum basta e il menu li elenca da
- * solo; una
- * factory o un registro di classi darebbe più struttura per un elenco piccolo e
- * chiuso.
- * </p>
- *
- * <p>
- * <b>Nomi e descrizioni.</b> Il nome di un Legend, della sua passiva e della
- * sua
- * abilità sono dati del Legend, che non cambiano: stanno qui come campi, come
- * il nome
- * di un {@link Colore} o l'etichetta di un {@link ValoreCarta}. Il costruttore
- * li
- * chiede tutti, quindi aggiungendo un Legend il compilatore obbliga a scriverli
- * (la stessa garanzia che davano gli {@code switch} esaustivi del controller).
- * Le
- * <b>frasi</b> composte (messaggi degli eventi, testo del menu) restano al
- * controller.
- * </p>
- *
- * <p>
- * Passive ed effetti non hanno stato, quindi ogni valore ne tiene un'istanza
- * condivisa. Lo stato di un giocatore (la ricarica dell'abilità) sta in
- * {@link AbilitaAttiva}, creata per ogni giocatore da
- * {@link #creaAbilitaAttiva()}.
- * </p>
- *
- * <p>
- * I cooldown sono un primo valore, da bilanciare giocando (Step 7): le abilità
- * più forti (Scambia mazzo, Congela) hanno il cooldown più lungo.
- * </p>
- */
 public enum Legend {
     ROCCIA("La Roccia",
             "Roccia", "un +2 da solo non ha effetto su di lui: non pesca e non salta il turno;"

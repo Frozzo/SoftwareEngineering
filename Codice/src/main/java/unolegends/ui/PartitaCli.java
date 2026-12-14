@@ -6,17 +6,7 @@ import java.util.List;
 import unolegends.controller.StatoPartitaDto;
 import unolegends.controller.UnoLegendsGame;
 
-/**
- * Partita in corso nella CLI: il caso d'uso "Gioca turno" in versione testuale,
- * gemello di {@code PannelloTavolo} della GUI.
- *
- * <p>A ogni giro del ciclo stampa i messaggi degli eventi, rilegge lo stato e fa un
- * unico {@code switch} esaustivo sulla fase: la fase la decide il model, la CLI non la
- * deduce da altri dati e sceglie solo come presentarla. I comandi passano tutti da
- * {@link UnoLegendsGame}; se uno viene rifiutato lo si dice e il ciclo ripropone la
- * stessa fase. La CLI non conosce le regole: quali carte e abilità si possono usare lo
- * dice il DTO o lo decide il model rifiutando il comando.</p>
- */
+
 final class PartitaCli {
     private static final int SECONDI_PER_UNO = 5;
 
@@ -60,14 +50,10 @@ final class PartitaCli {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Una funzione per fase. Quelle che restituiscono boolean danno false
-    // se il giocatore ha scelto di uscire.
-    // ------------------------------------------------------------------
-
-    /**
-     * Inizio del turno: giocare, pescare, uscire o usare l'abilità del Legend. La voce
-     * dell'abilità compare solo se il DTO dice che adesso è usabile.
+    /** Una funzione per fase. Quelle che restituiscono boolean danno false
+     *se il giocatore ha scelto di uscire.
+     *Inizio del turno: giocare, pescare, uscire o usare l'abilità del Legend. La voce
+     *dell'abilità compare solo se il DTO dice che adesso è usabile.
      */
     private boolean turnoInizio(StatoPartitaDto stato) throws IOException {
         mostraStato(stato);
@@ -177,7 +163,7 @@ final class PartitaCli {
      * prossimo giro del ciclo con la fase ATTESA_INPUT.
      */
     private void giocaCarta(String testoIndice) {
-        Integer indiceCarta = InputConsole.comeIndice(testoIndice);
+        Integer indiceCarta = InputConsole.convertiInNumeroPositivo(testoIndice);
         if (indiceCarta == null) {
             System.out.println("Valore non valido.");
             return;
@@ -185,11 +171,6 @@ final class PartitaCli {
         System.out.println(controller.giocaCarta(indiceCarta) ? "Carta giocata." : "Mossa non valida.");
     }
 
-    // ------------------------------------------------------------------
-    // Stampa dello stato
-    // ------------------------------------------------------------------
-
-    /** La mano è numerata da 0, così l'utente sceglie una carta con il suo indice. */
     private static void mostraStato(StatoPartitaDto stato) {
         System.out.println();
         System.out.println("Giocatori (senso " + (stato.sensoOrario() ? "orario" : "antiorario") + "):");
@@ -208,7 +189,6 @@ final class PartitaCli {
         System.out.println();
     }
 
-    /** " [Legend, abilita pronta]" oppure " [Legend, abilita tra N turni]"; vuoto senza Legend. */
     private static String descriviLegend(StatoPartitaDto.Giocatore giocatore) {
         if (giocatore.legend() == null) {
             return "";

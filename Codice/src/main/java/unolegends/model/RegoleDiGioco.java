@@ -70,7 +70,7 @@ public class RegoleDiGioco {
      * passive che modificano la compatibilità (es. Daltonico).
      *
      * <p>
-     * Se c'è un accumulo dello stacking in corso (Step 5) la domanda cambia: non
+     * Se c'è un accumulo dello stacking in corso la domanda cambia: non
      * conta più la compatibilità con la carta in cima, ma solo se la carta può
      * rispondere all'accumulo ({@link IStrategiaAccumuloPenalita}). Resta un unico
      * metodo "si può giocare?", così {@link Partita} non deve sapere quale delle

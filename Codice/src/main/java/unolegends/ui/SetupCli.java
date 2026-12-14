@@ -9,19 +9,6 @@ import java.util.Set;
 import unolegends.controller.ImpostazioniPartita;
 import unolegends.controller.UnoLegendsGame;
 
-/**
- * Menu di setup della CLI: il caso d'uso "Configura partita" in versione
- * testuale,
- * gemello di {@code PannelloSetup} della GUI.
- *
- * <p>
- * Parla solo con {@link ImpostazioniPartita}: le modalità, le opzioni e i
- * Legend
- * da proporre li elenca il controller, e la validità delle scelte la verifica
- * il model.
- * Questa classe decide solo l'ordine delle domande e come porle.
- * </p>
- */
 final class SetupCli {
     private final InputConsole input;
 
@@ -74,7 +61,7 @@ final class SetupCli {
         System.out.println();
         System.out.println("--- Opzioni e regole (" + modalita + ") ---");
         for (String opzione : ImpostazioniPartita.getOpzioniConfigurabili(modalita)) {
-            System.out.println(avvolgi(" * " + opzione + ": ", ImpostazioniPartita.descriviOpzione(opzione) + ".", 78));
+            System.out.println(adattaLarghezzaTesto(" * " + opzione + ": ", ImpostazioniPartita.descriviOpzione(opzione) + ".", 78));
             if (input.chiediSiNo("   Attivare " + opzione + "?")) {
                 attive.add(opzione);
             }
@@ -120,19 +107,19 @@ final class SetupCli {
         String descrizione = ImpostazioniPartita.descriviLegend(legend);
         String[] parti = descrizione.split("; attiva ", 2);
         if (parti.length < 2) {
-            return legend + System.lineSeparator() + avvolgi("     ", descrizione, 78);
+            return legend + System.lineSeparator() + adattaLarghezzaTesto("     ", descrizione, 78);
         }
         String passiva = parti[0].replaceFirst("^passiva ", "");
         String attiva = parti[1];
         return legend
-                + System.lineSeparator() + avvolgi("     Passiva : ", passiva, 78)
-                + System.lineSeparator() + avvolgi("     Attiva  : ", attiva, 78)
+                + System.lineSeparator() + adattaLarghezzaTesto("     Passiva : ", passiva, 78)
+                + System.lineSeparator() + adattaLarghezzaTesto("     Attiva  : ", attiva, 78)
                 + System.lineSeparator() + "   ------------------------------------------------------------";
     }
 
-    // avvolgi implementato per mandare a capo automaticamente sulle parole entro 78
+    // adattaLarghezzaTesto implementato per mandare a capo automaticamente sulle parole entro 78
     // colonne
-    private static String avvolgi(String prefisso, String testo, int larghezza) {
+    private static String adattaLarghezzaTesto(String prefisso, String testo, int larghezza) {
         String rientro = " ".repeat(prefisso.length());
         StringBuilder out = new StringBuilder(prefisso);
         int colonna = prefisso.length();

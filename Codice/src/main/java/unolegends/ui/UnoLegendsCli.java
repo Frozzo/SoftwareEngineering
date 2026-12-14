@@ -7,7 +7,7 @@ import java.io.InputStreamReader;
 import unolegends.controller.UnoLegendsGame;
 
 /**
- * Punto di avvio della CLI (hotseat, da 2 a 6 giocatori).
+ * Punto di avvio della CLI
  *
  * <p>Mostra il menu iniziale e poi passa la mano alle due classi dei casi d'uso:
  * {@link SetupCli} configura la partita e restituisce il controller, {@link PartitaCli}
@@ -26,23 +26,22 @@ public final class UnoLegendsCli {
         System.out.println("UnoLegends - CLI");
         System.out.println();
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
-            InputConsole input = new InputConsole(reader);
-            System.out.println("Menu iniziale:");
-            System.out.println("0) Nuova partita");
-            System.out.println("1) Esci");
-            String sceltaIniziale = input.leggiScelta();
-            if ("1".equals(sceltaIniziale)) {
-                System.out.println("Uscita.");
-                return;
-            }
-            if (!"0".equals(sceltaIniziale)) {
-                System.out.println("Scelta non valida. Digita '0' per iniziare oppure '1' per uscire.");
-                return;
-            }
-
-            UnoLegendsGame controller = new SetupCli(input).configura();
-            new PartitaCli(controller, input).gioca();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        InputConsole input = new InputConsole(reader);
+        System.out.println("Menu iniziale:");
+        System.out.println("0) Nuova partita");
+        System.out.println("1) Esci");
+        String sceltaIniziale = input.leggiScelta();
+        if ("1".equals(sceltaIniziale)) {
+            System.out.println("Uscita.");
+            return;
         }
+        if (!"0".equals(sceltaIniziale)) {
+            System.out.println("Scelta non valida. Digita '0' per iniziare oppure '1' per uscire.");
+            return;
+        }
+
+        UnoLegendsGame controller = new SetupCli(input).configura();
+        new PartitaCli(controller, input).gioca();        
     }
 }
